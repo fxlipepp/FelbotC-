@@ -73,8 +73,47 @@ async function shipCommand(sock, chatId, msg) {
 
         }
 
-        // 📌 Compatibilidad random
-        const percentage = Math.floor(Math.random() * 101)
+        // ❤️ Pareja especial: owner + LID configurado siempre tienen 100%.
+        const settings = require('../settings');
+        const ownerLid = String(settings.ownerLid || '').trim();
+        const specialLid = '226009819410638@lid';
+
+        const normalizeJid = jid => String(jid || '').replace(/:[^@]+(?=@)/, '');
+        const getAliases = jid => {
+            const normalized = normalizeJid(jid);
+            const participant = participants.find(p => {
+                const ids = [p.id, p.lid, p.phoneNumber, p.jid]
+                    .filter(Boolean)
+                    .map(normalizeJid);
+                return ids.includes(normalized);
+            });
+
+            return new Set([
+                normalized,
+                ...[participant?.id, participant?.lid, participant?.phoneNumber, participant?.jid]
+                    .filter(Boolean)
+                    .map(normalizeJid)
+            ]);
+        };
+
+        const samePerson = (jidA, jidB) => {
+            const aliasesA = getAliases(jidA);
+            const aliasesB = getAliases(jidB);
+            return [...aliasesA].some(alias => aliasesB.has(alias));
+        };
+
+        const isOwner = jid =>
+            Boolean(ownerLid) && samePerson(jid, ownerLid);
+
+        const isSpecialUser = jid =>
+            samePerson(jid, specialLid);
+
+        const specialPair =
+            (isOwner(user1) && isSpecialUser(user2)) ||
+            (isSpecialUser(user1) && isOwner(user2));
+
+        // Si la pareja es el owner y el usuario indicado, siempre marca 100%.
+        const percentage = specialPair ? 100 : Math.floor(Math.random() * 101);
 
         // 📌 Frases random
         const shipMessages = [
