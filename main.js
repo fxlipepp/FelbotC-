@@ -198,6 +198,7 @@ const { flirtCommand } = require('./commands/flirt');
 const characterCommand = require('./commands/character');
 const wastedCommand = require('./commands/wasted');
 const shipCommand = require('./commands/ship');
+const lidCommand = require('./commands/lid');
 const parejasCommand = require('./commands/parejas');
 const groupInfoCommand = require('./commands/groupinfo');
 const resetlinkCommand = require('./commands/resetlink');
@@ -2475,6 +2476,10 @@ break
             case userMessage.startsWith('.imagine') || userMessage.startsWith('.flux') || userMessage.startsWith('.dalle'): await imagineCommand(sock, chatId, message);
                 break;
             case userMessage === '.jid': await groupJidCommand(sock, chatId, message);
+                break;
+            case userMessage === '.lid' || userMessage.startsWith('.lid '):
+                await lidCommand(sock, chatId, message);
+                commandExecuted = true;
                 break;
             case userMessage.startsWith('.autotyping'):
                 await autotypingCommand(sock, chatId, message);
