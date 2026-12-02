@@ -306,57 +306,27 @@ async function downloadAudio(sock, job, asDocument = false, quoted) {
       await sendText(sock, chatId, '❌ Error descargando audio directamente de YouTube: ' + error.message, quoted)
    } finally { cleanup(downloaded) }
 }
-async function convertVideoForWhatsApp(input, output) {
-   const ffmpegPath = require('ffmpeg-static')
-   if (ffmpegPath) ffmpeg.setFfmpegPath(ffmpegPath)
-   return new Promise((resolve, reject) => {
-      ffmpeg(input)
-         .videoCodec('libx264')
-         .audioCodec('aac')
-         .outputOptions([
-            '-pix_fmt yuv420p',
-            '-profile:v main',
-            '-preset veryfast',
-            '-crf 23',
-            '-b:a 128k',
-            '-movflags +faststart',
-            '-vf scale=trunc(iw/2)*2:trunc(ih/2)*2',
-            '-threads 2'
-         ])
-         .format('mp4')
-         .on('end', resolve)
-         .on('error', error => reject(new Error('No se pudo convertir el video a MP4 compatible: ' + error.message)))
-         .save(output)
-   })
-}
 async function downloadVideo(sock, job, asDocument = false, quoted) {
    const { chatId, videoUrl, title } = job
    const quality = VALID_QUALITIES.has(job.videoQuality) ? job.videoQuality : DEFAULT_VIDEO_QUALITY
    const base = safeName(title)
    const stamp = Date.now() + '-' + Math.random().toString(36).slice(2, 8)
-   const prefix = stamp + '_video'
-   let downloaded = ''
-   let compatible = ''
+   const output = path.join(ensureTmp(), stamp + '_video.mp4')
    try {
-      const format = 'bestvideo[height<=' + quality + '][ext=mp4]+bestaudio[ext=m4a]/best[height<=' + quality + '][ext=mp4]/best[height<=' + quality + ']'
-      const args = [
-         ...ytDlpBaseArgs(), '--no-part', '--force-overwrites', '--output',
-         path.join(ensureTmp(), prefix + '.%(ext)s'), '--merge-output-format', 'mp4',
-         '-f', format, '--print', 'after_move:filepath', videoUrl
-      ]
-      const stdout = await runYtDlp(args, DOWNLOAD_TIMEOUT)
-      downloaded = locateDownloadedFile(stdout, prefix)
-      compatible = path.join(ensureTmp(), prefix + '_compatible.mp4')
-      await convertVideoForWhatsApp(downloaded, compatible)
-      if (fileSizeMB(compatible) > MAX_MB) throw new Error('El video convertido supera el límite de ' + MAX_MB + ' MB')
+      console.log('[play] Descargando VIDEO con OrbitX API | calidad:', quality + 'p')
+      const resolved = await callYoutubeResolve(videoUrl, { type: 'video', quality })
+      await downloadCandidates(resolved.candidates, output, isMp4)
+      if (!isMp4(output)) throw new Error('OrbitX no entregó un MP4 válido')
+      if (fileSizeMB(output) > MAX_MB) throw new Error('El video supera el límite de ' + MAX_MB + ' MB')
       await sock.sendMessage(chatId, {
-         [asDocument ? 'document' : 'video']: { url: compatible },
+         [asDocument ? 'document' : 'video']: { url: output },
          mimetype: 'video/mp4',
          fileName: base + '_' + quality + 'p.mp4'
       }, { quoted })
    } catch (error) {
-      await sendText(sock, chatId, '❌ Error descargando o convirtiendo el video: ' + error.message, quoted)
-   } finally { cleanup(downloaded, compatible) }
+      console.error('[play] Error video OrbitX:', error?.response?.data || error.message || error)
+      await sendText(sock, chatId, '❌ Error descargando video con OrbitX: ' + error.message, quoted)
+   } finally { cleanup(output, output + '.alt') }
 }
 async function processChoice(sock, job, choice, quoted) {
    if (!job || job.processing) return
