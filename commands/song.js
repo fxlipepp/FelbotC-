@@ -1,5 +1,5 @@
 const axios = require('axios')
-const yts = require('yt-search')
+const { execFile } = require('child_process')
 const fs = require('fs')
 const path = require('path')
 const os = require('os')
@@ -23,6 +23,51 @@ const searchCache = new Map()
 const searchInFlight = new Map()
 const SEARCH_CACHE_TTL = 5 * 60 * 1000
 const TMP_DIR = path.join(os.tmpdir(), 'felbot-play')
+
+const COOKIES_PATH = process.env.YOUTUBE_COOKIES_PATH || '/home/container/cookies.txt'
+const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36'
+
+function cookiesAvailable() {
+   try {
+      if (!fs.existsSync(COOKIES_PATH) || fs.statSync(COOKIES_PATH).size < 100) return false
+      const firstLines = fs.readFileSync(COOKIES_PATH, 'utf8').split(/\\r?\\n/).filter(Boolean).slice(0, 5)
+      return firstLines.some(line => line.includes('# HTTP Cookie File') || line.includes('# Netscape HTTP Cookie File'))
+   } catch { return false }
+}
+function getYtDlpPath() {
+   const candidates = []
+   try {
+      const resolved = require.resolve('youtube-dl-exec')
+      const dir = path.dirname(resolved)
+      candidates.push(path.join(dir, 'bin', 'yt-dlp'), path.join(dir, '..', 'bin', 'yt-dlp'), path.join(dir, '..', '..', 'bin', 'yt-dlp'))
+   } catch {}
+   candidates.push(path.join(process.cwd(), 'node_modules', 'youtube-dl-exec', 'bin', 'yt-dlp'), path.join(process.cwd(), 'node_modules', 'youtube-dl-exec', 'bin', 'yt-dlp.exe'))
+   for (const candidate of candidates) {
+      try { if (fs.existsSync(candidate)) return candidate } catch {}
+   }
+   throw new Error('No se encontró yt-dlp. Revisa la instalación de youtube-dl-exec.')
+}
+function runYtDlp(args, timeout = 300000) {
+   return new Promise((resolve, reject) => {
+      execFile(getYtDlpPath(), args, { maxBuffer: 30 * 1024 * 1024, timeout }, (error, stdout, stderr) => {
+         if (error) return reject(new Error((stderr || stdout || error.message).trim().slice(-5000)))
+         resolve(String(stdout || '').trim())
+      })
+   })
+}
+function ytDlpBaseArgs() {
+   const args = ['--no-warnings', '--no-playlist', '--ignore-config', '--no-check-certificates', '--user-agent', USER_AGENT]
+   if (cookiesAvailable()) args.push('--cookies', COOKIES_PATH)
+   return args
+}
+function locateDownloadedFile(stdout, prefix) {
+   const reported = String(stdout || '').split(/\\r?\\n/).map(line => line.trim()).filter(Boolean).pop()
+   if (reported && fs.existsSync(reported)) return reported
+   const found = fs.readdirSync(ensureTmp()).filter(name => name.startsWith(prefix)).map(name => path.join(ensureTmp(), name))
+   if (!found.length) throw new Error('yt-dlp terminó, pero no encontré el archivo descargado')
+   return found.sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0]
+}
+
 
 function ensureTmp() {
    fs.mkdirSync(TMP_DIR, { recursive: true })
@@ -184,20 +229,30 @@ async function sendText(sock, chatId, text, quoted) {
    return sock.sendMessage(chatId, { text }, quoted ? { quoted } : {})
 }
 async function searchVideo(query) {
-   const key = String(query).trim().toLowerCase().replace(/\s+/g, ' ')
+   const key = String(query).trim().toLowerCase().replace(/\\s+/g, ' ')
    const cached = searchCache.get(key)
    if (cached && cached.expiresAt > Date.now()) return cached.video
    if (searchInFlight.has(key)) return searchInFlight.get(key)
 
    const request = (async () => {
-      console.log('[play] Buscando en YouTube:', query)
-      const result = await yts(query)
-      const video = result.videos?.[0]
-      if (!video) throw new Error('No encontré resultados para esa búsqueda')
+      console.log('[play] Buscando directamente en YouTube con yt-dlp:', query, '| cookies:', cookiesAvailable() ? 'ON' : 'OFF')
+      const output = await runYtDlp([
+         ...ytDlpBaseArgs(), '--dump-single-json', '--skip-download', '--socket-timeout', '30',
+         'ytsearch1:' + query
+      ], 90000)
+      let data
+      try { data = JSON.parse(output.split(/\\r?\\n/).filter(Boolean).pop()) }
+      catch { throw new Error('YouTube no devolvió información válida para la búsqueda') }
+      const video = data.entries?.[0] || data
+      if (!video || !video.id) throw new Error('No encontré resultados para esa búsqueda')
       const item = {
-         url: video.url, title: video.title || 'YouTube', thumbnail: video.thumbnail || '',
-         duration: video.timestamp || '—', views: Number(video.views || 0),
-         author: video.author?.name || video.author || 'Desconocido', published: video.ago || ''
+         url: video.webpage_url || video.original_url || ('https://www.youtube.com/watch?v=' + video.id),
+         title: video.title || 'YouTube',
+         thumbnail: video.thumbnail || video.thumbnails?.slice(-1)[0]?.url || '',
+         duration: video.duration_string || (video.duration ? new Date(video.duration * 1000).toISOString().slice(11, 19) : '—'),
+         views: Number(video.view_count || 0),
+         author: video.channel || video.uploader || 'Desconocido',
+         published: video.release_date || video.upload_date || ''
       }
       searchCache.set(key, { video: item, expiresAt: Date.now() + SEARCH_CACHE_TTL })
       if (searchCache.size > 100) searchCache.delete(searchCache.keys().next().value)
@@ -207,79 +262,69 @@ async function searchVideo(query) {
    try { return await request } finally { searchInFlight.delete(key) }
 }
 async function getVideoFromUrl(url) {
-   const match = String(url).match(/(?:v=|youtu\.be\/|shorts\/)([0-9A-Za-z_-]{11})/)
-   if (!match) return { url, title: 'YouTube', thumbnail: '', duration: '—', views: 0, author: 'YouTube', published: '' }
-   try {
-      const result = await yts({ videoId: match[1] })
-      if (result) return {
-         url, title: result.title || 'YouTube', thumbnail: result.thumbnail || '',
-         duration: result.timestamp || '—', views: Number(result.views || 0),
-         author: result.author?.name || 'YouTube', published: result.ago || ''
-      }
-   } catch {}
-   return { url, title: 'YouTube', thumbnail: '', duration: '—', views: 0, author: 'YouTube', published: '' }
+   console.log('[play] Leyendo video directamente desde YouTube | cookies:', cookiesAvailable() ? 'ON' : 'OFF')
+   const output = await runYtDlp([...ytDlpBaseArgs(), '--dump-single-json', '--skip-download', url], 90000)
+   let data
+   try { data = JSON.parse(output.split(/\\r?\\n/).filter(Boolean).pop()) }
+   catch { throw new Error('No pude leer los datos del video de YouTube') }
+   return {
+      url: data.webpage_url || url, title: data.title || 'YouTube',
+      thumbnail: data.thumbnail || data.thumbnails?.slice(-1)[0]?.url || '',
+      duration: data.duration_string || (data.duration ? new Date(data.duration * 1000).toISOString().slice(11, 19) : '—'),
+      views: Number(data.view_count || 0), author: data.channel || data.uploader || 'YouTube',
+      published: data.release_date || data.upload_date || ''
+   }
 }
 async function downloadAudio(sock, job, asDocument = false, quoted) {
-   const startedAt = Date.now()
    const { chatId, videoUrl, title } = job
-   let resolved
-   try { resolved = await callYoutubeResolve(videoUrl, { type: 'audio', format: DEFAULT_AUDIO_FORMAT }) }
-   catch (error) { return sendText(sock, chatId, '❌ Error de la API (audio): ' + error.message, quoted) }
    const base = safeName(title)
    const stamp = Date.now() + '-' + Math.random().toString(36).slice(2, 8)
-   const input = path.join(ensureTmp(), stamp + '_audio.bin')
-   const output = path.join(ensureTmp(), stamp + '_' + base + '.mp3')
-   let finalFile = output
+   const prefix = stamp + '_audio'
+   let downloaded = ''
+   let output = ''
    try {
-      await downloadCandidates(resolved.candidates, input)
-      if (audioFormat(input) === 'mp3') fs.renameSync(input, output)
-      else {
-         try {
-            await new Promise((resolve, reject) => {
-               ffmpeg(input).audioCodec('libmp3lame').audioBitrate('128k').format('mp3')
-                  .on('end', resolve).on('error', reject).save(output)
-            })
-            cleanup(input)
-         } catch (error) {
-            console.error('[play] FFmpeg audio:', error.message)
-            finalFile = input
-            asDocument = true
-         }
-      }
-      if (fileSizeMB(finalFile) > MAX_MB) throw new Error('El audio supera el límite de ' + MAX_MB + ' MB')
-      const format = audioFormat(finalFile)
+      const args = [
+         ...ytDlpBaseArgs(), '--no-part', '--force-overwrites', '--extract-audio',
+         '--audio-format', 'mp3', '--audio-quality', '128K', '--output',
+         path.join(ensureTmp(), prefix + '.%(ext)s'), '--print', 'after_move:filepath', videoUrl
+      ]
+      const stdout = await runYtDlp(args, DOWNLOAD_TIMEOUT)
+      downloaded = locateDownloadedFile(stdout, prefix)
+      output = downloaded
+      if (fileSizeMB(output) > MAX_MB) throw new Error('El audio supera el límite de ' + MAX_MB + ' MB')
       await sock.sendMessage(chatId, {
-         [asDocument ? 'document' : 'audio']: { url: finalFile },
-         mimetype: format === 'mp3' ? 'audio/mpeg' : 'application/octet-stream',
-         ptt: false,
-         fileName: base + (format === 'mp3' ? '.mp3' : '.' + (format || 'bin'))
+         [asDocument ? 'document' : 'audio']: { url: output },
+         mimetype: 'audio/mpeg', ptt: false, fileName: base + '.mp3'
       }, { quoted })
    } catch (error) {
-      await sendText(sock, chatId, '❌ Error descargando audio: ' + error.message, quoted)
-   } finally { cleanup(input, output) }
+      await sendText(sock, chatId, '❌ Error descargando audio directamente de YouTube: ' + error.message, quoted)
+   } finally { cleanup(downloaded) }
 }
 async function downloadVideo(sock, job, asDocument = false, quoted) {
-   const startedAt = Date.now()
    const { chatId, videoUrl, title } = job
    const quality = VALID_QUALITIES.has(job.videoQuality) ? job.videoQuality : DEFAULT_VIDEO_QUALITY
-   let resolved
-   try { resolved = await callYoutubeResolve(videoUrl, { type: 'video', quality }) }
-   catch (error) { return sendText(sock, chatId, '❌ Error de la API (video): ' + error.message, quoted) }
    const base = safeName(title)
    const stamp = Date.now() + '-' + Math.random().toString(36).slice(2, 8)
-   const file = path.join(ensureTmp(), stamp + '_' + base + '_' + quality + 'p.mp4')
+   const prefix = stamp + '_video'
+   let downloaded = ''
    try {
-      const state = await downloadCandidates(resolved.candidates, file, isMp4)
-      if (!state.formatOk) throw new Error('La API no entregó un MP4 reproducible')
-      if (fileSizeMB(file) > MAX_MB) throw new Error('El video supera el límite de ' + MAX_MB + ' MB')
+      const format = 'bestvideo[height<=' + quality + '][ext=mp4]+bestaudio[ext=m4a]/best[height<=' + quality + '][ext=mp4]/best[height<=' + quality + ']'
+      const args = [
+         ...ytDlpBaseArgs(), '--no-part', '--force-overwrites', '--output',
+         path.join(ensureTmp(), prefix + '.%(ext)s'), '--merge-output-format', 'mp4',
+         '-f', format, '--print', 'after_move:filepath', videoUrl
+      ]
+      const stdout = await runYtDlp(args, DOWNLOAD_TIMEOUT)
+      downloaded = locateDownloadedFile(stdout, prefix)
+      if (fileSizeMB(downloaded) > MAX_MB) throw new Error('El video supera el límite de ' + MAX_MB + ' MB')
       await sock.sendMessage(chatId, {
-         [asDocument ? 'document' : 'video']: { url: file },
-         mimetype: 'video/mp4',
-         fileName: base + '_' + quality + 'p.mp4'
+         [asDocument ? 'document' : 'video']: { url: downloaded },
+         mimetype: downloaded.toLowerCase().endsWith('.mp4') ? 'video/mp4' : 'application/octet-stream',
+         fileName: base + '_' + quality + 'p' + path.extname(downloaded)
       }, { quoted })
    } catch (error) {
-      await sendText(sock, chatId, '❌ Error descargando video: ' + error.message, quoted)
-   } finally { cleanup(file, file + '.alt') }
+      await sendText(sock, chatId, '❌ Error descargando video directamente de YouTube: ' + error.message, quoted)
+   } finally { cleanup(downloaded) }
 }
 async function processChoice(sock, job, choice, quoted) {
    if (!job || job.processing) return
