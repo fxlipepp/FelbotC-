@@ -225,25 +225,40 @@ async function videoToWebp(media, seconds = MAX_DURATION) {
   const tmpOut = path.join(tempFolder, randomFileName("webp"));
   try {
     fs.writeFileSync(tmpIn, media);
-    // Se baja calidad / fps hasta que el sticker pese lo que acepta WhatsApp
-    // (con 60 s hace falta bajar también el tamaño para no pasarse)
-    const perfiles = [[10, 50, 512], [8, 36, 512], [6, 24, 512], [5, 16, 384], [4, 10, 320]];
+
+    // Prioriza fluidez y resolución: empieza en 24 FPS / 512 px.
+    // Solo reduce FPS, calidad y tamaño si el WebP supera el límite de WhatsApp.
+    const perfiles = [
+      [24, 78, 512],
+      [20, 74, 512],
+      [15, 70, 512],
+      [15, 64, 384],
+      [12, 58, 320],
+      [10, 50, 320]
+    ];
     let out = null;
-    for (const [fps, q, size] of perfiles) {
+
+    for (const [fps, quality, size] of perfiles) {
       const vf = size === 512 ? VF_BASE : VF_BASE.replace(/512/g, String(size));
       await execFileAsync("ffmpeg", [
         "-y", "-i", tmpIn,
         "-t", String(seconds),
         "-vf", `fps=${fps},${vf}`,
-        "-c:v", "libwebp", "-lossless", "0", "-compression_level", "6",
-        "-q:v", String(q), "-loop", "0", "-preset", "picture",
+        "-c:v", "libwebp", "-lossless", "0",
+        "-compression_level", "4",
+        "-q:v", String(quality), "-loop", "0", "-preset", "picture",
         "-an", "-vsync", "0",
         tmpOut
       ], { maxBuffer: 1024 * 1024 * 20 });
+
       out = fs.readFileSync(tmpOut);
-      if (out.length <= MAX_STICKER_BYTES) break;
+      if (out.length <= MAX_STICKER_BYTES) {
+        console.log(`[.ss] WebP listo: ${fps} FPS, ${size}px, calidad ${quality}, ${Math.round(out.length / 1024)} KB`);
+        return out;
+      }
     }
-    return out;
+
+    throw new Error(`STICKER_TOO_LARGE: No se pudo comprimir el sticker por debajo de ${Math.round(MAX_STICKER_BYTES / 1024)} KB. Prueba con un video más corto.`);
   } finally {
     fs.rmSync(tmpIn, { force: true });
     fs.rmSync(tmpOut, { force: true });
@@ -357,7 +372,7 @@ function patchProto(p) {
     return w;
   };
 
-  M.__sukiAudioStickerPatched = true;
+  M.__felbotAudioStickerPatched = true;
 }
 
 async function ensurePatched() {
