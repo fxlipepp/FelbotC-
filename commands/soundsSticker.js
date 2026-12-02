@@ -294,7 +294,7 @@ async function toOggOpus(buffer, ext, maxSeconds = MAX_DURATION) {
         "-t", String(maxSeconds),
         "-af", "aresample=48000:async=1:first_pts=0",
         "-c:a", "libopus", "-b:a", "48k", "-vbr", "on",
-        "-compression_level", "10", "-ac", "1", "-ar", "48000",
+        "-compression_level", "5", "-ac", "1", "-ar", "48000",
         "-application", "audio", "-avoid_negative_ts", "make_zero",
         "-f", "ogg", tmpOut
       ], { maxBuffer: 1024 * 1024 * 20 }));
