@@ -56,7 +56,12 @@ function runYtDlp(args, timeout = 300000) {
    })
 }
 function ytDlpBaseArgs() {
-   const args = ['--no-warnings', '--no-playlist', '--ignore-config', '--no-check-certificates', '--user-agent', USER_AGENT]
+   const args = [
+      '--no-warnings', '--no-playlist', '--ignore-config', '--no-check-certificates',
+      '--user-agent', USER_AGENT,
+      '--js-runtimes', 'node',
+      '--remote-components', 'ejs:npm'
+   ]
    args.push('--extractor-args', 'youtube:player_client=default,web_embedded')
    if (cookiesAvailable()) args.push('--cookies', COOKIES_PATH)
    return args
