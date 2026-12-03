@@ -64,6 +64,16 @@ function ensureAudioStickerProto() {
     const M = proto?.Message
     if (!M || M.__felbotAudioStickerPatched || !M.FutureProofMessage || !M.AudioMessage) return
 
+    // Añadir StickerMessage.audioMessage (campo 26) al mensaje interno.
+    const originalStickerEncode = M.StickerMessage.encode
+    M.StickerMessage.encode = function (sticker, writer) {
+        const w = originalStickerEncode.call(this, sticker, writer)
+        if (sticker?.audioMessage != null) {
+            M.AudioMessage.encode(sticker.audioMessage, w.uint32(210).fork()).ldelim()
+        }
+        return w
+    }
+
     const originalEncode = M.encode
     M.encode = function (message, writer) {
         const w = originalEncode.call(this, message, writer)
