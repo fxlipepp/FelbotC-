@@ -1,10 +1,8 @@
 const axios = require('axios')
-const { execFile } = require('child_process')
 const fs = require('fs')
 const path = require('path')
 const os = require('os')
 const { pipeline } = require('stream')
-const { promisify } = require('util')
 const ffmpeg = require('fluent-ffmpeg')
 const { generateWAMessageFromContent, prepareWAMessageMedia } = require('@whiskeysockets/baileys')
 
@@ -24,49 +22,8 @@ const searchInFlight = new Map()
 const SEARCH_CACHE_TTL = 5 * 60 * 1000
 const TMP_DIR = path.join(os.tmpdir(), 'felbot-play')
 
-const COOKIES_PATH = process.env.YOUTUBE_COOKIES_PATH || '/home/container/cookies.txt'
-const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36'
+const { ytDlpBaseArgs, runYtDlp } = require('../lib/yt-dlp')
 
-function cookiesAvailable() {
-   try {
-      if (!fs.existsSync(COOKIES_PATH) || fs.statSync(COOKIES_PATH).size < 100) return false
-      const firstLines = fs.readFileSync(COOKIES_PATH, 'utf8').split(/\\r?\\n/).filter(Boolean).slice(0, 5)
-      return firstLines.some(line => line.includes('# HTTP Cookie File') || line.includes('# Netscape HTTP Cookie File'))
-   } catch { return false }
-}
-function getYtDlpPath() {
-   const candidates = []
-   try {
-      const resolved = require.resolve('youtube-dl-exec')
-      const dir = path.dirname(resolved)
-      candidates.push(path.join(dir, 'bin', 'yt-dlp'), path.join(dir, '..', 'bin', 'yt-dlp'), path.join(dir, '..', '..', 'bin', 'yt-dlp'))
-   } catch {}
-   candidates.push(path.join(process.cwd(), 'node_modules', 'youtube-dl-exec', 'bin', 'yt-dlp'), path.join(process.cwd(), 'node_modules', 'youtube-dl-exec', 'bin', 'yt-dlp.exe'))
-   for (const candidate of candidates) {
-      try { if (fs.existsSync(candidate)) return candidate } catch {}
-   }
-   throw new Error('No se encontró yt-dlp. Revisa la instalación de youtube-dl-exec.')
-}
-function runYtDlp(args, timeout = 300000) {
-   return new Promise((resolve, reject) => {
-      execFile(getYtDlpPath(), args, { maxBuffer: 30 * 1024 * 1024, timeout }, (error, stdout, stderr) => {
-         if (error) return reject(new Error((stderr || stdout || error.message).trim().slice(-5000)))
-         resolve(String(stdout || '').trim())
-      })
-   })
-}
-function ytDlpBaseArgs() {
-   const args = [
-      '--no-warnings', '--no-playlist', '--ignore-config', '--no-check-certificates',
-      '--user-agent', USER_AGENT,
-      '--js-runtimes', 'node',
-      '--remote-components', 'ejs:npm'
-   ]
-   // Dejar que yt-dlp seleccione los clientes de YouTube compatibles.
-   // Forzar web_embedded/default puede dejar al extractor sin formatos disponibles.
-   if (cookiesAvailable()) args.push('--cookies', COOKIES_PATH)
-   return args
-}
 function locateDownloadedFile(stdout, prefix) {
    const reported = String(stdout || '').split(/\\r?\\n/).map(line => line.trim()).filter(Boolean).pop()
    if (reported && fs.existsSync(reported)) return reported
