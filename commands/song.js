@@ -3,6 +3,7 @@ const fs = require('fs')
 const path = require('path')
 const os = require('os')
 const { pipeline } = require('stream')
+const { promisify } = require('util')
 const ffmpeg = require('fluent-ffmpeg')
 const { generateWAMessageFromContent, prepareWAMessageMedia } = require('@whiskeysockets/baileys')
 
