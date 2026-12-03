@@ -16,21 +16,21 @@ function formatUptime(seconds) {
     return `${h}h ${m}m ${s}s`
 }
 
-function buildIntroHeader(uptimeSeconds, version = '2.0.0') {
+function buildIntroHeader(uptimeSeconds, version = '3.0.7') {
 
     const uptime = formatUptime(uptimeSeconds)
 
     return `╭━━━〔 𝕱𝖊𝖑𝖇𝖔𝖙 夜 〕━━━⬣
 ┃ 👑 Creador: Fxlipe 夜
 ┃ ⚙️ Versión: v${version}
-┃ 📚 Comandos: 120
+┃ ✦ Funciones: actualizadas
 ┃ ⏳ Uptime: ${uptime}
 ┃ 📢 Canal Oficial:
 ┃ ✧ FELBOT 夜 | Oficial ✧
 ╰━━━━━━━━━━━━━━━━⬣`
 }
 
-function buildMenuText(uptimeSeconds, version = '2.0.0') {
+function buildMenuText(uptimeSeconds, version = '3.0.7') {
 
     const introHeader = buildIntroHeader(
         uptimeSeconds,
@@ -421,6 +421,131 @@ ${introHeader}
 > Estúpido del grupo.
 ╰━━━━━━━━━━━━━━━━⬣
 
+╭━━〔 🤖 INTELIGENCIA ARTIFICIAL 〕━━⬣
+> ✦ Herramientas de IA y generación de contenido.
+
+❀ `.gpt` › `.gemini` + <texto>
+> Consultar asistentes de inteligencia artificial.
+
+❀ `.sora` + <descripción>
+> Generar contenido con Sora.
+
+❀ `.imagine` › `.flux` › `.dalle` + <texto>
+> Generar imágenes con IA.
+╰━━━━━━━━━━━━━━━━⬣
+
+╭━━〔 🪪 IDENTIFICACIÓN 〕━━⬣
+> ✦ Consultar identificadores de WhatsApp y stickers.
+
+❀ `.lid`
+> Consultar o resolver identificadores LID.
+
+❀ `.jid`
+> Obtener el identificador JID del grupo.
+
+❀ `.id` (responder sticker)
+> Obtener el hash e identificador del sticker.
+╰━━━━━━━━━━━━━━━━⬣
+
+╭━━〔 🧩 STICKERS INTELIGENTES 〕━━⬣
+> ✦ Vincular stickers con acciones del grupo.
+
+❀ `.stk on/off`
+> Activar o desactivar el control por stickers.
+
+❀ `.addco abrir` › `.addco cerrar` (responder sticker)
+> Registrar un sticker para abrir o cerrar el grupo.
+
+❀ `.delco` (responder sticker)
+> Eliminar un sticker registrado.
+
+❀ `.ss` › `.ssa`
+> Crear y enviar stickers de sonido.
+╰━━━━━━━━━━━━━━━━⬣
+
+╭━━〔 💰 FELCOINS 〕━━⬣
+> ✦ Economía, trabajos, tienda y juegos con monedas.
+
+❀ `.economia`
+> Abrir el menú de FelCoins.
+
+❀ `.modoeconomia on/off`
+> Activar o desactivar la economía (owner).
+
+❀ `.registrarme`
+> Crear tu cuenta FelCoins.
+
+❀ `.saldo` › `.diaria`
+> Consultar saldo y reclamar recompensa diaria.
+
+❀ `.trabajar` › `.minar`
+> Ganar FelCoins realizando actividades.
+
+❀ `.transferir` + <cantidad> + <@usuario>
+> Enviar FelCoins a otro usuario.
+
+❀ `.robar` + <@usuario>
+> Intentar robar FelCoins.
+
+❀ `.protegerse`
+> Activar protección contra robos.
+
+❀ `.tienda` › `.comprar` + <producto>
+> Comprar artículos y accesos.
+
+❀ `.inventario` › `.vender`
+> Consultar y vender tus artículos.
+
+❀ `.caja`
+> Abrir una caja misteriosa.
+
+❀ `.empresas` › `.mejorarempresa`
+> Consultar y mejorar empresas.
+
+❀ `.ruleta` › `.slots` › `.blackjack`
+> Jugar y apostar FelCoins.
+
+❀ `.pedir` › `.plantarse`
+> Acciones de blackjack.
+
+❀ `.crash` › `.retirar` › `.carreras`
+> Jugar Crash y carreras.
+
+❀ `.quitar` + <cantidad> + <@usuario>
+> Retirar monedas (owner).
+
+❀ `.reiniciar economia`
+> Reiniciar la economía (owner).
+╰━━━━━━━━━━━━━━━━⬣
+
+╭━━〔 👑 CONTROL DEL BOT 〕━━⬣
+> ✦ Herramientas privadas para el propietario.
+
+❀ `.panel`
+> Abrir el panel de control de Felbot.
+
+❀ `.cleartmp`
+> Limpiar archivos temporales.
+
+❀ `.update`
+> Actualizar Felbot.
+
+❀ `.clearsession`
+> Limpiar la sesión de WhatsApp.
+
+❀ `.autotyping` › `.autoread`
+> Configurar escritura y lectura automática.
+
+❀ `.autostatus`
+> Configurar funciones automáticas de estados.
+
+❀ `.anticall` › `.pmblocker`
+> Configurar bloqueo de llamadas y mensajes privados.
+
+❀ `.areact`
+> Configurar reacciones automáticas.
+╰━━━━━━━━━━━━━━━━⬣
+
 ╭━━〔 📥 DESCARGAS 〕━━⬣
 > ✦ Descargar contenido multimedia.
 
@@ -520,7 +645,7 @@ async function handleMenuButton(
 
         const fullMenu = buildMenuText(
             process.uptime(),
-            '2.0.0'
+            '3.0.7'
         )
 
         try {
@@ -600,7 +725,7 @@ async function helpCommand(
 
     const introCaption = `${buildIntroHeader(
         process.uptime(),
-        '2.0.0'
+        '3.0.7'
     )}
 
 Bienvenido a Felbot 夜.
