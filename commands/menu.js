@@ -28,10 +28,26 @@ function buildIntroHeader(uptimeSeconds, version = '2.0.0', pushName = 'Usuario'
         : hour >= 12 && hour < 19 ? 'Buenas tardes'
         : 'Buenas noches'
 
-    return `* ${greeting}, ${pushName || 'Usuario'} 👋 *
+    const safeVersion = String(version || '2.0.0').replace(/^v/i, '')
+    const uptime = formatUptime(Number(uptimeSeconds) || 0)
 
-🔑 Prefijo: .
-🗂️ Categorías: 12`
+    return `╭━━━〔 𝕱𝖊𝖑𝖇𝖔𝖙 夜 〕━━━⬣
+┃
+┃ 👑 ᴄʀᴇᴀᴅᴏʀ: Fxlipe 夜
+┃ 🔑 ᴘʀᴇғɪᴊᴏ: .
+┃ 🗂️ ᴄᴀᴛᴇɢᴏʀíᴀs: 12
+┃ 📚 ᴄᴏᴍᴀɴᴅᴏs: 120
+┃ ⏳ ᴜᴘᴛɪᴍᴇ: ${uptime}
+┃ ⚙️ ᴠᴇʀsɪóɴ: v${safeVersion}
+┃
+┃ 📢 ᴄᴀɴᴀʟ ᴏғɪᴄɪᴀʟ:
+┃ ✧ 𝕱𝖊𝖑𝖇𝖔𝖙 夜 | 𝕺𝖋𝖋𝖎𝖈𝖎𝖆𝖑 ✧
+╰━━━━━━━━━━━━━━━━⬣
+
+¡Hola, ${pushName || 'Usuario'}! 👋
+¿${greeting === 'Buenos días' ? 'Cómo amaneciste' : greeting === 'Buenas tardes' ? 'Cómo va tu tarde' : 'Cómo va tu noche'}?
+
+`
 }
 
 function buildMenuText(uptimeSeconds, version = '2.0.0', pushName = 'Usuario') {
