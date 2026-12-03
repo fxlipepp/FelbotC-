@@ -62,7 +62,8 @@ function ytDlpBaseArgs() {
       '--js-runtimes', 'node',
       '--remote-components', 'ejs:npm'
    ]
-   args.push('--extractor-args', 'youtube:player_client=default,web_embedded')
+   // Dejar que yt-dlp seleccione los clientes de YouTube compatibles.
+   // Forzar web_embedded/default puede dejar al extractor sin formatos disponibles.
    if (cookiesAvailable()) args.push('--cookies', COOKIES_PATH)
    return args
 }
@@ -338,7 +339,7 @@ async function downloadVideo(sock, job, asDocument = false, quoted) {
    let downloaded = ''
    let compatible = ''
    try {
-      const format = 'bestvideo[height<=' + quality + '][ext=mp4]+bestaudio[ext=m4a]/best[height<=' + quality + '][ext=mp4]/best[height<=' + quality + ']'
+      const format = 'bestvideo[height<=' + quality + '][ext=mp4]+bestaudio[ext=m4a]/best[height<=' + quality + '][ext=mp4]/best[height<=' + quality + ']/best'
       const args = [
          ...ytDlpBaseArgs(), '--no-part', '--force-overwrites', '--output',
          path.join(ensureTmp(), prefix + '.%(ext)s'), '--merge-output-format', 'mp4',
