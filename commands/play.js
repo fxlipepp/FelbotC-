@@ -1,11 +1,8 @@
 const yts = require('yt-search')
-const { execFile } = require('child_process')
 const fs = require('fs')
 const path = require('path')
 const os = require('os')
-const { promisify } = require('util')
-
-const execFileAsync = promisify(execFile)
+const { ytDlpBaseArgs, runYtDlp } = require('../lib/yt-dlp')
 
 const searchCache = new Map()
 
@@ -86,40 +83,21 @@ async function playCommand(sock, chatId, message) {
       // 📥 DESCARGAR CON YT-DLP
       console.log(`🎵 Descargando: ${video.title}`)
 
-      const cookieArg = fs.existsSync(path.join(process.cwd(), 'cookies.txt'))
-         ? ['--cookies', path.join(process.cwd(), 'cookies.txt')]
-         : []
-
-      if (!cookieArg.length) {
-         throw new Error(
-            'Se requiere cookies.txt de YouTube para extraer audio. Exporta las cookies del navegador y colócalas en la raíz del proyecto.'
-         )
-      }
-
-      await execFileAsync(
-         'yt-dlp',
+      const output = await runYtDlp(
          [
-            '--no-playlist',
-            '--format',
-            'bestaudio/best',
-            '--output',
-            tempFile,
-            '--no-warnings',
+            ...ytDlpBaseArgs(),
+            '--format', 'bestaudio/best',
+            '--output', tempFile,
             '--quiet',
-            '--retries',
-            '3',
-            '--ffmpeg-location',
-            process.env.FFMPEG_PATH || 'ffmpeg',
-            '--extractor-args',
-            'youtube:player_client=android,web;player_skip=webpage',
-            ...cookieArg,
+            '--retries', '3',
+            '--ffmpeg-location', process.env.FFMPEG_PATH || 'ffmpeg',
+            '--print', 'after_move:filepath',
             video.url
          ],
-         {
-            timeout: 120000,
-            maxBuffer: 10 * 1024 * 1024
-         }
+         180000
       )
+
+      console.log('🎧 yt-dlp terminó:', output || 'descarga completada')
 
       const actualFile =
          fs.readdirSync(tempDir)
