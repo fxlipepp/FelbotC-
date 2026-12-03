@@ -424,125 +424,125 @@ ${introHeader}
 ╭━━〔 🤖 INTELIGENCIA ARTIFICIAL 〕━━⬣
 > ✦ Herramientas de IA y generación de contenido.
 
-❀ `.gpt` › `.gemini` + <texto>
+❀ \`.gpt\` › \`.gemini\` + <texto>
 > Consultar asistentes de inteligencia artificial.
 
-❀ `.sora` + <descripción>
+❀ \`.sora\` + <descripción>
 > Generar contenido con Sora.
 
-❀ `.imagine` › `.flux` › `.dalle` + <texto>
+❀ \`.imagine\` › \`.flux\` › \`.dalle\` + <texto>
 > Generar imágenes con IA.
 ╰━━━━━━━━━━━━━━━━⬣
 
 ╭━━〔 🪪 IDENTIFICACIÓN 〕━━⬣
 > ✦ Consultar identificadores de WhatsApp y stickers.
 
-❀ `.lid`
+❀ \`.lid\`
 > Consultar o resolver identificadores LID.
 
-❀ `.jid`
+❀ \`.jid\`
 > Obtener el identificador JID del grupo.
 
-❀ `.id` (responder sticker)
+❀ \`.id\` (responder sticker)
 > Obtener el hash e identificador del sticker.
 ╰━━━━━━━━━━━━━━━━⬣
 
 ╭━━〔 🧩 STICKERS INTELIGENTES 〕━━⬣
 > ✦ Vincular stickers con acciones del grupo.
 
-❀ `.stk on/off`
+❀ \`.stk on/off\`
 > Activar o desactivar el control por stickers.
 
-❀ `.addco abrir` › `.addco cerrar` (responder sticker)
+❀ \`.addco abrir\` › \`.addco cerrar\` (responder sticker)
 > Registrar un sticker para abrir o cerrar el grupo.
 
-❀ `.delco` (responder sticker)
+❀ \`.delco\` (responder sticker)
 > Eliminar un sticker registrado.
 
-❀ `.ss` › `.ssa`
+❀ \`.ss\` › \`.ssa\`
 > Crear y enviar stickers de sonido.
 ╰━━━━━━━━━━━━━━━━⬣
 
 ╭━━〔 💰 FELCOINS 〕━━⬣
 > ✦ Economía, trabajos, tienda y juegos con monedas.
 
-❀ `.economia`
+❀ \`.economia\`
 > Abrir el menú de FelCoins.
 
-❀ `.modoeconomia on/off`
+❀ \`.modoeconomia on/off\`
 > Activar o desactivar la economía (owner).
 
-❀ `.registrarme`
+❀ \`.registrarme\`
 > Crear tu cuenta FelCoins.
 
-❀ `.saldo` › `.diaria`
+❀ \`.saldo\` › \`.diaria\`
 > Consultar saldo y reclamar recompensa diaria.
 
-❀ `.trabajar` › `.minar`
+❀ \`.trabajar\` › \`.minar\`
 > Ganar FelCoins realizando actividades.
 
-❀ `.transferir` + <cantidad> + <@usuario>
+❀ \`.transferir\` + <cantidad> + <@usuario>
 > Enviar FelCoins a otro usuario.
 
-❀ `.robar` + <@usuario>
+❀ \`.robar\` + <@usuario>
 > Intentar robar FelCoins.
 
-❀ `.protegerse`
+❀ \`.protegerse\`
 > Activar protección contra robos.
 
-❀ `.tienda` › `.comprar` + <producto>
+❀ \`.tienda\` › \`.comprar\` + <producto>
 > Comprar artículos y accesos.
 
-❀ `.inventario` › `.vender`
+❀ \`.inventario\` › \`.vender\`
 > Consultar y vender tus artículos.
 
-❀ `.caja`
+❀ \`.caja\`
 > Abrir una caja misteriosa.
 
-❀ `.empresas` › `.mejorarempresa`
+❀ \`.empresas\` › \`.mejorarempresa\`
 > Consultar y mejorar empresas.
 
-❀ `.ruleta` › `.slots` › `.blackjack`
+❀ \`.ruleta\` › \`.slots\` › \`.blackjack\`
 > Jugar y apostar FelCoins.
 
-❀ `.pedir` › `.plantarse`
+❀ \`.pedir\` › \`.plantarse\`
 > Acciones de blackjack.
 
-❀ `.crash` › `.retirar` › `.carreras`
+❀ \`.crash\` › \`.retirar\` › \`.carreras\`
 > Jugar Crash y carreras.
 
-❀ `.quitar` + <cantidad> + <@usuario>
+❀ \`.quitar\` + <cantidad> + <@usuario>
 > Retirar monedas (owner).
 
-❀ `.reiniciar economia`
+❀ \`.reiniciar economia\`
 > Reiniciar la economía (owner).
 ╰━━━━━━━━━━━━━━━━⬣
 
 ╭━━〔 👑 CONTROL DEL BOT 〕━━⬣
 > ✦ Herramientas privadas para el propietario.
 
-❀ `.panel`
+❀ \`.panel\`
 > Abrir el panel de control de Felbot.
 
-❀ `.cleartmp`
+❀ \`.cleartmp\`
 > Limpiar archivos temporales.
 
-❀ `.update`
+❀ \`.update\`
 > Actualizar Felbot.
 
-❀ `.clearsession`
+❀ \`.clearsession\`
 > Limpiar la sesión de WhatsApp.
 
-❀ `.autotyping` › `.autoread`
+❀ \`.autotyping\` › \`.autoread\`
 > Configurar escritura y lectura automática.
 
-❀ `.autostatus`
+❀ \`.autostatus\`
 > Configurar funciones automáticas de estados.
 
-❀ `.anticall` › `.pmblocker`
+❀ \`.anticall\` › \`.pmblocker\`
 > Configurar bloqueo de llamadas y mensajes privados.
 
-❀ `.areact`
+❀ \`.areact\`
 > Configurar reacciones automáticas.
 ╰━━━━━━━━━━━━━━━━⬣
 
