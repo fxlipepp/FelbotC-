@@ -62,6 +62,9 @@ function scanWireFields(input) {
 const SOUND_STICKER_ATTACHMENT = Symbol.for('felbot.sound_sticker.attachment')
 const pendingSoundStickers = new WeakMap()
 const pendingSoundStickersByHash = new Map()
+// Respaldo limitado al relay actual: Baileys puede clonar StickerMessage
+// y perder la referencia WeakMap/symbol antes de serializarlo.
+let activeSoundStickerRelayAttachment = null
 const SOUND_STICKER_CACHE_TTL = 10 * 60 * 1000
 
 function pruneSoundStickerCache() {
@@ -142,7 +145,9 @@ function ensureAudioStickerProto() {
     // El audio se registra por referencia y se agrega al wire como field 134.
     M.encode = function (message, writer) {
         const isStickerMessage = Boolean(message?.stickerMessage)
-        const attachment = isStickerMessage ? getPendingSoundSticker(message.stickerMessage) : null
+        const attachment = isStickerMessage
+            ? (getPendingSoundSticker(message.stickerMessage) || activeSoundStickerRelayAttachment)
+            : null
         if (isStickerMessage) {
             console.log('[FELBOT SOUND STICKER][PROTO] encode llamado', {
                 hasAttachment: Boolean(attachment),
@@ -573,9 +578,18 @@ async function takeCommand(sock, chatId, message, args) {
                     protoPatched: Boolean(proto.Message.__felbotAudioStickerPatched)
                 })
                 outgoingSticker.stickerSentTs = Date.now()
-                await sock.relayMessage(chatId, fullMessage.message, {
-                    messageId: fullMessage.key.id
-                })
+                const relayAttachment = getPendingSoundSticker(outgoingSticker)
+                if (!relayAttachment) {
+                    throw new Error('Se perdió la asociación del audio antes del relay.')
+                }
+                activeSoundStickerRelayAttachment = relayAttachment
+                try {
+                    await sock.relayMessage(chatId, fullMessage.message, {
+                        messageId: fullMessage.key.id
+                    })
+                } finally {
+                    activeSoundStickerRelayAttachment = null
+                }
                 console.log('[FELBOT SOUND STICKER] relayMessage terminó sin error', {
                     messageId: fullMessage.key.id
                 })
