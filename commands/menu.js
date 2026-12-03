@@ -92,10 +92,10 @@ function buildMenuText(uptimeSeconds, version = '2.0.0', pushName = 'Usuario') {
 ╭━━〔 👑 ᴏᴡɴᴇʀ 〕━━⬣
 > ✦ Comandos de administracion.
 
-❀ \`.felbot on\`
+୨ৎ \`.felbot on\`
 > Activar Felbot en el grupo.
 
-❀ \`.felbot off\`
+୨ৎ \`.felbot off\`
 > Desactivar Felbot en el grupo.
 
 ╰━━━━━━━━━━━━━━━━⬣
@@ -103,398 +103,398 @@ function buildMenuText(uptimeSeconds, version = '2.0.0', pushName = 'Usuario') {
 ╭━━〔 🌐 ɢᴇɴᴇʀᴀʟ 〕━━⬣
 > ✦ Comandos principales e información del bot.
 
-❀ \`.menu\` › \`.help\`
+୨ৎ \`.menu\` › \`.help\`
 > Mostrar el menú completo del bot.
 
-❀ \`.ping\`
+୨ৎ \`.ping\`
 > Ver la velocidad y respuesta del bot.
 
-❀ \`.alive\`
+୨ৎ \`.alive\`
 > Comprobar si el bot está activo.
 
-❀ \`.info\`
+୨ৎ \`.info\`
 > Ver la información de los creadores.
 
-❀ \`.owner\`
+୨ৎ \`.owner\`
 > Ver el contacto del creador del bot.
 
-❀ \`.jid\`
+୨ৎ \`.jid\`
 > Obtener tu ID de WhatsApp.
 
-❀ \`.groupinfo\`
+୨ৎ \`.groupinfo\`
 > Mostrar información del grupo.
 
-❀ \`.staff\` › \`.admins\`
+୨ৎ \`.staff\` › \`.admins\`
 > Ver la lista de administradores.
 ╰━━━━━━━━━━━━━━━━⬣
 
 ╭━━〔 🛠️ ᴜᴛɪʟɪᴅᴀᴅᴇs 〕━━⬣
 > ✦ Herramientas útiles y funciones extras.
 
-❀ \`.tts\` + <texto>
+୨ৎ \`.tts\` + <texto>
 > Convertir texto a voz.
 
-❀ \`.trt\` + <texto>
+୨ৎ \`.trt\` + <texto>
 > Traducir texto automáticamente.
 
-❀ \`.vv\`
+୨ৎ \`.vv\`
 > Ver mensajes de visualización única.
 
-❀ \`.8ball\` + <pregunta>
+୨ৎ \`.8ball\` + <pregunta>
 > Respuestas aleatorias tipo bola mágica.
 ╰━━━━━━━━━━━━━━━━⬣
 
 ╭━━〔 👮 ᴀᴅᴍɪɴ 〕━━⬣
 > ✦ Herramientas de administración para grupos.
 
-❀ \`.ban\` + <@usuario>
+୨ৎ \`.ban\` + <@usuario>
 > Banear un usuario del bot.
 
-❀ \`.unban\` + <@usuario>
+୨ৎ \`.unban\` + <@usuario>
 > Desbanear un usuario del bot.
 
-❀ \`.kick\` + <@usuario>
+୨ৎ \`.kick\` + <@usuario>
 > Expulsar un miembro del grupo.
 
-❀ \`.warn\` + <@usuario>
+୨ৎ \`.warn\` + <@usuario>
 > Dar advertencias a un usuario.
 
-❀ \`.warnings\` + <@usuario>
+୨ৎ \`.warnings\` + <@usuario>
 > Ver advertencias acumuladas.
 
-❀ \`.mute\`
+୨ৎ \`.mute\`
 > Silenciar el grupo temporalmente.
 
-❀ \`.unmute\`
+୨ৎ \`.unmute\`
 > Volver a activar mensajes del grupo.
 
-❀ \`.promote\` + <@usuario>
+୨ৎ \`.promote\` + <@usuario>
 > Dar administrador a un usuario.
 
-❀ \`.demote\` + <@usuario>
+୨ৎ \`.demote\` + <@usuario>
 > Quitar administrador a un usuario.
 
-❀ \`.delete\` › \`.del\`
+୨ৎ \`.delete\` › \`.del\`
 > Eliminar mensajes enviados.
 
-❀ \`.antilink\` on/off
+୨ৎ \`.antilink\` on/off
 > Activar o desactivar anti enlaces.
 
-❀ \`.modoadmin\` on/off
+୨ৎ \`.modoadmin\` on/off
 > Activar o desactivar modo admin.
 
-❀ \`.welcome\` on/off
+୨ৎ \`.welcome\` on/off
 > Activar o desactivar bienvenidas.
 
-❀ \`.setwelcome\`
+୨ৎ \`.setwelcome\`
 > Audio personalizado de bienvenida.
 
-❀ \`.resetwelcome\`
+୨ৎ \`.resetwelcome\`
 > Eliminar audio de bienvenida.
 
-❀ \`.setbye\`
+୨ৎ \`.setbye\`
 > Audio personalizado de despedida.
 
-❀ \`.resetbye\`
+୨ৎ \`.resetbye\`
 > Eliminar audio de despedida.
 
-❀ \`.n\` + <texto>
+୨ৎ \`.n\` + <texto>
 > Mencionar a todos los miembros.
 
-❀ \`.todos\`
+୨ৎ \`.todos\`
 > Etiquetar a todos los participantes.
 
-❀ \`.setgname\` + <texto>
+୨ৎ \`.setgname\` + <texto>
 > Cambiar nombre del grupo.
 
-❀ \`.setgpp\` + <imagen>
+୨ৎ \`.setgpp\` + <imagen>
 > Cambiar foto del grupo.
 
-❀ \`.setgdesc\` + <texto>
+୨ৎ \`.setgdesc\` + <texto>
 > Cambiar descripción del grupo.
 
-❀ \`.abrir\`
+୨ৎ \`.abrir\`
 > Abrir el grupo.
 
-❀ \`.cerrar\`
+୨ৎ \`.cerrar\`
 > Cerrar el grupo.
 ╰━━━━━━━━━━━━━━━━⬣
 
 ╭━━〔 🔫 ꜰʀᴇᴇ ꜰɪʀᴇ 〕━━⬣
 > ✦ Comandos para ff.
 
-❀ \`.2vs2\` + <hora>
+୨ৎ \`.2vs2\` + <hora>
 > Lista de 2vs2.
 
-❀ \`.4vs4\` + <hora>
+୨ৎ \`.4vs4\` + <hora>
 > Lista de 4vs4.
 
-❀ \`.6vs6\` + <hora>
+୨ৎ \`.6vs6\` + <hora>
 > Lista de 6vs6.
 
-❀ \`.int2\`
+୨ৎ \`.int2\`
 > Lista de 2vs2 (interna).
 
-❀ \`.int4\`
+୨ৎ \`.int4\`
 > Lista de 4vs4 (interna).
 
-❀ \`.int6\`
+୨ৎ \`.int6\`
 > Lista de 6vs6 (interna).
 ╰━━━━━━━━━━━━━━━━⬣
 
 ╭━━〔 🔞 ɴsꜰᴡ 〕━━⬣
 > ✦ Comandos Pornograficos.
 
-❀ \`.xxnx\` + <texto>
+୨ৎ \`.xxnx\` + <texto>
 > Busqueda porno (Para descarga).
 
-❀ \`.follar\` + <@usuario>
+୨ৎ \`.follar\` + <@usuario>
 > Follarse a un usuario.
 
-❀ \`.cum\` + <@usuario>
+୨ৎ \`.cum\` + <@usuario>
 > Cum sobre un usuario.
 
-❀ \`.masturbarsef\` (Femenino)
+୨ৎ \`.masturbarsef\` (Femenino)
 > Masturbarse.
 
-❀ \`.masturbarsem\` (Masculino)
+୨ৎ \`.masturbarsem\` (Masculino)
 > Masturbarse.
 ╰━━━━━━━━━━━━━━━━⬣
 
 ╭━━〔 🎨 sᴛɪᴄᴋᴇʀs 〕━━⬣
 > ✦ Herramientas de stickers e imágenes.
 
-❀ \`.s\`
+୨ৎ \`.s\`
 > Convertir imagen o video en sticker.
 
-❀ \`.crop\`
+୨ৎ \`.crop\`
 > Imagen-Video a stiker (centrado).
 
-❀ \`.brat\`
+୨ৎ \`.brat\`
 > Convertir texto sticker.
 
-❀ \`.wm\`
+୨ৎ \`.wm\`
 > Cambiar packname de un sticker.
 
-❀ \`.attp\` + <texto>
+୨ৎ \`.attp\` + <texto>
 > Crear sticker animado con texto.
 
-❀ \`.emojimix\` + <emoji+emoji>
+୨ৎ \`.emojimix\` + <emoji+emoji>
 > Combinar emojis en stickers.
 
-❀ \`.removebg\`
+୨ৎ \`.removebg\`
 > Eliminar fondo de imágenes.
 ╰━━━━━━━━━━━━━━━━⬣
 
 ╭━━〔 🔤 ᴛᴇxᴛᴍᴀᴋᴇʀ 〕━━⬣
 > ✦ Crear textos con estilos épicos.
 
-❀ \`.metallic\` + <texto>
+୨ৎ \`.metallic\` + <texto>
 > Texto metálico brillante.
 
-❀ \`.ice\` + <texto>
+୨ৎ \`.ice\` + <texto>
 > Texto congelado estilo hielo.
 
-❀ \`.snow\` + <texto>
+୨ৎ \`.snow\` + <texto>
 > Texto cubierto de nieve.
 
-❀ \`.impressive\` + <texto>
+୨ৎ \`.impressive\` + <texto>
 > Texto impresionante decorado.
 
-❀ \`.matrix\` + <texto>
+୨ৎ \`.matrix\` + <texto>
 > Texto estilo Matrix hacker.
 
-❀ \`.light\` + <texto>
+୨ৎ \`.light\` + <texto>
 > Texto iluminado.
 
-❀ \`.neon\` + <texto>
+୨ৎ \`.neon\` + <texto>
 > Texto con efecto neón.
 
-❀ \`.devil\` + <texto>
+୨ৎ \`.devil\` + <texto>
 > Texto estilo demoníaco.
 
-❀ \`.purple\` + <texto>
+୨ৎ \`.purple\` + <texto>
 > Texto morado brillante.
 
-❀ \`.thunder\` + <texto>
+୨ৎ \`.thunder\` + <texto>
 > Texto con rayos eléctricos.
 
-❀ \`.parejas\`
+୨ৎ \`.parejas\`
 > Texto decorado con hojas.
 
-❀ \`.1917\` + <texto>
+୨ৎ \`.1917\` + <texto>
 > Texto estilo película 1917.
 
-❀ \`.arena\` + <texto>
+୨ৎ \`.arena\` + <texto>
 > Texto arena/desierto.
 
-❀ \`.hacker\` + <texto>
+୨ৎ \`.hacker\` + <texto>
 > Texto hacker oscuro.
 
-❀ \`.sand\` + <texto>
+୨ৎ \`.sand\` + <texto>
 > Texto de arena caliente.
 
-❀ \`.blackpink\` + <texto>
+୨ৎ \`.blackpink\` + <texto>
 > Texto estilo BLACKPINK.
 
-❀ \`.glitch\` + <texto>
+୨ৎ \`.glitch\` + <texto>
 > Texto con efecto glitch.
 
-❀ \`.fire\` + <texto>
+୨ৎ \`.fire\` + <texto>
 > Texto en llamas 🔥
 ╰━━━━━━━━━━━━━━━━⬣
 
 ╭━━〔 🖼️ ᴀɴɪᴍᴇ 〕━━⬣
 > ✦ Reacciones y gifs estilo anime.
 
-❀ \`.nom\`
+୨ৎ \`.nom\`
 > Comer cariñosamente a alguien.
 
-❀ \`.poke\`
+୨ৎ \`.poke\`
 > Picar/molestar a alguien.
 
-❀ \`.cry\`
+୨ৎ \`.cry\`
 > Llorar estilo anime.
 
-❀ \`.besar\` + <@usuario>
+୨ৎ \`.besar\` + <@usuario>
 > Besar a Usuario.
 
-❀ \`.pat\`
+୨ৎ \`.pat\`
 > Dar palmadas en la cabeza.
 
-❀ \`.hug\`
+୨ৎ \`.hug\`
 > Abrazar a alguien.
 
-❀ \`.wink\`
+୨ৎ \`.wink\`
 > Guiñar el ojo.
 
-❀ \`.facepalm\`
+୨ৎ \`.facepalm\`
 > Hacer facepalm anime.
 ╰━━━━━━━━━━━━━━━━⬣
 
 ╭━━〔 🎮 ᴊᴜᴇɢᴏs 〕━━⬣
 > ✦ Juegos y entretenimiento interactivo.
 
-❀ \`.ppt\` + <@usuario>
+୨ৎ \`.ppt\` + <@usuario>
 > Piedra, papel o tijera.
 
-❀ \`.dados\`
+୨ৎ \`.dados\`
 > Lanzar dos dados.
 
-❀ \`.moneda\` + cara/cruz
+୨ৎ \`.moneda\` + cara/cruz
 > Cara o cruz.
 
-❀ \`.ruleta\` [@usuario]
+୨ৎ \`.ruleta\` [@usuario]
 > Ruleta aleatoria recreativa.
 
-❀ \`.8ball\` + <pregunta>
+୨ৎ \`.8ball\` + <pregunta>
 > Consultar la bola mágica.
 
-❀ \`.adivina\` [categoria]
+୨ৎ \`.adivina\` [categoria]
 > Adivinar una palabra.
 
-❀ \`.quiz\`
+୨ৎ \`.quiz\`
 > Preguntas y respuestas.
 
-❀ \`.duelo\` + <@usuario>
+୨ৎ \`.duelo\` + <@usuario>
 > Duelo entre usuarios.
 
-❀ \`.blackjack\`
+୨ৎ \`.blackjack\`
 > Jugar blackjack.
 
-❀ \`.slots\`
+୨ৎ \`.slots\`
 > Maquina tragamonedas recreativa.
 
-❀ \`.memoria\`
+୨ৎ \`.memoria\`
 > Juego de memoria.
 
-❀ \`.tictactoe\`
+୨ৎ \`.tictactoe\`
 > Jugar tres en raya.
 
-❀ \`.hangman\`
+୨ৎ \`.hangman\`
 > Jugar ahorcado.
 
-❀ \`.guess\`
+୨ৎ \`.guess\`
 > Juego de adivinar palabras.
 
-❀ \`.trivia\`
+୨ৎ \`.trivia\`
 > Responder preguntas de trivia.
 
-❀ \`.truth\`
+୨ৎ \`.truth\`
 > Preguntas de verdad.
 
-❀ \`.dare\`
+୨ৎ \`.dare\`
 > Retos aleatorios.
 
-❀ \`.perfil\`
+୨ৎ \`.perfil\`
 > Ver tus estadisticas.
 
-❀ \`.rank\`
+୨ৎ \`.rank\`
 > Ranking de jugadores.
 ╰━━━━━━━━━━━━━━━━⬣
 
 ╭━━〔 🎯 ᴅɪᴠᴇʀsɪóɴ 〕━━⬣
 > ✦ Comandos divertidos y sociales.
 
-❀ \`.Parejas\`
+୨ৎ \`.Parejas\`
 > Top 5 parejas del grupo.
 
-❀ \`.compliment\` + <@usuario>
+୨ৎ \`.compliment\` + <@usuario>
 > Enviar cumplidos a alguien.
 
-❀ \`.propuesta\` + <@usuario>
+୨ৎ \`.propuesta\` + <@usuario>
 > Envia propuesta de matrimonio.
 
-❀ \`.divorcio\` + <@usuario>
+୨ৎ \`.divorcio\` + <@usuario>
 > Finaliza un matrimonio activo en el grupo.
 
-❀ \`.top\` + <texto>
+୨ৎ \`.top\` + <texto>
 > Top 5 (categoria).
 
-❀ \`.piropo\` + <@usuario>
+୨ৎ \`.piropo\` + <@usuario>
 > Enviar piropos a alguien.
 
-❀ \`.insult\` + <@usuario>
+୨ৎ \`.insult\` + <@usuario>
 > Insultar amistosamente a alguien.
 
-❀ \`.flirt\`
+୨ৎ \`.flirt\`
 > Coquetear con un usuario.
 
-❀ \`.ship\`
+୨ৎ \`.ship\`
 > Ver porcentaje de compatibilidad.
 
-❀ \`.simp\` + <@usuario>
+୨ৎ \`.simp\` + <@usuario>
 > Tarjeta Simp.
 
-❀ \`.stupid\` + <@usuario>
+୨ৎ \`.stupid\` + <@usuario>
 > Estúpido del grupo.
 ╰━━━━━━━━━━━━━━━━⬣
 
 ╭━━〔 📥 ᴅᴇsᴄᴀʀɢᴀs 〕━━⬣
 > ✦ Descargar contenido multimedia.
 
-❀ \`.play\` + <nombre>
+୨ৎ \`.play\` + <nombre>
 > Buscar y descargar música.
 
-❀ \`.video\` + <nombre>
+୨ৎ \`.video\` + <nombre>
 > Buscar y video de yt.
 
-❀ \`.song\` + <nombre>
+୨ৎ \`.song\` + <nombre>
 > Descargar canciones en mp3.
 
-❀ \`.spotify\` + <link>
+୨ৎ \`.spotify\` + <link>
 > Descargar audio de Spotify.
 
-❀ \`.tiktok\` + <link>
+୨ৎ \`.tiktok\` + <link>
 > Descargar videos de TikTok.
 
-❀ \`.facebook\` + <link>
+୨ৎ \`.facebook\` + <link>
 > Descargar videos de Facebook.
 
-❀ \`.instagram\` + <link>
+୨ৎ \`.instagram\` + <link>
 > Descargar reels y publicaciones.
 
-❀ \`.ytmp4\` + <link>
+୨ৎ \`.ytmp4\` + <link>
 > Descargar videos de YouTube.
 ╰━━━━━━━━━━━━━━━━⬣
 
