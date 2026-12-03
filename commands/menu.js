@@ -30,23 +30,21 @@ function buildIntroHeader(uptimeSeconds, version = '2.0.0', pushName = 'Usuario'
 
     const safeVersion = String(version || '2.0.0').replace(/^v/i, '')
     const uptime = formatUptime(Number(uptimeSeconds) || 0)
+    const user = String(pushName || 'Usuario').trim()
 
     return `╭━━━〔 𝕱𝖊𝖑𝖇𝖔𝖙 夜 〕━━━⬣
-┃
 ┃ 👑 ᴄʀᴇᴀᴅᴏʀ: Fxlipe 夜
 ┃ 🔑 ᴘʀᴇғɪᴊᴏ: .
 ┃ 🗂️ ᴄᴀᴛᴇɢᴏʀíᴀs: 12
 ┃ 📚 ᴄᴏᴍᴀɴᴅᴏs: 120
 ┃ ⏳ ᴜᴘᴛɪᴍᴇ: ${uptime}
 ┃ ⚙️ ᴠᴇʀsɪóɴ: v${safeVersion}
-┃
 ┃ 📢 ᴄᴀɴᴀʟ ᴏғɪᴄɪᴀʟ:
 ┃ ✧ 𝕱𝖊𝖑𝖇𝖔𝖙 夜 | 𝕺𝖋𝖋𝖎𝖈𝖎𝖆𝖑 ✧
 ╰━━━━━━━━━━━━━━━━⬣
 
-¡Hola, ${pushName || 'Usuario'}! 👋\n¿Cómo estás?
-
-`
+¡Hola, *${user}*! 👋
+¿Cómo estás?`
 }
 
 function buildMenuText(uptimeSeconds, version = '2.0.0', pushName = 'Usuario') {
@@ -620,7 +618,7 @@ async function helpCommand(
     )}
 
 Bienvenido a Felbot 夜.
-Aquí encontrarás herramientas, administración, entretenimiento y mucho más.
+Herramientas, administración y entretenimiento en un solo lugar.
 
 👇 Elige una opción para continuar.`
 
