@@ -69,6 +69,8 @@ function ensureAudioStickerProto() {
     M.StickerMessage.encode = function (sticker, writer) {
         const w = originalStickerEncode.call(this, sticker, writer)
         if (sticker?.audioMessage != null) {
+            w.uint32(192).uint32(sticker.premium ?? 0)
+            if (sticker.emojis) w.uint32(202).string(String(sticker.emojis))
             M.AudioMessage.encode(sticker.audioMessage, w.uint32(210).fork()).ldelim()
         }
         return w
@@ -391,6 +393,8 @@ async function takeCommand(sock, chatId, message, args) {
                 }
 
                 stickerMessage.isAnimated = Boolean(quotedSticker.isAnimated)
+                stickerMessage.premium = quotedSticker.premium ?? 0
+                stickerMessage.emojis = quotedSticker.emojis || '🔊'
                 stickerMessage.audioMessage = {
                     ...audioMessage,
                     mimetype: 'audio/ogg; codecs=opus',
