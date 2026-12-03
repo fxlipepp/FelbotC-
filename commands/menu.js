@@ -21,6 +21,27 @@ function toSmallCaps(value) {
     )
 }
 
+function toSmallCapsMenu(value, user) {
+    const protectedParts = []
+    let text = String(value)
+
+    const protect = match => {
+        const token = `\uE000${protectedParts.length}\uE001`
+        protectedParts.push(match)
+        return token
+    }
+
+    text = text.replace(`*${user}*`, protect(`*${user}*`))
+    text = text.replace(/`[^`]*`/g, protect)
+    text = text.replace(/<[^>]+>/g, protect)
+
+    text = toSmallCaps(text)
+
+    return text.replace(/\uE000(\d+)\uE001/g, (_, index) =>
+        protectedParts[Number(index)]
+    )
+}
+
 function formatUptime(seconds) {
 
     const h = Math.floor(seconds / 3600)
@@ -481,7 +502,7 @@ function buildMenuText(uptimeSeconds, version = '2.0.0', pushName = 'Usuario') {
 > *🚀 Powered By Fxlipe 夜*
 ╰━━━━━━━━━━━━⬣`
 
-    return helpMessage.trim()
+    return toSmallCapsMenu(helpMessage.trim(), user)
 }
 
 
