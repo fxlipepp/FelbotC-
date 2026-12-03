@@ -7,6 +7,20 @@ const {
     prepareWAMessageMedia
 } = require('@whiskeysockets/baileys')
 
+function toSmallCaps(value) {
+    const chars = {
+        a: 'ᴀ', b: 'ʙ', c: 'ᴄ', d: 'ᴅ', e: 'ᴇ', f: 'ꜰ', g: 'ɢ',
+        h: 'ʜ', i: 'ɪ', j: 'ᴊ', k: 'ᴋ', l: 'ʟ', m: 'ᴍ', n: 'ɴ',
+        o: 'ᴏ', p: 'ᴘ', q: 'ǫ', r: 'ʀ', s: 's', t: 'ᴛ', u: 'ᴜ',
+        v: 'ᴠ', w: 'ᴡ', x: 'x', y: 'ʏ', z: 'ᴢ',
+        á: 'ᴀ́', é: 'ᴇ́', í: 'ɪ́', ó: 'ᴏ́', ú: 'ᴜ́', ñ: 'ɴ̃'
+    }
+
+    return String(value).replace(/[a-záéíóúñ]/gi, char =>
+        chars[char.toLowerCase()] || char
+    )
+}
+
 function formatUptime(seconds) {
 
     const h = Math.floor(seconds / 3600)
@@ -43,8 +57,8 @@ function buildIntroHeader(uptimeSeconds, version = '2.0.0', pushName = 'Usuario'
 ┃ ✧ 𝕱𝖊𝖑𝖇𝖔𝖙 夜 | 𝕺𝖋𝖋𝖎𝖈𝖎𝖆𝖑 ✧
 ╰━━━━━━━━━━━━━━━━⬣
 
-¡Hola, *${user}*! 👋
-¿Cómo estás?`
+¡${toSmallCaps('Hola, ')}${toSmallCaps(user)}! 👋
+¿${toSmallCaps('Cómo estás')}?`
 }
 
 function buildMenuText(uptimeSeconds, version = '2.0.0', pushName = 'Usuario') {
@@ -363,10 +377,10 @@ async function helpCommand(
         message?.pushName || 'Usuario'
     )}
 
-Bienvenido a Felbot 夜.
-Herramientas, administración y entretenimiento en un solo lugar.
+${toSmallCaps('Bienvenido a')} Felbot 夜.
+${toSmallCaps('Herramientas, administración y entretenimiento en un solo lugar.')}
 
-👇 Elige una opción para continuar.`
+👇 ${toSmallCaps('Elige una opción para continuar')}.`
 
 
     try {
