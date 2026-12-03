@@ -1,5 +1,5 @@
 const baileys = require('@whiskeysockets/baileys')
-const { downloadMediaMessage, prepareWAMessageMedia, proto } = baileys
+const { downloadMediaMessage, prepareWAMessageMedia, generateWAMessage, proto } = baileys
 const webp = require('node-webpmux')
 
 const crypto = require('crypto')
@@ -59,32 +59,68 @@ function scanWireFields(input) {
     return fields
 }
 
+const pendingSoundStickers = new WeakMap()
+
+function cloneMessageOmitting(message, omittedKeys) {
+    const clone = Object.create(Object.getPrototypeOf(message) || Object.prototype)
+    for (const key of Object.keys(message)) {
+        if (!omittedKeys.has(key)) clone[key] = message[key]
+    }
+    return clone
+}
+
 function ensureAudioStickerProto() {
     const M = proto?.Message
     if (!M || M.__felbotAudioStickerPatched || !M.FutureProofMessage || !M.AudioMessage) return
 
-    // Añadir StickerMessage.audioMessage (campo 26) al mensaje interno.
-    const originalStickerEncode = M.StickerMessage.encode
-    M.StickerMessage.encode = function (sticker, writer) {
-        const w = originalStickerEncode.call(this, sticker, writer)
-        if (sticker?.audioMessage != null) {
-            w.uint32(192).uint32(sticker.premium ?? 0)
-            if (sticker.emojis) w.uint32(202).string(String(sticker.emojis))
-            M.AudioMessage.encode(sticker.audioMessage, w.uint32(210).fork()).ldelim()
-        }
-        return w
-    }
-
     const originalEncode = M.encode
+    const originalDecode = M.decode
+
+    // En el envío se parte de un sticker normal ya preparado por Baileys.
+    // El audio se registra por referencia y se agrega al wire como field 134.
     M.encode = function (message, writer) {
-        const w = originalEncode.call(this, message, writer)
-        if (message?.audioStickerMessage != null) {
-            M.FutureProofMessage.encode(message.audioStickerMessage, w.uint32(1074).fork()).ldelim()
+        const attachment = message?.stickerMessage
+            ? pendingSoundStickers.get(message.stickerMessage)
+            : null
+
+        if (attachment) {
+            const rest = cloneMessageOmitting(
+                message,
+                new Set(['stickerMessage', 'audioStickerMessage'])
+            )
+            const w = originalEncode.call(this, rest, writer)
+
+            // Message.audioStickerMessage = field 134
+            w.uint32(1074).fork()
+            // FutureProofMessage.message = field 1
+            w.uint32(10).fork()
+            // Message.stickerMessage = field 26
+            w.uint32(210).fork()
+
+            const cleanSticker = cloneMessageOmitting(
+                message.stickerMessage,
+                new Set(['premium', 'emojis', 'audioMessage'])
+            )
+            M.StickerMessage.encode(cleanSticker, w)
+
+            // StickerMessage fields 24, 25 and 26.
+            w.uint32(192).uint32(attachment.premium ?? 0)
+            if (attachment.emojis) {
+                w.uint32(202).string(String(attachment.emojis))
+            }
+            w.uint32(210).bytes(attachment.audioBytes)
+
+            w.ldelim() // StickerMessage
+            w.ldelim() // inner Message
+            w.ldelim() // field 134
+            return w
         }
-        return w
+
+        return originalEncode.call(this, message, writer)
     }
 
-    const originalDecode = M.decode
+    // Recuperar el audio de stickers entrantes, ya que Baileys rc14 aún no
+    // conoce el field 134 ni StickerMessage.audioMessage (field 26).
     M.decode = function (reader, length, error) {
         let raw = null
         let from = 0
@@ -92,7 +128,6 @@ function ensureAudioStickerProto() {
 
         if (reader instanceof Uint8Array) {
             raw = reader
-            from = 0
             to = length === undefined ? reader.length : length
         } else if (reader && reader.buf instanceof Uint8Array) {
             raw = reader.buf
@@ -116,8 +151,7 @@ function ensureAudioStickerProto() {
                         .find(field => field.fieldNum === 26 && field.wireType === 2)
 
                     if (field26 && innerMessage?.stickerMessage) {
-                        const stickerFields = scanWireFields(field26.value)
-                        for (const field of stickerFields) {
+                        for (const field of scanWireFields(field26.value)) {
                             if (field.fieldNum === 24 && field.wireType === 0) {
                                 innerMessage.stickerMessage.premium = field.value
                             } else if (field.fieldNum === 25 && field.wireType === 2) {
@@ -134,6 +168,7 @@ function ensureAudioStickerProto() {
                 }
             }
         }
+
         return decoded
     }
 
@@ -347,6 +382,10 @@ async function takeCommand(sock, chatId, message, args) {
             if (soundAudioMessage) {
                 ensureAudioStickerProto()
 
+                if (!quotedSticker.isAnimated) {
+                    throw new Error('Este sticker no es animado. WhatsApp requiere un WebP animado para asociarle sonido.')
+                }
+
                 const audioBuffer = await downloadMediaMessage(
                     {
                         key: {
@@ -367,48 +406,77 @@ async function takeCommand(sock, chatId, message, args) {
                 if (!Buffer.isBuffer(audioBuffer) || !audioBuffer.length) {
                     throw new Error('No se pudo descargar el audio original del sticker.')
                 }
+                if (audioBuffer.length > 950 * 1024) {
+                    throw new Error('El audio supera el límite seguro de 950 KB para Sound Stickers.')
+                }
 
                 const soundHash = crypto.createHash('sha256').update(audioBuffer).digest('base64')
                 json['sound-sha256'] = soundHash
-                img.exif = exif
                 const soundExif = Buffer.concat([exifAttr, Buffer.from(JSON.stringify(json), 'utf8')])
                 soundExif.writeUIntLE(soundExif.length - 22, 14, 4)
                 img.exif = soundExif
                 const soundStickerBuffer = await img.save(null)
 
-                const prepared = await prepareWAMessageMedia(
-                    { sticker: soundStickerBuffer },
-                    { upload: sock.waUploadToServer }
-                )
+                // Subir el OGG/Opus por la ruta normal de audio de Baileys.
                 const preparedAudio = await prepareWAMessageMedia(
-                    { audio: audioBuffer, mimetype: 'audio/ogg; codecs=opus', ptt: false },
-                    { upload: sock.waUploadToServer }
+                    {
+                        audio: audioBuffer,
+                        mimetype: 'audio/ogg; codecs=opus',
+                        ptt: false,
+                        seconds: soundAudioMessage.seconds || 0
+                    },
+                    {
+                        upload: sock.waUploadToServer,
+                        logger: sock.logger,
+                        jid: chatId
+                    }
+                )
+                const audioMessage = preparedAudio?.audioMessage
+                if (!audioMessage) {
+                    throw new Error('Baileys no pudo preparar el audio del sticker.')
+                }
+
+                const userJid = sock.authState?.creds?.me?.id || sock.user?.id
+                if (!userJid) {
+                    throw new Error('No se pudo obtener el JID del bot para generar el sticker.')
+                }
+
+                // Generar primero un sticker normal: así Baileys crea el nodo
+                // <enc mediatype="sticker"> y el mensaje queda listo para relay.
+                const fullMessage = await generateWAMessage(
+                    chatId,
+                    {
+                        sticker: soundStickerBuffer,
+                        mimetype: 'image/webp',
+                        isAnimated: true,
+                        width: quotedSticker.width || 512,
+                        height: quotedSticker.height || 512
+                    },
+                    {
+                        userJid,
+                        upload: sock.waUploadToServer,
+                        logger: sock.logger,
+                        quoted: message
+                    }
                 )
 
-                const stickerMessage = prepared?.stickerMessage
-                const audioMessage = preparedAudio?.audioMessage
-                if (!stickerMessage || !audioMessage) {
-                    throw new Error('No se pudo volver a subir el sticker y su audio.')
+                const outgoingSticker = fullMessage.message?.stickerMessage
+                if (!outgoingSticker) {
+                    throw new Error('Baileys no generó el mensaje de sticker.')
                 }
 
-                stickerMessage.isAnimated = Boolean(quotedSticker.isAnimated)
-                stickerMessage.premium = quotedSticker.premium ?? 0
-                stickerMessage.emojis = quotedSticker.emojis || '🔊'
-                stickerMessage.audioMessage = {
-                    ...audioMessage,
-                    mimetype: 'audio/ogg; codecs=opus',
-                    ptt: false,
-                    seconds: soundAudioMessage.seconds || audioMessage.seconds || 0
-                }
+                const audioBytes = proto.Message.AudioMessage.encode(audioMessage).finish()
+                pendingSoundStickers.set(outgoingSticker, {
+                    audioBytes,
+                    premium: 0,
+                    emojis: quotedSticker.emojis || '🔊'
+                })
 
-                await sock.relayMessage(chatId, {
-                    audioStickerMessage: {
-                        message: { stickerMessage }
-                    },
-                    messageContextInfo: {
-                        messageSecret: crypto.randomBytes(32)
-                    }
-                }, {})
+                outgoingSticker.stickerSentTs = Date.now()
+
+                await sock.relayMessage(chatId, fullMessage.message, {
+                    messageId: fullMessage.key.id
+                })
             } else {
                 await sock.sendMessage(chatId, {
                     sticker: finalBuffer,
