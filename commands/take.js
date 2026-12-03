@@ -5,91 +5,157 @@ const webp = require('node-webpmux')
 const crypto = require('crypto')
 const { Reader } = require('protobufjs/minimal')
 
-// Baileys 7 rc14 no reconoce de forma nativa los campos de Sound Sticker.
-// Hay que parchear EN ARRANQUE tanto decode como encode: si se parchea al ejecutar
-// .wm, el mensaje citado ya llegó y Baileys pudo haber descartado el audio.
-function readCustomProtoField(readerInput, length, fieldNumber, decodeValue) {
-    const source = Reader.create(readerInput)
-    const scan = Reader.create(source.buf)
-    scan.pos = source.pos
-    const end = length === undefined ? scan.len : scan.pos + length
-    let value = null
-
-    while (scan.pos < end) {
-        const tag = scan.uint32()
-        const field = tag >>> 3
-        const wireType = tag & 7
-
-        if (field === fieldNumber && wireType === 2) {
-            const valueLength = scan.uint32()
-            value = decodeValue(scan, valueLength)
-        } else {
-            scan.skipType(wireType)
+// Baileys 7.0.0-rc14 no reconoce los campos de Sound Sticker:
+// Message.audioStickerMessage (134) y StickerMessage.audioMessage (26).
+// Se conserva el protobuf original y se extraen esos campos del wire, igual que
+// el workaround probado en wa-sound-sticker.
+function scanWireFields(input) {
+    const data = Buffer.isBuffer(input) ? input : Buffer.from(input)
+    const fields = []
+    let i = 0
+    while (i < data.length) {
+        const start = i
+        let tag = 0, shift = 0, ok = false
+        while (i < data.length && shift <= 35) {
+            const b = data[i++]
+            tag |= (b & 0x7f) << shift
+            if (!(b & 0x80)) { ok = true; break }
+            shift += 7
         }
+        if (!ok) break
+        const fieldNum = tag >>> 3
+        const wireType = tag & 7
+        if (wireType === 0) {
+            let value = 0, s = 0, valid = false
+            while (i < data.length && s <= 35) {
+                const b = data[i++]
+                value |= (b & 0x7f) << s
+                if (!(b & 0x80)) { valid = true; break }
+                s += 7
+            }
+            if (!valid) break
+            fields.push({ fieldNum, wireType, value: value >>> 0, start, end: i })
+        } else if (wireType === 2) {
+            let len = 0, s = 0, valid = false
+            while (i < data.length && s <= 35) {
+                const b = data[i++]
+                len |= (b & 0x7f) << s
+                if (!(b & 0x80)) { valid = true; break }
+                s += 7
+            }
+            if (!valid || i + len > data.length) break
+            const value = data.subarray(i, i + len)
+            i += len
+            fields.push({ fieldNum, wireType, value, start, end: i })
+        } else if (wireType === 1) {
+            if (i + 8 > data.length) break
+            fields.push({ fieldNum, wireType, value: data.subarray(i, i + 8), start, end: i + 8 })
+            i += 8
+        } else if (wireType === 5) {
+            if (i + 4 > data.length) break
+            fields.push({ fieldNum, wireType, value: data.subarray(i, i + 4), start, end: i + 4 })
+            i += 4
+        } else break
     }
-
-    return value
+    return fields
 }
 
 function ensureAudioStickerProto() {
     const M = proto?.Message
-    if (!M || M.__felbotAudioStickerPatched || !M.StickerMessage || !M.AudioMessage || !M.FutureProofMessage) return
+    if (!M || M.__felbotAudioStickerPatched || !M.FutureProofMessage || !M.AudioMessage) return
 
-    // StickerMessage.audioMessage = campo 26.
-    const prevStickerDecode = M.StickerMessage.decode
-    M.StickerMessage.decode = function (reader, length) {
-        const audioMessage = readCustomProtoField(
-            reader, length, 26,
-            (scan, valueLength) => M.AudioMessage.decode(scan, valueLength)
-        )
-        const decoded = prevStickerDecode.call(this, reader, length)
-        if (audioMessage) decoded.audioMessage = audioMessage
-        return decoded
-    }
-
-    const prevStickerEncode = M.StickerMessage.encode
-    M.StickerMessage.encode = function (message, writer) {
-        const w = prevStickerEncode.call(this, message, writer)
-        if (message?.audioMessage != null) {
-            M.AudioMessage.encode(message.audioMessage, w.uint32(210).fork()).ldelim()
-        }
-        return w
-    }
-
-    // Message.audioStickerMessage = campo 134.
-    const prevMessageDecode = M.decode
-    M.decode = function (reader, length) {
-        const audioStickerMessage = readCustomProtoField(
-            reader, length, 134,
-            (scan, valueLength) => M.FutureProofMessage.decode(scan, valueLength)
-        )
-        const decoded = prevMessageDecode.call(this, reader, length)
-        if (audioStickerMessage) decoded.audioStickerMessage = audioStickerMessage
-        return decoded
-    }
-
-    const prevMessageEncode = M.encode
+    const originalEncode = M.encode
     M.encode = function (message, writer) {
-        const w = prevMessageEncode.call(this, message, writer)
+        const w = originalEncode.call(this, message, writer)
         if (message?.audioStickerMessage != null) {
             M.FutureProofMessage.encode(message.audioStickerMessage, w.uint32(1074).fork()).ldelim()
         }
         return w
     }
 
+    const originalDecode = M.decode
+    M.decode = function (reader, length, error) {
+        let raw = null
+        let from = 0
+        let to = 0
+
+        if (reader instanceof Uint8Array) {
+            raw = reader
+            from = 0
+            to = length === undefined ? reader.length : length
+        } else if (reader && reader.buf instanceof Uint8Array) {
+            raw = reader.buf
+            from = reader.pos
+            to = length === undefined ? reader.len : reader.pos + length
+        }
+
+        const decoded = originalDecode.call(this, reader, length, error)
+
+        if (raw && to <= raw.length && to > from) {
+            const field134 = scanWireFields(raw.subarray(from, to))
+                .find(field => field.fieldNum === 134 && field.wireType === 2)
+
+            if (field134) {
+                const field1 = scanWireFields(field134.value)
+                    .find(field => field.fieldNum === 1 && field.wireType === 2)
+
+                if (field1) {
+                    const innerMessage = originalDecode.call(M, field1.value)
+                    const field26 = scanWireFields(field1.value)
+                        .find(field => field.fieldNum === 26 && field.wireType === 2)
+
+                    if (field26 && innerMessage?.stickerMessage) {
+                        const stickerFields = scanWireFields(field26.value)
+                        for (const field of stickerFields) {
+                            if (field.fieldNum === 24 && field.wireType === 0) {
+                                innerMessage.stickerMessage.premium = field.value
+                            } else if (field.fieldNum === 25 && field.wireType === 2) {
+                                innerMessage.stickerMessage.emojis = Buffer.from(field.value).toString('utf8')
+                            } else if (field.fieldNum === 26 && field.wireType === 2) {
+                                innerMessage.stickerMessage.audioMessage = M.AudioMessage.decode(field.value)
+                            }
+                        }
+                    }
+
+                    decoded.audioStickerMessage = M.FutureProofMessage.create
+                        ? M.FutureProofMessage.create({ message: innerMessage })
+                        : { message: innerMessage }
+                }
+            }
+        }
+        return decoded
+    }
+
     M.__felbotAudioStickerPatched = true
 }
 
-// Se ejecuta al cargar el módulo, antes de que el bot empiece a recibir mensajes.
+// Instalar antes de que Baileys procese los mensajes entrantes.
 ensureAudioStickerProto()
+
+function unwrapMessageContent(message) {
+    let current = message
+    for (let i = 0; i < 8 && current; i++) {
+        const next =
+            current.ephemeralMessage?.message ||
+            current.viewOnceMessage?.message ||
+            current.viewOnceMessageV2?.message ||
+            current.viewOnceMessageV2Extension?.message ||
+            current.documentWithCaptionMessage?.message ||
+            current.editedMessage?.message
+        if (!next) break
+        current = next
+    }
+    return current || {}
+}
 
 async function takeCommand(sock, chatId, message, args) {
 
     try {
 
         // 📌 Verificar sticker respondido
-        const quotedMessage =
+        const rawQuotedMessage =
             message.message?.extendedTextMessage?.contextInfo?.quotedMessage
+        const quotedMessage = unwrapMessageContent(rawQuotedMessage || {})
 
         const quotedSticker =
             quotedMessage?.stickerMessage ||
@@ -263,34 +329,68 @@ async function takeCommand(sock, chatId, message, args) {
             const finalBuffer =
                 await img.save(null)
 
-            // 📤 Si es un sticker con sonido, conservar y reenviar también su audio.
+            // 📤 Un Sound Sticker lleva dos medios independientes: WebP y OGG/Opus.
+            // Descargamos el audio original y lo subimos otra vez; no reutilizamos sus URL/keys.
             const soundAudioMessage = quotedSticker.audioMessage
 
             if (soundAudioMessage) {
                 ensureAudioStickerProto()
 
-                if (!originalMetadata['sound-sha256']) {
-                    throw new Error('El sticker contiene audio, pero no se encontró su hash de sonido; no lo enviaré como sticker mudo.')
+                const audioBuffer = await downloadMediaMessage(
+                    {
+                        key: {
+                            remoteJid: chatId,
+                            id: message.message.extendedTextMessage.contextInfo.stanzaId,
+                            participant: message.message.extendedTextMessage.contextInfo.participant
+                        },
+                        message: { audioMessage: soundAudioMessage }
+                    },
+                    'buffer',
+                    {},
+                    {
+                        logger: undefined,
+                        reuploadRequest: sock.updateMediaMessage
+                    }
+                )
+
+                if (!Buffer.isBuffer(audioBuffer) || !audioBuffer.length) {
+                    throw new Error('No se pudo descargar el audio original del sticker.')
                 }
 
+                const soundHash = crypto.createHash('sha256').update(audioBuffer).digest('base64')
+                json['sound-sha256'] = soundHash
+                img.exif = exif
+                const soundExif = Buffer.concat([exifAttr, Buffer.from(JSON.stringify(json), 'utf8')])
+                soundExif.writeUIntLE(soundExif.length - 22, 14, 4)
+                img.exif = soundExif
+                const soundStickerBuffer = await img.save(null)
+
                 const prepared = await prepareWAMessageMedia(
-                    { sticker: finalBuffer },
+                    { sticker: soundStickerBuffer },
+                    { upload: sock.waUploadToServer }
+                )
+                const preparedAudio = await prepareWAMessageMedia(
+                    { audio: audioBuffer, mimetype: 'audio/ogg; codecs=opus', ptt: false },
                     { upload: sock.waUploadToServer }
                 )
 
                 const stickerMessage = prepared?.stickerMessage
-                if (!stickerMessage) {
-                    throw new Error('No se pudo preparar el sticker con sonido.')
+                const audioMessage = preparedAudio?.audioMessage
+                if (!stickerMessage || !audioMessage) {
+                    throw new Error('No se pudo volver a subir el sticker y su audio.')
                 }
 
                 stickerMessage.isAnimated = Boolean(quotedSticker.isAnimated)
-                stickerMessage.audioMessage = { ...soundAudioMessage }
+                stickerMessage.audioMessage = {
+                    ...audioMessage,
+                    mimetype: 'audio/ogg; codecs=opus',
+                    ptt: false,
+                    seconds: soundAudioMessage.seconds || audioMessage.seconds || 0
+                }
 
                 await sock.relayMessage(chatId, {
                     audioStickerMessage: {
-                        message: {
-                            stickerMessage
-                        }
+                        message: { stickerMessage }
                     },
                     messageContextInfo: {
                         messageSecret: crypto.randomBytes(32)
