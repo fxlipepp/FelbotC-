@@ -44,8 +44,7 @@ function buildIntroHeader(uptimeSeconds, version = '2.0.0', pushName = 'Usuario'
 ┃ ✧ 𝕱𝖊𝖑𝖇𝖔𝖙 夜 | 𝕺𝖋𝖋𝖎𝖈𝖎𝖆𝖑 ✧
 ╰━━━━━━━━━━━━━━━━⬣
 
-¡Hola, ${pushName || 'Usuario'}! 👋
-¿${greeting === 'Buenos días' ? 'Cómo amaneciste' : greeting === 'Buenas tardes' ? 'Cómo va tu tarde' : 'Cómo va tu noche'}?
+¡Hola, ${pushName || 'Usuario'}! 👋\n¿Cómo estás?
 
 `
 }
