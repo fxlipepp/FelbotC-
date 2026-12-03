@@ -59,7 +59,69 @@ function scanWireFields(input) {
     return fields
 }
 
+const SOUND_STICKER_ATTACHMENT = Symbol.for('felbot.sound_sticker.attachment')
 const pendingSoundStickers = new WeakMap()
+const pendingSoundStickersByHash = new Map()
+const SOUND_STICKER_CACHE_TTL = 10 * 60 * 1000
+
+function pruneSoundStickerCache() {
+    const now = Date.now()
+    for (const [hash, entry] of pendingSoundStickersByHash) {
+        if (now - entry.createdAt > SOUND_STICKER_CACHE_TTL) {
+            pendingSoundStickersByHash.delete(hash)
+        }
+    }
+    while (pendingSoundStickersByHash.size > 256) {
+        pendingSoundStickersByHash.delete(pendingSoundStickersByHash.keys().next().value)
+    }
+}
+
+function registerPendingSoundSticker(stickerMessage, attachment) {
+    if (!stickerMessage || !attachment?.audioBytes?.length) {
+        throw new Error('No se pudo asociar el audio al sticker generado.')
+    }
+    const entry = {
+        audioBytes: Buffer.isBuffer(attachment.audioBytes)
+            ? attachment.audioBytes
+            : Buffer.from(attachment.audioBytes),
+        premium: attachment.premium ?? 0,
+        emojis: attachment.emojis || '',
+        createdAt: Date.now()
+    }
+    pendingSoundStickers.set(stickerMessage, entry)
+    try {
+        Object.defineProperty(stickerMessage, SOUND_STICKER_ATTACHMENT, {
+            value: entry,
+            enumerable: false,
+            configurable: true
+        })
+    } catch {}
+    if (stickerMessage.fileEncSha256) {
+        pruneSoundStickerCache()
+        pendingSoundStickersByHash.set(
+            Buffer.from(stickerMessage.fileEncSha256).toString('hex'),
+            entry
+        )
+    }
+}
+
+function getPendingSoundSticker(stickerMessage) {
+    if (!stickerMessage || typeof stickerMessage !== 'object') return null
+    if (stickerMessage[SOUND_STICKER_ATTACHMENT]) {
+        return stickerMessage[SOUND_STICKER_ATTACHMENT]
+    }
+    const direct = pendingSoundStickers.get(stickerMessage)
+    if (direct) return direct
+    if (stickerMessage.fileEncSha256) {
+        const hash = Buffer.from(stickerMessage.fileEncSha256).toString('hex')
+        const entry = pendingSoundStickersByHash.get(hash)
+        if (entry) {
+            if (Date.now() - entry.createdAt <= SOUND_STICKER_CACHE_TTL) return entry
+            pendingSoundStickersByHash.delete(hash)
+        }
+    }
+    return null
+}
 
 function cloneMessageOmitting(message, omittedKeys) {
     const clone = Object.create(Object.getPrototypeOf(message) || Object.prototype)
@@ -80,7 +142,7 @@ function ensureAudioStickerProto() {
     // El audio se registra por referencia y se agrega al wire como field 134.
     M.encode = function (message, writer) {
         const attachment = message?.stickerMessage
-            ? pendingSoundStickers.get(message.stickerMessage)
+            ? getPendingSoundSticker(message.stickerMessage)
             : null
 
         if (attachment) {
@@ -466,7 +528,7 @@ async function takeCommand(sock, chatId, message, args) {
                 }
 
                 const audioBytes = proto.Message.AudioMessage.encode(audioMessage).finish()
-                pendingSoundStickers.set(outgoingSticker, {
+                registerPendingSoundSticker(outgoingSticker, {
                     audioBytes,
                     premium: 0,
                     emojis: quotedSticker.emojis || '🔊'
