@@ -141,11 +141,22 @@ function ensureAudioStickerProto() {
     // En el envío se parte de un sticker normal ya preparado por Baileys.
     // El audio se registra por referencia y se agrega al wire como field 134.
     M.encode = function (message, writer) {
-        const attachment = message?.stickerMessage
-            ? getPendingSoundSticker(message.stickerMessage)
-            : null
-
+        const isStickerMessage = Boolean(message?.stickerMessage)
+        const attachment = isStickerMessage ? getPendingSoundSticker(message.stickerMessage) : null
+        if (isStickerMessage) {
+            console.log('[FELBOT SOUND STICKER][PROTO] encode llamado', {
+                hasAttachment: Boolean(attachment),
+                attachmentBytes: attachment?.audioBytes?.length || 0,
+                hasFileEncSha256: Boolean(message.stickerMessage.fileEncSha256),
+                stickerKeys: Object.keys(message.stickerMessage)
+            })
+        }
         if (attachment) {
+            console.log('[FELBOT SOUND STICKER][PROTO] Audio agregado al protobuf', {
+                audioBytes: attachment.audioBytes.length,
+                premium: attachment.premium,
+                emojis: attachment.emojis
+            })
             const rest = cloneMessageOmitting(
                 message,
                 new Set(['stickerMessage', 'audioStickerMessage'])
@@ -448,6 +459,15 @@ async function takeCommand(sock, chatId, message, args) {
                     throw new Error('Este sticker no es animado. WhatsApp requiere un WebP animado para asociarle sonido.')
                 }
 
+                console.log('[FELBOT SOUND STICKER] Sticker detectado', {
+                    isAnimated: quotedSticker.isAnimated,
+                    hasAudioMessage: Boolean(soundAudioMessage),
+                    audioMime: soundAudioMessage.mimetype,
+                    audioSeconds: soundAudioMessage.seconds,
+                    stickerWidth: quotedSticker.width,
+                    stickerHeight: quotedSticker.height,
+                    stickerHasFileEncSha256: Boolean(quotedSticker.fileEncSha256)
+                })
                 const audioBuffer = await downloadMediaMessage(
                     {
                         key: {
@@ -472,6 +492,10 @@ async function takeCommand(sock, chatId, message, args) {
                     throw new Error('El audio supera el límite seguro de 950 KB para Sound Stickers.')
                 }
 
+                console.log('[FELBOT SOUND STICKER] Audio descargado', {
+                    bytes: audioBuffer.length,
+                    duration: soundAudioMessage.seconds || 0
+                })
                 const soundHash = crypto.createHash('sha256').update(audioBuffer).digest('base64')
                 json['sound-sha256'] = soundHash
                 const soundExif = Buffer.concat([exifAttr, Buffer.from(JSON.stringify(json), 'utf8')])
@@ -494,6 +518,14 @@ async function takeCommand(sock, chatId, message, args) {
                     }
                 )
                 const audioMessage = preparedAudio?.audioMessage
+                console.log('[FELBOT SOUND STICKER] Resultado subida audio', {
+                    prepared: Boolean(preparedAudio),
+                    hasAudioMessage: Boolean(audioMessage),
+                    mediaKey: Boolean(audioMessage?.mediaKey),
+                    directPath: Boolean(audioMessage?.directPath),
+                    mimetype: audioMessage?.mimetype,
+                    fileLength: audioMessage?.fileLength
+                })
                 if (!audioMessage) {
                     throw new Error('Baileys no pudo preparar el audio del sticker.')
                 }
@@ -533,10 +565,18 @@ async function takeCommand(sock, chatId, message, args) {
                     premium: 0,
                     emojis: quotedSticker.emojis || '🔊'
                 })
-
+                console.log('[FELBOT SOUND STICKER] Mensaje listo para relay', {
+                    messageId: fullMessage.key.id,
+                    audioProtoBytes: audioBytes.length,
+                    stickerFileEncSha256: Boolean(outgoingSticker.fileEncSha256),
+                    attachmentFoundBeforeRelay: Boolean(getPendingSoundSticker(outgoingSticker)),
+                    protoPatched: Boolean(proto.Message.__felbotAudioStickerPatched)
+                })
                 outgoingSticker.stickerSentTs = Date.now()
-
                 await sock.relayMessage(chatId, fullMessage.message, {
+                    messageId: fullMessage.key.id
+                })
+                console.log('[FELBOT SOUND STICKER] relayMessage terminó sin error', {
                     messageId: fullMessage.key.id
                 })
             } else {
@@ -556,7 +596,7 @@ async function takeCommand(sock, chatId, message, args) {
             }
 
         } catch (error) {
-
+            console.error('[FELBOT SOUND STICKER] ERROR:', error?.stack || error)
             console.error(
                 '❌ Error procesando sticker:',
                 error
