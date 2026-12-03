@@ -550,13 +550,13 @@ ${introHeader}
 > ✦ Descargar contenido multimedia.
 
 ❀ \`.play\` + <nombre>
-> Buscar y descargar música.
+> Buscar música y elegir Audio o Video.
 
 ❀ \`.video\` + <nombre>
-> Buscar y video de yt.
+> Buscar y descargar videos de YouTube.
 
-❀ \`.song\` + <nombre>
-> Descargar canciones en mp3.
+❀ \`.song\` › \`.mp3\` › \`.ytmp3\` + <nombre>
+> Descargar audio en MP3.
 
 ❀ \`.spotify\` + <link>
 > Descargar audio de Spotify.
@@ -572,6 +572,9 @@ ${introHeader}
 
 ❀ \`.ytmp4\` + <link>
 > Descargar videos de YouTube.
+
+❀ \`.formatos\`
+> Consultar formatos disponibles para descargas.
 ╰━━━━━━━━━━━━━━━━⬣
 
 ╭━〔 𝕱𝖊𝖑𝖇𝖔𝖙 夜 〕━⬣
