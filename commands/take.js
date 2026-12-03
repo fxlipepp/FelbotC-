@@ -3,7 +3,6 @@ const { downloadMediaMessage, prepareWAMessageMedia, proto } = baileys
 const webp = require('node-webpmux')
 
 const crypto = require('crypto')
-const { Reader } = require('protobufjs/minimal')
 
 // Baileys 7.0.0-rc14 no reconoce los campos de Sound Sticker:
 // Message.audioStickerMessage (134) y StickerMessage.audioMessage (26).
