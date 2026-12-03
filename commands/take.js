@@ -37,9 +37,13 @@ async function takeCommand(sock, chatId, message, args) {
             return
         }
 
-        // 📌 Nombre del pack
+        // 📌 Nombre del pack: argumento personalizado o identificador de quien ejecuta
+        const executorJid =
+            message.key?.participant || message.key?.remoteJid || ''
+        const executorTag =
+            executorJid.split('@')[0].split(':')[0] || message.pushName || 'Usuario'
         const rawPackname =
-            args.join(' ').trim() || 'Felbot 夜'
+            args.join(' ').trim() || executorTag
 
         // 📌 Limitar longitud para evitar bugs
         const packname =
@@ -126,9 +130,6 @@ async function takeCommand(sock, chatId, message, args) {
                 // que WhatsApp quite la primera letra
                 'sticker-pack-name':
                     '\u200E' + packname,
-
-                'sticker-pack-publisher':
-                    'Felbot 夜',
 
                 'emojis': ['⚡']
             }
