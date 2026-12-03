@@ -1,6 +1,8 @@
 
 const fs = require('fs')
 const path = require('path')
+const User = require('../models/User')
+const Group = require('../models/Group')
 
 const {
     generateWAMessageFromContent,
@@ -16,29 +18,53 @@ function formatUptime(seconds) {
     return `${h}h ${m}m ${s}s`
 }
 
-function buildIntroHeader(uptimeSeconds, version = '2.0.0') {
-
+async function buildIntroHeader(uptimeSeconds, version = '3.0.7', stats = {}) {
     const uptime = formatUptime(uptimeSeconds)
+    const [totalUsers, totalGroups] = await Promise.all([
+        User.countDocuments().catch(() => 0),
+        Group.countDocuments().catch(() => 0)
+    ])
+    const hour = Number(new Intl.DateTimeFormat('es-CO', {
+        timeZone: 'America/Bogota', hour: '2-digit', hourCycle: 'h23'
+    }).format(new Date()))
+    const greeting = hour >= 4 && hour < 12 ? 'Buenos días'
+        : hour >= 12 && hour < 19 ? 'Buenas tardes' : 'Buenas noches'
+    const date = new Intl.DateTimeFormat('es-CO', {
+        timeZone: 'America/Bogota', weekday: 'long', day: '2-digit',
+        month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit',
+        hourCycle: 'h23'
+    }).format(new Date())
 
-    return `╭━━━〔 𝕱𝖊𝖑𝖇𝖔𝖙 夜 〕━━━⬣
-┃ 👑 Creador: Fxlipe 夜
+    return `✦ ─────────────── ✦
+       ✧ *𝕱𝖊𝖑𝖇𝖔𝖙 夜* ✧
+✦ ─────────────── ✦
+
+${greeting}, *${stats.pushName || 'Usuario'}* 👋
+_${date}_
+
+╭━━〔 📊 ESTADÍSTICAS 〕━━⬣
+┃ 🤖 Bot: Felbot 夜
+┃ 🔑 Prefijo: .
+┃ 📦 Comandos: ${stats.commandCount || 0}
+┃ 🗂️ Categorías: ${stats.categoryCount || 0}
+┃ 👥 Usuarios: ${totalUsers}
+┃ 🏢 Grupos: ${totalGroups}
+┃ ⏳ Activo: ${uptime}
 ┃ ⚙️ Versión: v${version}
-┃ 📚 Comandos: 120
-┃ ⏳ Uptime: ${uptime}
-┃ 📢 Canal Oficial:
-┃ ✧ FELBOT 夜 | Oficial ✧
-╰━━━━━━━━━━━━━━━━⬣`
+╰━━━━━━━━━━━━━━━━⬣
+
+📌 *LEYENDA*
+⭐ Propietario  💎 Equipo
+👑 Administrador  ✅ Público
+〰️ En mantenimiento
+
+✧ 𝕱𝖊𝖑𝖇𝖔𝖙 夜 ✧`
 }
 
-function buildMenuText(uptimeSeconds, version = '2.0.0') {
-
-    const introHeader = buildIntroHeader(
-        uptimeSeconds,
-        version
-    )
+async function buildMenuText(uptimeSeconds, version = '3.0.7', pushName = '') {
 
     const helpMessage = `
-${introHeader}
+__FELBOT_HEADER__
 
 ╭━━〔 👑 OWNER 〕━━⬣
 > ✦ Comandos de administracion.
@@ -453,7 +479,14 @@ ${introHeader}
 > *🚀 Powered By Fxlipe 夜*
 ╰━━━━━━━━━━━━⬣`
 
-    return helpMessage.trim()
+    const commandCount = (helpMessage.match(/❀ /g) || []).length
+    const categoryCount = (helpMessage.match(/╭━━〔/g) || []).length
+    const introHeader = await buildIntroHeader(uptimeSeconds, version, {
+        commandCount,
+        categoryCount,
+        pushName
+    })
+    return helpMessage.replace('__FELBOT_HEADER__', introHeader).trim()
 }
 
 
@@ -518,9 +551,9 @@ async function handleMenuButton(
 
     if (action.type === 'send_full_menu') {
 
-        const fullMenu = buildMenuText(
+        const fullMenu = await buildMenuText(
             process.uptime(),
-            '2.0.0'
+            '3.0.7'
         )
 
         try {
@@ -598,9 +631,10 @@ async function helpCommand(
     message
 ) {
 
-    const introCaption = `${buildIntroHeader(
+    const introCaption = `${await buildIntroHeader(
         process.uptime(),
-        '2.0.0'
+        '3.0.7',
+        { pushName: message?.pushName }
     )}
 
 Bienvenido a Felbot 夜.
