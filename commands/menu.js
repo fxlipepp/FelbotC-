@@ -63,8 +63,10 @@ function buildIntroHeader(uptimeSeconds, version = '2.0.0', pushName = 'Usuario'
 
 function buildMenuText(uptimeSeconds, version = '2.0.0', pushName = 'Usuario') {
 
+    const user = String(pushName || 'Usuario').trim()
+
     const helpMessage = `
-*Aquí te presentamos el menú completo de Felbot 夜*
+*${user}*, ᴀǫᴜí ᴛᴇ ᴘʀᴇsᴇɴᴛᴀᴍᴏs ᴇʟ ᴍᴇɴú ᴄᴏᴍᴘʟᴇᴛᴏ ᴅᴇ Felbot 夜
 
 ╭━━〔 👑 OWNER 〕━━⬣
 > ✦ Comandos de administracion.
