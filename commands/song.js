@@ -250,10 +250,10 @@ async function getVideoFromUrl(url) {
 }
 async function sendDownloadErrorReport(sock, chatId, error, job, type) {
    const report = buildDownloadErrorReport(error, job, type)
-   const chunks = report.match(/[\\s\\S]{1,3000}/g) || [report]
+   const chunks = report.match(/[\s\S]{1,3000}/g) || [report]
    for (let index = 0; index < chunks.length; index++) {
       const text = chunks.length > 1
-         ? (index === 0 ? chunks[index] + '\\n\\n(Parte 1/' + chunks.length + ')' : '🧾 *REPORTE DE ERROR — PARTE ' + (index + 1) + '/' + chunks.length + '*\\n\\n' + chunks[index])
+         ? (index === 0 ? chunks[index] + '\n\n(Parte 1/' + chunks.length + ')' : '🧾 *REPORTE DE ERROR — PARTE ' + (index + 1) + '/' + chunks.length + '*\n\n' + chunks[index])
          : chunks[index]
       try {
          await sock.sendMessage(chatId, { text })
