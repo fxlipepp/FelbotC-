@@ -311,7 +311,8 @@ async function downloadAudio(sock, job, asDocument = false, quoted) {
          mimetype: 'audio/mpeg', ptt: false, fileName: base + '.mp3'
       }, { quoted })
    } catch (error) {
-      console.error('[play] Error final descargando audio:', error?.stack || error)\n      await sendText(sock, chatId, buildDownloadErrorReport(error, job, 'AUDIO'), quoted)
+      console.error('[play] Error final descargando audio:', error?.stack || error)
+      await sendText(sock, chatId, buildDownloadErrorReport(error, job, 'AUDIO'), quoted)
    } finally { cleanup(downloaded, downloaded && downloaded + '.alt') }
 }
 async function convertVideoForWhatsApp(input, output) {
@@ -377,7 +378,8 @@ async function downloadVideo(sock, job, asDocument = false, quoted) {
          fileName: base + '_' + quality + 'p.mp4'
       }, { quoted })
    } catch (error) {
-      console.error('[play] Error final descargando video:', error?.stack || error)\n      await sendText(sock, chatId, buildDownloadErrorReport(error, job, 'VIDEO'), quoted)
+      console.error('[play] Error final descargando video:', error?.stack || error)
+      await sendText(sock, chatId, buildDownloadErrorReport(error, job, 'VIDEO'), quoted)
    } finally { cleanup(downloaded, downloaded && downloaded + '.alt', compatible) }
 }
 async function processChoice(sock, job, choice, quoted) {
