@@ -1,4 +1,4 @@
-const { downloadMediaMessage } = require('@whiskeysockets/baileys')
+const { downloadMediaMessage, prepareWAMessageMedia } = require('@whiskeysockets/baileys')
 const webp = require('node-webpmux')
 const crypto = require('crypto')
 
@@ -10,7 +10,11 @@ async function takeCommand(sock, chatId, message, args) {
         const quotedMessage =
             message.message?.extendedTextMessage?.contextInfo?.quotedMessage
 
-        if (!quotedMessage?.stickerMessage) {
+        const quotedSticker =
+            quotedMessage?.stickerMessage ||
+            quotedMessage?.audioStickerMessage?.message?.stickerMessage
+
+        if (!quotedSticker) {
 
             await sock.sendMessage(chatId, {
 
@@ -119,17 +123,27 @@ async function takeCommand(sock, chatId, message, args) {
             await img.load(stickerBuffer)
 
             // 📌 Metadata EXIF
-            const json = {
+            // Conserva el hash del audio para que WhatsApp no separe el sonido.
+            let originalMetadata = {}
+            try {
+                if (Buffer.isBuffer(img.exif) && img.exif.length > 22) {
+                    originalMetadata = JSON.parse(img.exif.subarray(22).toString('utf8'))
+                }
+            } catch {}
 
+            const json = {
                 'sticker-pack-id':
                     crypto.randomBytes(32).toString('hex'),
 
-                // ⚡ Unicode invisible para evitar
-                // que WhatsApp quite la primera letra
+                // Unicode invisible para evitar que WhatsApp quite la primera letra
                 'sticker-pack-name':
                     '\u200E' + packname,
 
                 'emojis': ['⚡']
+            }
+
+            if (originalMetadata['sound-sha256']) {
+                json['sound-sha256'] = originalMetadata['sound-sha256']
             }
 
             // 📌 Crear EXIF correctamente
@@ -167,30 +181,48 @@ async function takeCommand(sock, chatId, message, args) {
             const finalBuffer =
                 await img.save(null)
 
-            // 📤 Enviar sticker
-            await sock.sendMessage(chatId, {
+            // 📤 Si es un sticker con sonido, conservar y reenviar también su audio.
+            const soundAudioMessage = quotedSticker.audioMessage
 
-                sticker: finalBuffer,
+            if (soundAudioMessage) {
+                const prepared = await prepareWAMessageMedia(
+                    { sticker: finalBuffer },
+                    { upload: sock.waUploadToServer }
+                )
 
-                contextInfo: {
-
-                    forwardingScore: 999,
-                    isForwarded: true,
-
-                    forwardedNewsletterMessageInfo: {
-
-                        newsletterJid:
-'120363409628624676@newsletter',
-
-                        newsletterName:
-'✧ 𝕱𝖊𝖑𝖇𝖔𝖙 夜 | 𝕮𝖆𝖓𝖆𝖑 𝕺𝖋𝖎𝖈𝖎𝖆𝖑 ✧'
-                    }
+                const stickerMessage = prepared?.stickerMessage
+                if (!stickerMessage) {
+                    throw new Error('No se pudo preparar el sticker con sonido.')
                 }
 
-            }, {
+                stickerMessage.isAnimated = Boolean(quotedSticker.isAnimated)
+                stickerMessage.audioMessage = { ...soundAudioMessage }
 
-                quoted: message
-            })
+                await sock.relayMessage(chatId, {
+                    audioStickerMessage: {
+                        message: {
+                            stickerMessage
+                        }
+                    },
+                    messageContextInfo: {
+                        messageSecret: crypto.randomBytes(32)
+                    }
+                }, {})
+            } else {
+                await sock.sendMessage(chatId, {
+                    sticker: finalBuffer,
+                    contextInfo: {
+                        forwardingScore: 999,
+                        isForwarded: true,
+                        forwardedNewsletterMessageInfo: {
+                            newsletterJid: '120363409628624676@newsletter',
+                            newsletterName: '✧ 𝕱𝖊𝖑𝖇𝖔𝖙 夜 | 𝕮𝖆𝖓𝖆𝖑 𝕺𝖋𝖎𝖈𝖎𝖆𝖑 ✧'
+                        }
+                    }
+                }, {
+                    quoted: message
+                })
+            }
 
         } catch (error) {
 
