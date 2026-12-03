@@ -68,7 +68,7 @@ function buildMenuText(uptimeSeconds, version = '2.0.0', pushName = 'Usuario') {
     const helpMessage = `
 *${user}*, ᴀǫᴜí ᴛᴇ ᴘʀᴇsᴇɴᴛᴀᴍᴏs ᴇʟ ᴍᴇɴú ᴄᴏᴍᴘʟᴇᴛᴏ ᴅᴇ Felbot 夜
 
-╭━━〔 👑 OWNER 〕━━⬣
+╭━━〔 👑 ᴏᴡɴᴇʀ 〕━━⬣
 > ✦ Comandos de administracion.
 
 ❀ \`.felbot on\`
@@ -79,7 +79,7 @@ function buildMenuText(uptimeSeconds, version = '2.0.0', pushName = 'Usuario') {
 
 ╰━━━━━━━━━━━━━━━━⬣
 
-╭━━〔 🌐 GENERAL 〕━━⬣
+╭━━〔 🌐 ɢᴇɴᴇʀᴀʟ 〕━━⬣
 > ✦ Comandos principales e información del bot.
 
 ❀ \`.menu\` › \`.help\`
@@ -107,7 +107,7 @@ function buildMenuText(uptimeSeconds, version = '2.0.0', pushName = 'Usuario') {
 > Ver la lista de administradores.
 ╰━━━━━━━━━━━━━━━━⬣
 
-╭━━〔 🛠️ UTILIDADES 〕━━⬣
+╭━━〔 🛠️ ᴜᴛɪʟɪᴅᴀᴅᴇs 〕━━⬣
 > ✦ Herramientas útiles y funciones extras.
 
 ❀ \`.tts\` + <texto>
@@ -123,7 +123,7 @@ function buildMenuText(uptimeSeconds, version = '2.0.0', pushName = 'Usuario') {
 > Respuestas aleatorias tipo bola mágica.
 ╰━━━━━━━━━━━━━━━━⬣
 
-╭━━〔 👮 ADMIN 〕━━⬣
+╭━━〔 👮 ᴀᴅᴍɪɴ 〕━━⬣
 > ✦ Herramientas de administración para grupos.
 
 ❀ \`.ban\` + <@usuario>
@@ -199,7 +199,7 @@ function buildMenuText(uptimeSeconds, version = '2.0.0', pushName = 'Usuario') {
 > Cerrar el grupo.
 ╰━━━━━━━━━━━━━━━━⬣
 
-╭━━〔 🔫 FREE FIRE 〕━━⬣
+╭━━〔 🔫 ꜰʀᴇᴇ ꜰɪʀᴇ 〕━━⬣
 > ✦ Comandos para ff.
 
 ❀ \`.2vs2\` + <hora>
@@ -221,7 +221,7 @@ function buildMenuText(uptimeSeconds, version = '2.0.0', pushName = 'Usuario') {
 > Lista de 6vs6 (interna).
 ╰━━━━━━━━━━━━━━━━⬣
 
-╭━━〔 🔞 NSFW 〕━━⬣
+╭━━〔 🔞 ɴsꜰᴡ 〕━━⬣
 > ✦ Comandos Pornograficos.
 
 ❀ \`.xxnx\` + <texto>
@@ -240,7 +240,7 @@ function buildMenuText(uptimeSeconds, version = '2.0.0', pushName = 'Usuario') {
 > Masturbarse.
 ╰━━━━━━━━━━━━━━━━⬣
 
-╭━━〔 🎨 STICKERS 〕━━⬣
+╭━━〔 🎨 sᴛɪᴄᴋᴇʀs 〕━━⬣
 > ✦ Herramientas de stickers e imágenes.
 
 ❀ \`.s\`
@@ -265,7 +265,7 @@ function buildMenuText(uptimeSeconds, version = '2.0.0', pushName = 'Usuario') {
 > Eliminar fondo de imágenes.
 ╰━━━━━━━━━━━━━━━━⬣
 
-╭━━〔 🔤 TEXTMAKER 〕━━⬣
+╭━━〔 🔤 ᴛᴇxᴛᴍᴀᴋᴇʀ 〕━━⬣
 > ✦ Crear textos con estilos épicos.
 
 ❀ \`.metallic\` + <texto>
@@ -323,7 +323,7 @@ function buildMenuText(uptimeSeconds, version = '2.0.0', pushName = 'Usuario') {
 > Texto en llamas 🔥
 ╰━━━━━━━━━━━━━━━━⬣
 
-╭━━〔 🖼️ ANIME 〕━━⬣
+╭━━〔 🖼️ ᴀɴɪᴍᴇ 〕━━⬣
 > ✦ Reacciones y gifs estilo anime.
 
 ❀ \`.nom\`
@@ -351,7 +351,7 @@ function buildMenuText(uptimeSeconds, version = '2.0.0', pushName = 'Usuario') {
 > Hacer facepalm anime.
 ╰━━━━━━━━━━━━━━━━⬣
 
-╭━━〔 🎮 JUEGOS 〕━━⬣
+╭━━〔 🎮 ᴊᴜᴇɢᴏs 〕━━⬣
 > ✦ Juegos y entretenimiento interactivo.
 
 ❀ \`.ppt\` + <@usuario>
@@ -412,7 +412,7 @@ function buildMenuText(uptimeSeconds, version = '2.0.0', pushName = 'Usuario') {
 > Ranking de jugadores.
 ╰━━━━━━━━━━━━━━━━⬣
 
-╭━━〔 🎯 DIVERSIÓN 〕━━⬣
+╭━━〔 🎯 ᴅɪᴠᴇʀsɪóɴ 〕━━⬣
 > ✦ Comandos divertidos y sociales.
 
 ❀ \`.Parejas\`
@@ -449,7 +449,7 @@ function buildMenuText(uptimeSeconds, version = '2.0.0', pushName = 'Usuario') {
 > Estúpido del grupo.
 ╰━━━━━━━━━━━━━━━━⬣
 
-╭━━〔 📥 DESCARGAS 〕━━⬣
+╭━━〔 📥 ᴅᴇsᴄᴀʀɢᴀs 〕━━⬣
 > ✦ Descargar contenido multimedia.
 
 ❀ \`.play\` + <nombre>
