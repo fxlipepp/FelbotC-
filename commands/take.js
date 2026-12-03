@@ -194,6 +194,57 @@ function ensureAudioStickerProto() {
             return w
         }
 
+        // Baileys puede hacer encode -> decode -> encode dentro de
+        // patchMessageBeforeSending. En ese ciclo el decoder convierte el
+        // field 134 en audioStickerMessage y deja de existir stickerMessage
+        // en el nivel superior. Esta segunda ruta vuelve a escribir el
+        // envelope completo en lugar de dejar que rc14 descarte el field 134.
+        const supportsNativeAudioSticker = Object.prototype.hasOwnProperty.call(
+            M.prototype || {},
+            'audioStickerMessage'
+        )
+        const wrappedSticker = message?.audioStickerMessage?.message?.stickerMessage
+
+        if (!supportsNativeAudioSticker && wrappedSticker) {
+            const innerMessage = message.audioStickerMessage.message
+            const innerSticker = wrappedSticker
+            const rest = cloneMessageOmitting(message, new Set(['audioStickerMessage']))
+            const w = originalEncode.call(this, rest, writer)
+
+            w.uint32(1074).fork() // Message.audioStickerMessage = 134
+            w.uint32(10).fork() // FutureProofMessage.message = 1
+
+            const innerRest = cloneMessageOmitting(innerMessage, new Set(['stickerMessage']))
+            originalEncode.call(this, innerRest, w)
+
+            w.uint32(210).fork() // Message.stickerMessage = 26
+            const cleanSticker = cloneMessageOmitting(
+                innerSticker,
+                new Set(['premium', 'emojis', 'audioMessage'])
+            )
+            M.StickerMessage.encode(cleanSticker, w)
+
+            w.uint32(192).uint32(innerSticker.premium ?? 0)
+            if (innerSticker.emojis) {
+                w.uint32(202).string(String(innerSticker.emojis))
+            }
+
+            const audioBytes = innerSticker.audioMessage
+                ? M.AudioMessage.encode(innerSticker.audioMessage).finish()
+                : null
+            if (audioBytes?.length) {
+                w.uint32(210).bytes(audioBytes)
+            }
+
+            w.ldelim() // StickerMessage
+            w.ldelim() // inner Message
+            w.ldelim() // field 134
+            console.log('[FELBOT SOUND STICKER][PROTO] Envelope audioStickerMessage reserializado', {
+                audioBytes: audioBytes?.length || 0
+            })
+            return w
+        }
+
         return originalEncode.call(this, message, writer)
     }
 
