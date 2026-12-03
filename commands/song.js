@@ -23,7 +23,7 @@ const searchInFlight = new Map()
 const SEARCH_CACHE_TTL = 5 * 60 * 1000
 const TMP_DIR = path.join(os.tmpdir(), 'felbot-play')
 
-const { ytDlpBaseArgs, runYtDlp } = require('../lib/yt-dlp')
+const { ytDlpBaseArgs, runYtDlp, cookiesAvailable } = require('../lib/yt-dlp')
 
 function locateDownloadedFile(stdout, prefix) {
    const reported = String(stdout || '').split(/\\r?\\n/).map(line => line.trim()).filter(Boolean).pop()
