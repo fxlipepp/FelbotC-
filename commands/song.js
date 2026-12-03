@@ -248,6 +248,34 @@ async function getVideoFromUrl(url) {
       published: video.ago || video.uploadDate || ''
    }
 }
+function buildDownloadErrorReport(error, job, type) {
+   const details = []
+   const add = (label, value) => {
+      const text = String(value || '').trim()
+      if (text && !details.includes(label + ': ' + text)) details.push(label + ': ' + text)
+   }
+
+   add('Tipo', type)
+   add('Título', job?.title)
+   add('URL', job?.videoUrl)
+   add('Error', error?.message || error)
+   if (error?.stack && error.stack !== error.message) add('Stack', error.stack)
+
+   const cause = error?.cause
+   if (cause) add('Causa', cause.stack || cause.message || cause)
+
+   const responseData = error?.response?.data
+   if (responseData) {
+      let serialized
+      try { serialized = typeof responseData === 'string' ? responseData : JSON.stringify(responseData, null, 2) }
+      catch { serialized = String(responseData) }
+      add('Respuesta del servidor', serialized)
+   }
+
+   const report = '🧾 *REPORTE DE ERROR DE DESCARGA*\n\n' + details.join('\n\n')
+   return report.length > 12000 ? report.slice(0, 12000) + '\n\n[Reporte recortado por longitud]' : report
+}
+
 async function downloadAudio(sock, job, asDocument = false, quoted) {
    const { chatId, videoUrl, title } = job
    const base = safeName(title)
@@ -283,7 +311,7 @@ async function downloadAudio(sock, job, asDocument = false, quoted) {
          mimetype: 'audio/mpeg', ptt: false, fileName: base + '.mp3'
       }, { quoted })
    } catch (error) {
-      await sendText(sock, chatId, '❌ Error descargando audio: ' + error.message, quoted)
+      console.error('[play] Error final descargando audio:', error?.stack || error)\n      await sendText(sock, chatId, buildDownloadErrorReport(error, job, 'AUDIO'), quoted)
    } finally { cleanup(downloaded, downloaded && downloaded + '.alt') }
 }
 async function convertVideoForWhatsApp(input, output) {
@@ -349,7 +377,7 @@ async function downloadVideo(sock, job, asDocument = false, quoted) {
          fileName: base + '_' + quality + 'p.mp4'
       }, { quoted })
    } catch (error) {
-      await sendText(sock, chatId, '❌ Error descargando o convirtiendo el video: ' + error.message, quoted)
+      console.error('[play] Error final descargando video:', error?.stack || error)\n      await sendText(sock, chatId, buildDownloadErrorReport(error, job, 'VIDEO'), quoted)
    } finally { cleanup(downloaded, downloaded && downloaded + '.alt', compatible) }
 }
 async function processChoice(sock, job, choice, quoted) {
