@@ -248,6 +248,28 @@ async function getVideoFromUrl(url) {
       published: video.ago || video.uploadDate || ''
    }
 }
+async function sendDownloadErrorReport(sock, chatId, error, job, type) {
+   const report = buildDownloadErrorReport(error, job, type)
+   const chunks = report.match(/[\\s\\S]{1,3000}/g) || [report]
+   for (let index = 0; index < chunks.length; index++) {
+      const text = chunks.length > 1
+         ? (index === 0 ? chunks[index] + '\\n\\n(Parte 1/' + chunks.length + ')' : '🧾 *REPORTE DE ERROR — PARTE ' + (index + 1) + '/' + chunks.length + '*\\n\\n' + chunks[index])
+         : chunks[index]
+      try {
+         await sock.sendMessage(chatId, { text })
+      } catch (sendError) {
+         console.error('[play] No se pudo enviar el reporte al chat:', sendError?.stack || sendError)
+         try {
+            await sock.sendMessage(chatId, { text: '❌ Falló la descarga (' + type + '). Error: ' + String(error?.message || error).slice(0, 1200) })
+         } catch (fallbackError) {
+            console.error('[play] También falló el mensaje de error simple:', fallbackError?.stack || fallbackError)
+         }
+         return false
+      }
+   }
+   return true
+}
+
 function buildDownloadErrorReport(error, job, type) {
    const details = []
    const add = (label, value) => {
@@ -312,7 +334,7 @@ async function downloadAudio(sock, job, asDocument = false, quoted) {
       }, { quoted })
    } catch (error) {
       console.error('[play] Error final descargando audio:', error?.stack || error)
-      await sendText(sock, chatId, buildDownloadErrorReport(error, job, 'AUDIO'), quoted)
+      await sendDownloadErrorReport(sock, chatId, error, job, 'AUDIO')
    } finally { cleanup(downloaded, downloaded && downloaded + '.alt') }
 }
 async function convertVideoForWhatsApp(input, output) {
@@ -379,7 +401,7 @@ async function downloadVideo(sock, job, asDocument = false, quoted) {
       }, { quoted })
    } catch (error) {
       console.error('[play] Error final descargando video:', error?.stack || error)
-      await sendText(sock, chatId, buildDownloadErrorReport(error, job, 'VIDEO'), quoted)
+      await sendDownloadErrorReport(sock, chatId, error, job, 'VIDEO')
    } finally { cleanup(downloaded, downloaded && downloaded + '.alt', compatible) }
 }
 async function processChoice(sock, job, choice, quoted) {
@@ -395,6 +417,9 @@ async function processChoice(sock, job, choice, quoted) {
          await react(sock, job.commandMessage || quoted, choice === 'video' ? '🎬' : '📁')
          return await downloadVideo(sock, job, choice === 'videodoc', quoted)
       }
+   } catch (error) {
+      console.error('[play] Error fuera del manejador de descarga:', error?.stack || error)
+      await sendDownloadErrorReport(sock, job.chatId, error, job, String(choice || 'DESCARGA').toUpperCase())
    } finally {
       if (job.previewMessage?.key?.id) pending.delete(job.previewMessage.key.id)
    }
