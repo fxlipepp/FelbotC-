@@ -64,7 +64,7 @@ function buildIntroHeader(uptimeSeconds, version = '2.0.0', pushName = 'Usuario'
 function buildMenuText(uptimeSeconds, version = '2.0.0', pushName = 'Usuario') {
 
     const helpMessage = `
-*${pushName || 'Usuario'}, aquí te presentamos el menú de Felbot 夜*
+*Aquí te presentamos el menú completo de Felbot 夜*
 ╭━━〔 👑 OWNER 〕━━⬣
 > ✦ Comandos de administracion.
 ❀ \`.felbot on\` — Activar Felbot en el grupo.
