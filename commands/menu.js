@@ -18,7 +18,6 @@ function formatUptime(seconds) {
 
 function buildIntroHeader(uptimeSeconds, version = '2.0.0', pushName = 'Usuario') {
 
-    const uptime = formatUptime(uptimeSeconds)
     const hour = Number(new Intl.DateTimeFormat('es-CO', {
         timeZone: 'America/Bogota',
         hour: '2-digit',
@@ -29,29 +28,16 @@ function buildIntroHeader(uptimeSeconds, version = '2.0.0', pushName = 'Usuario'
         : hour >= 12 && hour < 19 ? 'Buenas tardes'
         : 'Buenas noches'
 
-    return `╭━━━〔 𝕱𝖊𝖑𝖇𝖔𝖙 夜 〕━━━⬣
-┃ ${greeting}, *${pushName || 'Usuario'}* 👋
-┃ 👑 Creador: Fxlipe 夜
-┃ 🔑 Prefijo: .
-┃ 🗂️ Categorías: 12
-┃ ⚙️ Versión: v${version}
-┃ 📚 Comandos: 120
-┃ ⏳ Uptime: ${uptime}
-┃ 📢 Canal Oficial:
-┃ ✧ FELBOT 夜 | Oficial ✧
-╰━━━━━━━━━━━━━━━━⬣`
+    return `* ${greeting}, ${pushName || 'Usuario'} 👋 *
+
+🔑 Prefijo: .
+🗂️ Categorías: 12`
 }
 
 function buildMenuText(uptimeSeconds, version = '2.0.0', pushName = 'Usuario') {
 
-    const introHeader = buildIntroHeader(
-        uptimeSeconds,
-        version,
-        pushName
-    )
-
     const helpMessage = `
-${introHeader}
+* ${pushName || 'Usuario'}, aquí te presentamos el menú de Felbot 夜 *
 
 ╭━━〔 👑 OWNER 〕━━⬣
 > ✦ Comandos de administracion.
