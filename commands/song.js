@@ -1,4 +1,5 @@
 const axios = require('axios')
+const yts = require('yt-search')
 const fs = require('fs')
 const path = require('path')
 const os = require('os')
@@ -194,50 +195,57 @@ async function sendText(sock, chatId, text, quoted) {
    return sock.sendMessage(chatId, { text }, quoted ? { quoted } : {})
 }
 async function searchVideo(query) {
-   const key = String(query).trim().toLowerCase().replace(/\\s+/g, ' ')
+   const key = String(query).trim().toLowerCase().replace(/\s+/g, ' ')
    const cached = searchCache.get(key)
    if (cached && cached.expiresAt > Date.now()) return cached.video
    if (searchInFlight.has(key)) return searchInFlight.get(key)
 
    const request = (async () => {
-      console.log('[play] Buscando directamente en YouTube con yt-dlp:', query, '| cookies:', cookiesAvailable() ? 'ON' : 'OFF')
-      const output = await runYtDlp([
-         ...ytDlpBaseArgs(), '--dump-single-json', '--skip-download', '--socket-timeout', '30',
-         'ytsearch1:' + query
-      ], 90000)
-      let data
-      try { data = JSON.parse(output.split(/\\r?\\n/).filter(Boolean).pop()) }
-      catch { throw new Error('YouTube no devolvió información válida para la búsqueda') }
-      const video = data.entries?.[0] || data
-      if (!video || !video.id) throw new Error('No encontré resultados para esa búsqueda')
+      console.log('[play] Buscando metadatos con yt-search:', query)
+      const search = await yts(query)
+      const video = search.videos?.find(item =>
+         item.videoId && item.seconds > 30 && item.seconds < 900 &&
+         item.title && !item.title.toLowerCase().includes('playlist')
+      ) || search.videos?.find(item => item.videoId)
+
+      if (!video) throw new Error('No encontré resultados para esa búsqueda')
       const item = {
-         url: video.webpage_url || video.original_url || ('https://www.youtube.com/watch?v=' + video.id),
+         url: video.url || ('https://www.youtube.com/watch?v=' + video.videoId),
          title: video.title || 'YouTube',
-         thumbnail: video.thumbnail || video.thumbnails?.slice(-1)[0]?.url || '',
-         duration: video.duration_string || (video.duration ? new Date(video.duration * 1000).toISOString().slice(11, 19) : '—'),
-         views: Number(video.view_count || 0),
-         author: video.channel || video.uploader || 'Desconocido',
-         published: video.release_date || video.upload_date || ''
+         thumbnail: video.thumbnail || video.image || '',
+         duration: video.timestamp || video.duration?.timestamp || '—',
+         views: Number(video.views || 0),
+         author: video.author?.name || 'Desconocido',
+         published: video.ago || video.uploadDate || ''
       }
+
       searchCache.set(key, { video: item, expiresAt: Date.now() + SEARCH_CACHE_TTL })
       if (searchCache.size > 100) searchCache.delete(searchCache.keys().next().value)
       return item
    })()
+
    searchInFlight.set(key, request)
    try { return await request } finally { searchInFlight.delete(key) }
 }
 async function getVideoFromUrl(url) {
-   console.log('[play] Leyendo video directamente desde YouTube | cookies:', cookiesAvailable() ? 'ON' : 'OFF')
-   const output = await runYtDlp([...ytDlpBaseArgs(), '--dump-single-json', '--skip-download', url], 90000)
-   let data
-   try { data = JSON.parse(output.split(/\\r?\\n/).filter(Boolean).pop()) }
-   catch { throw new Error('No pude leer los datos del video de YouTube') }
+   const parsed = new URL(url)
+   const videoId = parsed.searchParams.get('v') ||
+      parsed.pathname.match(/\/(?:shorts|embed|live)\/([^/?]+)/)?.[1] ||
+      parsed.hostname.replace(/^www\./, '') === 'youtu.be' && parsed.pathname.slice(1).split('/')[0]
+
+   if (!videoId) throw new Error('No pude identificar el ID del video de YouTube')
+   console.log('[play] Leyendo metadatos con yt-search:', videoId)
+   const video = await yts({ videoId })
+   if (!video?.title) throw new Error('No pude obtener los datos de ese video')
+
    return {
-      url: data.webpage_url || url, title: data.title || 'YouTube',
-      thumbnail: data.thumbnail || data.thumbnails?.slice(-1)[0]?.url || '',
-      duration: data.duration_string || (data.duration ? new Date(data.duration * 1000).toISOString().slice(11, 19) : '—'),
-      views: Number(data.view_count || 0), author: data.channel || data.uploader || 'YouTube',
-      published: data.release_date || data.upload_date || ''
+      url: video.url || ('https://www.youtube.com/watch?v=' + videoId),
+      title: video.title || 'YouTube',
+      thumbnail: video.thumbnail || video.image || '',
+      duration: video.timestamp || video.duration?.timestamp || '—',
+      views: Number(video.views || 0),
+      author: video.author?.name || 'YouTube',
+      published: video.ago || video.uploadDate || ''
    }
 }
 async function downloadAudio(sock, job, asDocument = false, quoted) {
@@ -246,24 +254,37 @@ async function downloadAudio(sock, job, asDocument = false, quoted) {
    const stamp = Date.now() + '-' + Math.random().toString(36).slice(2, 8)
    const prefix = stamp + '_audio'
    let downloaded = ''
-   let output = ''
    try {
       const args = [
          ...ytDlpBaseArgs(), '--no-part', '--force-overwrites', '--extract-audio',
          '--audio-format', 'mp3', '--audio-quality', '128K', '--output',
          path.join(ensureTmp(), prefix + '.%(ext)s'), '--print', 'after_move:filepath', videoUrl
       ]
-      const stdout = await runYtDlp(args, DOWNLOAD_TIMEOUT)
-      downloaded = locateDownloadedFile(stdout, prefix)
-      output = downloaded
-      if (fileSizeMB(output) > MAX_MB) throw new Error('El audio supera el límite de ' + MAX_MB + ' MB')
+
+      try {
+         const stdout = await runYtDlp(args, DOWNLOAD_TIMEOUT)
+         downloaded = locateDownloadedFile(stdout, prefix)
+      } catch (ytError) {
+         console.warn('[play] yt-dlp no pudo descargar el audio; probando API de respaldo:', ytError.message)
+         try {
+            const resolved = await callYoutubeResolve(videoUrl, { type: 'audio', format: DEFAULT_AUDIO_FORMAT })
+            downloaded = path.join(ensureTmp(), prefix + '.mp3')
+            await downloadCandidates(resolved.candidates, downloaded, file => Boolean(audioFormat(file)))
+         } catch (apiError) {
+            throw new Error('yt-dlp: ' + ytError.message + ' | API de respaldo: ' + apiError.message)
+         }
+      }
+
+      if (!downloaded || !fs.existsSync(downloaded)) throw new Error('No se generó el archivo de audio')
+      if (fileSizeMB(downloaded) > MAX_MB) throw new Error('El audio supera el límite de ' + MAX_MB + ' MB')
+
       await sock.sendMessage(chatId, {
-         [asDocument ? 'document' : 'audio']: { url: output },
+         [asDocument ? 'document' : 'audio']: { url: downloaded },
          mimetype: 'audio/mpeg', ptt: false, fileName: base + '.mp3'
       }, { quoted })
    } catch (error) {
-      await sendText(sock, chatId, '❌ Error descargando audio directamente de YouTube: ' + error.message, quoted)
-   } finally { cleanup(downloaded) }
+      await sendText(sock, chatId, '❌ Error descargando audio: ' + error.message, quoted)
+   } finally { cleanup(downloaded, downloaded && downloaded + '.alt') }
 }
 async function convertVideoForWhatsApp(input, output) {
    const ffmpegPath = require('ffmpeg-static')
@@ -303,8 +324,22 @@ async function downloadVideo(sock, job, asDocument = false, quoted) {
          path.join(ensureTmp(), prefix + '.%(ext)s'), '--merge-output-format', 'mp4',
          '-f', format, '--print', 'after_move:filepath', videoUrl
       ]
-      const stdout = await runYtDlp(args, DOWNLOAD_TIMEOUT)
-      downloaded = locateDownloadedFile(stdout, prefix)
+
+      try {
+         const stdout = await runYtDlp(args, DOWNLOAD_TIMEOUT)
+         downloaded = locateDownloadedFile(stdout, prefix)
+      } catch (ytError) {
+         console.warn('[play] yt-dlp no pudo descargar el video; probando API de respaldo:', ytError.message)
+         try {
+            const resolved = await callYoutubeResolve(videoUrl, { type: 'video', quality })
+            downloaded = path.join(ensureTmp(), prefix + '.mp4')
+            await downloadCandidates(resolved.candidates, downloaded, isMp4)
+         } catch (apiError) {
+            throw new Error('yt-dlp: ' + ytError.message + ' | API de respaldo: ' + apiError.message)
+         }
+      }
+
+      if (!downloaded || !fs.existsSync(downloaded)) throw new Error('No se generó el archivo de video')
       compatible = path.join(ensureTmp(), prefix + '_compatible.mp4')
       await convertVideoForWhatsApp(downloaded, compatible)
       if (fileSizeMB(compatible) > MAX_MB) throw new Error('El video convertido supera el límite de ' + MAX_MB + ' MB')
@@ -315,7 +350,7 @@ async function downloadVideo(sock, job, asDocument = false, quoted) {
       }, { quoted })
    } catch (error) {
       await sendText(sock, chatId, '❌ Error descargando o convirtiendo el video: ' + error.message, quoted)
-   } finally { cleanup(downloaded, compatible) }
+   } finally { cleanup(downloaded, downloaded && downloaded + '.alt', compatible) }
 }
 async function processChoice(sock, job, choice, quoted) {
    if (!job || job.processing) return
