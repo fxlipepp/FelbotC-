@@ -3,11 +3,49 @@ const { downloadMediaMessage, prepareWAMessageMedia, proto } = baileys
 const webp = require('node-webpmux')
 
 const crypto = require('crypto')
+const { Reader } = require('protobufjs/minimal')
 
-// Asegura que Baileys codifique los campos especiales de los stickers con sonido.
+// Baileys 7 rc14 no reconoce de forma nativa los campos de Sound Sticker.
+// Hay que parchear EN ARRANQUE tanto decode como encode: si se parchea al ejecutar
+// .wm, el mensaje citado ya llegó y Baileys pudo haber descartado el audio.
+function readCustomProtoField(readerInput, length, fieldNumber, decodeValue) {
+    const source = Reader.create(readerInput)
+    const scan = Reader.create(source.buf)
+    scan.pos = source.pos
+    const end = length === undefined ? scan.len : scan.pos + length
+    let value = null
+
+    while (scan.pos < end) {
+        const tag = scan.uint32()
+        const field = tag >>> 3
+        const wireType = tag & 7
+
+        if (field === fieldNumber && wireType === 2) {
+            const valueLength = scan.uint32()
+            value = decodeValue(scan, valueLength)
+        } else {
+            scan.skipType(wireType)
+        }
+    }
+
+    return value
+}
+
 function ensureAudioStickerProto() {
     const M = proto?.Message
     if (!M || M.__felbotAudioStickerPatched || !M.StickerMessage || !M.AudioMessage || !M.FutureProofMessage) return
+
+    // StickerMessage.audioMessage = campo 26.
+    const prevStickerDecode = M.StickerMessage.decode
+    M.StickerMessage.decode = function (reader, length) {
+        const audioMessage = readCustomProtoField(
+            reader, length, 26,
+            (scan, valueLength) => M.AudioMessage.decode(scan, valueLength)
+        )
+        const decoded = prevStickerDecode.call(this, reader, length)
+        if (audioMessage) decoded.audioMessage = audioMessage
+        return decoded
+    }
 
     const prevStickerEncode = M.StickerMessage.encode
     M.StickerMessage.encode = function (message, writer) {
@@ -16,6 +54,18 @@ function ensureAudioStickerProto() {
             M.AudioMessage.encode(message.audioMessage, w.uint32(210).fork()).ldelim()
         }
         return w
+    }
+
+    // Message.audioStickerMessage = campo 134.
+    const prevMessageDecode = M.decode
+    M.decode = function (reader, length) {
+        const audioStickerMessage = readCustomProtoField(
+            reader, length, 134,
+            (scan, valueLength) => M.FutureProofMessage.decode(scan, valueLength)
+        )
+        const decoded = prevMessageDecode.call(this, reader, length)
+        if (audioStickerMessage) decoded.audioStickerMessage = audioStickerMessage
+        return decoded
     }
 
     const prevMessageEncode = M.encode
@@ -29,6 +79,9 @@ function ensureAudioStickerProto() {
 
     M.__felbotAudioStickerPatched = true
 }
+
+// Se ejecuta al cargar el módulo, antes de que el bot empiece a recibir mensajes.
+ensureAudioStickerProto()
 
 async function takeCommand(sock, chatId, message, args) {
 
