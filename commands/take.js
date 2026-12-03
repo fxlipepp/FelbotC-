@@ -1,6 +1,34 @@
-const { downloadMediaMessage, prepareWAMessageMedia } = require('@whiskeysockets/baileys')
+const baileys = require('@whiskeysockets/baileys')
+const { downloadMediaMessage, prepareWAMessageMedia, proto } = baileys
 const webp = require('node-webpmux')
+
 const crypto = require('crypto')
+
+// Asegura que Baileys codifique los campos especiales de los stickers con sonido.
+function ensureAudioStickerProto() {
+    const M = proto?.Message
+    if (!M || M.__felbotAudioStickerPatched || !M.StickerMessage || !M.AudioMessage || !M.FutureProofMessage) return
+
+    const prevStickerEncode = M.StickerMessage.encode
+    M.StickerMessage.encode = function (message, writer) {
+        const w = prevStickerEncode.call(this, message, writer)
+        if (message?.audioMessage != null) {
+            M.AudioMessage.encode(message.audioMessage, w.uint32(210).fork()).ldelim()
+        }
+        return w
+    }
+
+    const prevMessageEncode = M.encode
+    M.encode = function (message, writer) {
+        const w = prevMessageEncode.call(this, message, writer)
+        if (message?.audioStickerMessage != null) {
+            M.FutureProofMessage.encode(message.audioStickerMessage, w.uint32(1074).fork()).ldelim()
+        }
+        return w
+    }
+
+    M.__felbotAudioStickerPatched = true
+}
 
 async function takeCommand(sock, chatId, message, args) {
 
@@ -75,7 +103,8 @@ async function takeCommand(sock, chatId, message, args) {
                                 .participant
                         },
 
-                        message: quotedMessage
+                        // Normalizar el contenedor: el media real vive dentro de stickerMessage.
+                        message: { stickerMessage: quotedSticker }
 
                     },
 
@@ -185,6 +214,12 @@ async function takeCommand(sock, chatId, message, args) {
             const soundAudioMessage = quotedSticker.audioMessage
 
             if (soundAudioMessage) {
+                ensureAudioStickerProto()
+
+                if (!originalMetadata['sound-sha256']) {
+                    throw new Error('El sticker contiene audio, pero no se encontró su hash de sonido; no lo enviaré como sticker mudo.')
+                }
+
                 const prepared = await prepareWAMessageMedia(
                     { sticker: finalBuffer },
                     { upload: sock.waUploadToServer }
