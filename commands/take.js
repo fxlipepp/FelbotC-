@@ -37,13 +37,11 @@ async function takeCommand(sock, chatId, message, args) {
             return
         }
 
-        // 📌 Nombre del pack: argumento personalizado o identificador de quien ejecuta
-        const executorJid =
-            message.key?.participant || message.key?.remoteJid || ''
-        const executorTag =
-            executorJid.split('@')[0].split(':')[0] || message.pushName || 'Usuario'
+        // 📌 Nombre del pack: argumento personalizado o nombre visible de quien ejecuta
+        const executorName =
+            message.pushName?.trim() || 'Usuario'
         const rawPackname =
-            args.join(' ').trim() || executorTag
+            args.join(' ').trim() || executorName
 
         // 📌 Limitar longitud para evitar bugs
         const packname =
