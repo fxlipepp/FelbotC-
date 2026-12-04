@@ -516,6 +516,11 @@ if (BOT_MODE === "render") {
     return XeonBotInc
     } catch (error) {
         console.error('Error in startXeonBotInc:', error)
+        if (activeSocket) {
+            try { activeSocket.end?.(error) } catch {}
+            activeSocket = null
+            guardian.setSocket(null)
+        }
         scheduleReconnect('fallo al iniciar Baileys')
         return null
     } finally {
