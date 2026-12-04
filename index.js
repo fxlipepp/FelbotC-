@@ -164,6 +164,7 @@ function printConnectedBanner(user) {
 
 
 let startInProgress = false
+let activeSocket = null
 let reconnectTimer = null
 let reconnectAttempts = 0
 
@@ -183,7 +184,9 @@ function scheduleReconnect(reason = 'connection closed') {
 }
 
 async function startXeonBotInc() {
-    if (startInProgress || guardian.isShuttingDown()) return
+    if (guardian.isShuttingDown()) return
+    if (activeSocket) return activeSocket
+    if (startInProgress) return
     startInProgress = true
 
     try {
@@ -235,6 +238,7 @@ if (BOT_MODE === "render") {
             keepAliveIntervalMs: 10000,
         })
 
+        activeSocket = XeonBotInc
         guardian.setSocket(XeonBotInc)
 
         // Save credentials when they update
@@ -426,6 +430,10 @@ if (BOT_MODE === "render") {
         }
         
         if (connection === 'close') {
+            if (activeSocket !== XeonBotInc) return
+            activeSocket = null
+            guardian.setSocket(null)
+
             const shouldReconnect = (lastDisconnect?.error)?.output?.statusCode !== DisconnectReason.loggedOut
             const statusCode = lastDisconnect?.error?.output?.statusCode
             
