@@ -73,35 +73,15 @@ function ensureFfmpeg() {
 const store = require('./lib/lightweight_store')
 
 const mongoose = require('mongoose')
+const guardian = require('./lib/guardian')
 
-mongoose.connect(process.env.MONGO_URI)
-.then(() => console.log('🔥 MongoDB conectado'))
-.catch(err => {
-    console.log('❌ Error Mongo:', err.message)
-    process.exit(1)
-})
-
-// Initialize store
+// Initialize store and Guardian
 store.readFromFile()
 const settings = require('./settings')
-setInterval(() => store.writeToFile(), settings.storeWriteInterval || 10000)
+setInterval(() => store.writeToFile(), settings.storeWriteInterval || 10000).unref?.()
 
-// Memory optimization - Force garbage collection if available
-setInterval(() => {
-    if (global.gc) {
-        global.gc()
-        console.log('🧹 Garbage collection completed')
-    }
-}, 60_000) // every 1 minute
-
-// Memory monitoring - Restart if RAM gets too high
-setInterval(() => {
-    const used = process.memoryUsage().rss / 1024 / 1024
-    if (used > 900) {
-        console.log('⚠️ RAM too high (>900MB), restarting bot...')
-        process.exit(1) // Panel will auto-restart
-    }
-}, 30_000) // check every 30 seconds
+guardian.start({ mongoose, store })
+const mongoReady = guardian.connectMongoWithRetry(mongoose)
 
 let phoneNumber = "911234567890"
 let owner = JSON.parse(fs.readFileSync('./data/owner.json'))
@@ -183,8 +163,34 @@ function printConnectedBanner(user) {
 }
 
 
+let startInProgress = false
+let activeSocket = null
+let reconnectTimer = null
+let reconnectAttempts = 0
+
+function scheduleReconnect(reason = 'connection closed') {
+    if (guardian.isShuttingDown() || reconnectTimer) return
+
+    const baseDelay = Math.min(60000, 3000 * (2 ** Math.min(reconnectAttempts, 4)))
+    const waitMs = baseDelay + Math.floor(Math.random() * 1000)
+    reconnectAttempts += 1
+
+    console.log(chalk.yellow(`🛡️ Guardian: ${reason}. Nuevo intento en ${Math.ceil(waitMs / 1000)} s.`))
+    reconnectTimer = setTimeout(() => {
+        reconnectTimer = null
+        startXeonBotInc().catch(error => console.error('Guardian reconnect error:', error))
+    }, waitMs)
+    reconnectTimer.unref?.()
+}
+
 async function startXeonBotInc() {
+    if (guardian.isShuttingDown()) return
+    if (activeSocket) return activeSocket
+    if (startInProgress) return
+    startInProgress = true
+
     try {
+        await mongoReady
         ensureFfmpeg()
         printStartupBanner()
         let { version, isLatest } = await fetchLatestBaileysVersion()
@@ -231,6 +237,9 @@ if (BOT_MODE === "render") {
             connectTimeoutMs: 60000,
             keepAliveIntervalMs: 10000,
         })
+
+        activeSocket = XeonBotInc
+        guardian.setSocket(XeonBotInc)
 
         // Save credentials when they update
         XeonBotInc.ev.on('creds.update', saveCreds)
@@ -372,6 +381,7 @@ if (BOT_MODE === "render") {
     // Connection handling
     XeonBotInc.ev.on('connection.update', async (s) => {
         const { connection, lastDisconnect, qr } = s
+        guardian.setWhatsAppState(connection || (qr ? 'qr' : null))
         
         if (qr) {
             console.log(chalk.yellow('📱 QR Code generated. Please scan with WhatsApp.'))
@@ -382,6 +392,11 @@ if (BOT_MODE === "render") {
         }
         
         if (connection == "open") {
+            reconnectAttempts = 0
+            if (reconnectTimer) {
+                clearTimeout(reconnectTimer)
+                reconnectTimer = null
+            }
             console.log(chalk.green.bold('✨ Conexión establecida con WhatsApp'))
             console.log(chalk.white(`Usuario: ${XeonBotInc.user?.name || 'desconocido'}`))
             console.log(chalk.white(`ID     : ${XeonBotInc.user?.id || 'desconocido'}`))
@@ -415,6 +430,10 @@ if (BOT_MODE === "render") {
         }
         
         if (connection === 'close') {
+            if (activeSocket !== XeonBotInc) return
+            activeSocket = null
+            guardian.setSocket(null)
+
             const shouldReconnect = (lastDisconnect?.error)?.output?.statusCode !== DisconnectReason.loggedOut
             const statusCode = lastDisconnect?.error?.output?.statusCode
             
@@ -430,10 +449,8 @@ if (BOT_MODE === "render") {
                 console.log(chalk.red('Session logged out. Please re-authenticate.'))
             }
             
-            if (shouldReconnect) {
-                console.log(chalk.yellow('Reconnecting...'))
-                await delay(5000)
-                startXeonBotInc()
+            if (shouldReconnect && !guardian.isShuttingDown()) {
+                scheduleReconnect('WhatsApp socket cerrado')
             }
         }
     })
@@ -499,29 +516,21 @@ if (BOT_MODE === "render") {
     return XeonBotInc
     } catch (error) {
         console.error('Error in startXeonBotInc:', error)
-        await delay(5000)
-        startXeonBotInc()
+        if (activeSocket) {
+            try { activeSocket.end?.(error) } catch {}
+            activeSocket = null
+            guardian.setSocket(null)
+        }
+        scheduleReconnect('fallo al iniciar Baileys')
+        return null
+    } finally {
+        startInProgress = false
     }
 }
 
 
-// Start the bot with error handling
+// Start the bot. OrbitX must be configured to restart the process on failure.
 startXeonBotInc().catch(error => {
-    console.error('Fatal error:', error)
-    process.exit(1)
-})
-process.on('uncaughtException', (err) => {
-    console.error('Uncaught Exception:', err)
-})
-
-process.on('unhandledRejection', (err) => {
-    console.error('Unhandled Rejection:', err)
-})
-
-let file = require.resolve(__filename)
-fs.watchFile(file, () => {
-    fs.unwatchFile(file)
-    console.log(chalk.redBright(`Update ${__filename}`))
-    delete require.cache[file]
-    require(file)
+    console.error('Fatal startup error:', error)
+    process.exitCode = 1
 })
