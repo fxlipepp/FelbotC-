@@ -2,113 +2,118 @@ const fs = require('fs');
 const path = require('path');
 const isOwnerOrSudo = require('../lib/isOwner');
 
+// Solo se limpia el contenido de ./tmp y ./temp. Nunca se recorren enlaces simbólicos.
 function getSafeCleanupTargets() {
-    return [
-        path.join(process.cwd(), 'tmp'),
-        path.join(process.cwd(), 'temp')
-    ];
+    const root = process.cwd();
+    return [path.join(root, 'tmp'), path.join(root, 'temp')];
 }
 
-function shouldSkipPath(targetPath) {
-    const relative = path.relative(process.cwd(), targetPath).replace(/\\/g, '/');
-    const clean = relative.startsWith('../') ? relative.slice(3) : relative;
-    const lower = clean.toLowerCase();
-
-    return [
-        'session',
-        'session/',
-        'node_modules',
-        'node_modules/',
-        'package.json',
-        'package-lock.json',
-        '.git',
-        '.git/',
-        'data',
-        'data/',
-        'commands',
-        'commands/',
-        'lib',
-        'lib/',
-        'models',
-        'models/'
-    ].includes(lower) || lower.startsWith('session/') || lower.startsWith('node_modules/') || lower.startsWith('data/') || lower.startsWith('lib/') || lower.startsWith('models/');
-}
-
-function getDirectorySize(dirPath) {
-    if (!fs.existsSync(dirPath)) return 0;
-
-    let total = 0;
-    for (const entry of fs.readdirSync(dirPath)) {
-        const targetPath = path.join(dirPath, entry);
-        const stat = fs.lstatSync(targetPath);
-        if (stat.isDirectory()) {
-            total += getDirectorySize(targetPath);
-        } else {
-            total += stat.size;
-        }
-    }
-    return total;
+function formatSize(bytes) {
+    if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    if (bytes >= 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return bytes + ' bytes';
 }
 
 function clearDirectory(dirPath) {
+    const root = process.cwd();
+    const resolvedTarget = path.resolve(dirPath);
+    const baseName = path.basename(resolvedTarget);
+
+    // Lista permitida estricta: únicamente tmp/temp directamente en la raíz.
+    if (!['tmp', 'temp'].includes(baseName) || path.dirname(resolvedTarget) !== root) {
+        return { success: false, message: 'Ruta rechazada por seguridad.', count: 0, size: 0, failures: 1 };
+    }
+
+    let rootStat;
     try {
-        if (!fs.existsSync(dirPath)) {
-            return { success: true, message: `No existía ${path.basename(dirPath)}.`, count: 0, size: 0 };
+        rootStat = fs.lstatSync(resolvedTarget);
+    } catch (error) {
+        if (error.code === 'ENOENT') {
+            return { success: true, message: 'No existía ' + baseName + '.', count: 0, size: 0, failures: 0 };
+        }
+        return { success: false, message: 'No se pudo revisar ' + baseName + ': ' + error.message, count: 0, size: 0, failures: 1 };
+    }
+
+    // Rechaza la carpeta raíz si es un enlace simbólico o no es un directorio.
+    if (rootStat.isSymbolicLink() || !rootStat.isDirectory()) {
+        return { success: false, message: 'Se omitió ' + baseName + ': no es una carpeta normal.', count: 0, size: 0, failures: 1 };
+    }
+
+    let deletedFiles = 0;
+    let deletedDirectories = 0;
+    let deletedSize = 0;
+    const errors = [];
+
+    function cleanContents(currentDir) {
+        let entries;
+        try {
+            entries = fs.readdirSync(currentDir);
+        } catch (error) {
+            errors.push(path.relative(root, currentDir) + ': ' + error.message);
+            return;
         }
 
-        const entries = fs.readdirSync(dirPath);
-        let deletedCount = 0;
-        let deletedSize = 0;
-
-        for (const entry of entries) {
-            const targetPath = path.join(dirPath, entry);
-            if (shouldSkipPath(targetPath)) continue;
-
+        for (const name of entries) {
+            const targetPath = path.join(currentDir, name);
             try {
+                // lstat no sigue enlaces: si aparece uno, solo se elimina el enlace.
                 const stat = fs.lstatSync(targetPath);
-                if (stat.isDirectory()) {
-                    const nested = getDirectorySize(targetPath);
-                    fs.rmSync(targetPath, { recursive: true, force: true });
-                    deletedCount += 1;
-                    deletedSize += nested;
-                } else {
-                    deletedSize += stat.size;
+
+                if (stat.isSymbolicLink()) {
                     fs.unlinkSync(targetPath);
-                    deletedCount += 1;
+                    deletedFiles += 1;
+                    deletedSize += stat.size;
+                } else if (stat.isDirectory()) {
+                    cleanContents(targetPath);
+                    try {
+                        fs.rmdirSync(targetPath);
+                        deletedDirectories += 1;
+                    } catch (error) {
+                        errors.push(path.relative(root, targetPath) + ': ' + error.message);
+                    }
+                } else {
+                    fs.unlinkSync(targetPath);
+                    deletedFiles += 1;
+                    deletedSize += stat.size || 0;
                 }
-            } catch (err) {
-                console.error(`Error deleting file ${entry}:`, err);
+            } catch (error) {
+                errors.push(path.relative(root, targetPath) + ': ' + error.message);
             }
         }
-
-        const baseName = path.basename(dirPath) || dirPath;
-        const sizeLabel = deletedSize >= 1024 * 1024 ? `${(deletedSize / (1024 * 1024)).toFixed(1)} MB` : `${deletedSize} bytes`;
-        return {
-            success: true,
-            message: `Se limpiaron ${deletedCount} elementos de ${baseName} (${sizeLabel}).`,
-            count: deletedCount,
-            size: deletedSize
-        };
-    } catch (error) {
-        console.error('Error in clearDirectory:', error);
-        return { success: false, message: `No se pudo limpiar ${path.basename(dirPath)}.`, error: error.message };
     }
-}
 
-async function clearTmpDirectory() {
-    const targets = getSafeCleanupTargets();
-    const results = targets.map(clearDirectory);
-    const success = results.every(r => r.success);
-    const totalDeleted = results.reduce((sum, r) => sum + (r.count || 0), 0);
-    const totalSize = results.reduce((sum, r) => sum + (r.size || 0), 0);
-    const sizeLabel = totalSize >= 1024 * 1024 ? `${(totalSize / (1024 * 1024)).toFixed(1)} MB` : `${totalSize} bytes`;
+    cleanContents(resolvedTarget);
+
+    const success = errors.length === 0;
+    const summary = deletedFiles + ' archivos, ' + deletedDirectories + ' carpetas; ' + formatSize(deletedSize) + ' liberados';
 
     return {
         success,
-        message: success ? `✅ Limpieza completada: ${totalDeleted} archivos eliminados (${sizeLabel}).` : '❌ No se pudo completar la limpieza segura.',
-        count: totalDeleted,
-        size: totalSize
+        message: success
+            ? 'Limpieza de ' + baseName + ': ' + summary + '.'
+            : 'Limpieza parcial de ' + baseName + ': ' + summary + '. ' + errors.length + ' elemento(s) no se pudieron borrar.',
+        count: deletedFiles,
+        directories: deletedDirectories,
+        size: deletedSize,
+        failures: errors.length,
+        errors: errors.slice(0, 5)
     };
+}
+
+async function clearTmpDirectory() {
+    const results = getSafeCleanupTargets().map(clearDirectory);
+    const success = results.every((result) => result.success);
+    const totalDeleted = results.reduce((sum, result) => sum + (result.count || 0), 0);
+    const totalDirectories = results.reduce((sum, result) => sum + (result.directories || 0), 0);
+    const totalSize = results.reduce((sum, result) => sum + (result.size || 0), 0);
+    const failures = results.reduce((sum, result) => sum + (result.failures || 0), 0);
+
+    const details = results.map((result) => result.message).join('\n');
+    const message = success
+        ? '✅ Limpieza segura completada: ' + totalDeleted + ' archivos y ' + totalDirectories + ' carpetas eliminados; ' + formatSize(totalSize) + ' liberados.'
+        : '⚠️ Limpieza incompleta. ' + totalDeleted + ' archivos y ' + totalDirectories + ' carpetas eliminados; ' + formatSize(totalSize) + ' liberados. ' + failures + ' elemento(s) no se pudieron limpiar.\n' + details;
+
+    return { success, message, count: totalDeleted, directories: totalDirectories, size: totalSize, failures, results };
 }
 
 async function clearTmpCommand(sock, chatId, msg) {
@@ -130,31 +135,16 @@ async function clearTmpCommand(sock, chatId, msg) {
 }
 
 function startAutoClear() {
-    clearTmpDirectory().catch(err => console.error('[Auto Clear]', err));
+    clearTmpDirectory().catch((error) => console.error('[Auto Clear]', error));
 
     setInterval(async () => {
-        const result = await clearTmpDirectory();
-        if (!result.success) {
-            console.error(`[Auto Clear] ${result.message}`);
+        try {
+            const result = await clearTmpDirectory();
+            if (!result.success) console.error('[Auto Clear] ' + result.message);
+        } catch (error) {
+            console.error('[Auto Clear] Error inesperado:', error);
         }
     }, 6 * 60 * 60 * 1000);
-}
-
-function hasCommand(command) {
-    try {
-        const { execSync } = require('child_process');
-        execSync(`command -v ${command}`, { stdio: 'ignore' });
-        return true;
-    } catch {
-        return false;
-    }
-}
-
-function getRestartStrategy() {
-    if (process.env.BOT_RESTART_MODE === 'pm2') return 'pm2';
-    if (process.env.PM2_HOME || process.env.PM2_JSON_PROCESSING || process.env.NODE_APP_INSTANCE !== undefined) return 'pm2';
-    if (hasCommand('pm2')) return 'pm2';
-    return 'process_exit';
 }
 
 function isTestRuntime() {
@@ -176,4 +166,3 @@ module.exports = clearTmpCommand;
 module.exports.clearTmpDirectory = clearTmpDirectory;
 module.exports.clearDirectory = clearDirectory;
 module.exports.getSafeCleanupTargets = getSafeCleanupTargets;
-module.exports.getRestartStrategy = getRestartStrategy;
