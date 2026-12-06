@@ -131,29 +131,31 @@ function printUltraBrandBanner() {
 
 function printStartupBanner() {
     frameLog([
-        chalk.bold.white(rainbowText('𝕱𝖊𝖑𝖇𝖔𝖙 夜')),
+        chalk.bold.white(rainbowText('夜  𝕱𝖊𝖑𝖇𝖔𝖙')),
+        chalk.hex('#c4b5fd')('F E L B O T  ·  WHATSAPP AUTOMATION'),
         '',
-        chalk.hex('#7c3aed')(`Mode : `) + chalk.hex('#38bdf8')(BOT_MODE.toUpperCase()),
-        chalk.hex('#7c3aed')(`Env  : `) + chalk.hex('#34d399')(process.env.NODE_ENV || 'production'),
-        chalk.hex('#7c3aed')(`Owner: `) + chalk.hex('#fb7185')(String(settings.ownerNumber || 'unknown').slice(0, 24)),
-        chalk.hex('#7c3aed')(`Ver  : `) + chalk.hex('#facc15')(settings.version || '1.0.0'),
+        chalk.hex('#a78bfa')('MODE    ') + chalk.hex('#67e8f9')(BOT_MODE.toUpperCase()),
+        chalk.hex('#a78bfa')('ENV     ') + chalk.hex('#6ee7b7')(process.env.NODE_ENV || 'production'),
+        chalk.hex('#a78bfa')('OWNER   ') + chalk.hex('#f9a8d4')(String(settings.ownerNumber || 'unknown').slice(0, 24)),
+        chalk.hex('#a78bfa')('VERSION ') + chalk.hex('#fde68a')(settings.version || '1.0.0'),
         '',
-        chalk.bold.rgb(6, 182, 212)('🚀 Launching the bot...'),
-    ], chalk.hex('#7c3aed'))
+        chalk.bold.hex('#67e8f9')('✦  INICIANDO FELBOT  ✦'),
+    ], chalk.hex('#8b5cf6'))
     console.log()
 }
 
 function printConnectedBanner(user) {
     const number = user?.id?.split(':')[0] || 'unknown'
     frameLog([
-        chalk.bold.rgb(16, 185, 129)('🤖 BOT CONNECTED'),
+        chalk.bold.white('夜  ·  FELBOT'),
+        chalk.bold.hex('#6ee7b7')('✦  CONEXIÓN ESTABLECIDA  ✦'),
         '',
-        chalk.hex('#38bdf8')('Bot  : ') + chalk.bold.rgb(168, 85, 247)(global.botname || '𝕱𝖊𝖑𝖇𝖔𝖙 夜'),
-        chalk.hex('#38bdf8')('User : ') + chalk.white(user?.name || user?.id || 'unknown'),
-        chalk.hex('#38bdf8')('Num  : ') + chalk.white(number),
-        chalk.hex('#38bdf8')('Time : ') + chalk.white(new Date().toLocaleString()),
+        chalk.hex('#a78bfa')('BOT     ') + chalk.bold.white(global.botname || '𝕱𝖊𝖑𝖇𝖔𝖙 夜'),
+        chalk.hex('#a78bfa')('USUARIO ') + chalk.white(user?.name || user?.id || 'unknown'),
+        chalk.hex('#a78bfa')('NÚMERO  ') + chalk.white(number),
+        chalk.hex('#a78bfa')('HORA    ') + chalk.white(new Date().toLocaleString()),
         '',
-        chalk.bold.bgHex('#16a34a').black(' STATUS: ONLINE '),
+        chalk.bold.bgHex('#065f46').hex('#d1fae5')('  ● STATUS: ONLINE  '),
     ], chalk.hex('#10b981'))
     console.log()
 }
@@ -171,7 +173,7 @@ function scheduleReconnect(reason = 'connection closed') {
     const waitMs = baseDelay + Math.floor(Math.random() * 1000)
     reconnectAttempts += 1
 
-    console.log(chalk.yellow(`🛡️ Guardian: ${reason}. Nuevo intento en ${Math.ceil(waitMs / 1000)} s.`))
+    console.log(chalk.hex('#c4b5fd')('🛡️ FELBOT GUARDIAN ') + chalk.hex('#fbbf24')('› ') + chalk.white(reason) + chalk.gray(` · reintento en ${Math.ceil(waitMs / 1000)} s`))
     reconnectTimer = setTimeout(() => {
         reconnectTimer = null
         startXeonBotInc().catch(error => console.error('Guardian reconnect error:', error))
@@ -368,21 +370,25 @@ if (BOT_MODE === "render") {
                 let code = await XeonBotInc.requestPairingCode(phoneNumber)
                 code = code?.match(/.{1,4}/g)?.join("-") || code
 
-                console.log(chalk.blue('────────────────────────────────────────'))
-                console.log(chalk.bold.green('✨  PAIRING CODE GENERADO  ✨'))
-                console.log(chalk.blue('────────────────────────────────────────'))
-                console.log(chalk.white('Usa este código para vincular el bot con tu WhatsApp:'))
-                console.log(chalk.bold.black(chalk.bgGreen(`  ${code}  `)))
+                frameLog([
+                    chalk.bold.white('夜  ·  FELBOT'),
+                    chalk.bold.hex('#6ee7b7')('✦  CÓDIGO DE VINCULACIÓN  ✦'),
+                    '',
+                    chalk.gray('Vincula tu WhatsApp usando este código:'),
+                    chalk.bold.bgHex('#6d28d9').white(`   ${code}   `),
+                    '',
+                    chalk.hex('#c4b5fd')('CÓMO VINCULAR'),
+                    chalk.white('1. Abre WhatsApp.'),
+                    chalk.white('2. Ajustes → Dispositivos vinculados.'),
+                    chalk.white('3. Pulsa «Vincular un dispositivo».'),
+                    chalk.white('4. Ingresa el código mostrado.'),
+                    '',
+                    chalk.gray('Felbot · Conexión segura'),
+                ], chalk.hex('#8b5cf6'))
                 console.log()
-                console.log(chalk.yellow('Sigue estos pasos:'))
-                console.log(chalk.white('  1. Abre WhatsApp'))
-                console.log(chalk.white('  2. Ve a Ajustes > Dispositivos vinculados'))
-                console.log(chalk.white('  3. Toca "Vincular un dispositivo"'))
-                console.log(chalk.white('  4. Ingresa el código que ves arriba'))
-                console.log(chalk.blue('────────────────────────────────────────'))
             } catch (error) {
-                console.error('Error requesting pairing code:', error)
-                console.log(chalk.red('Failed to get pairing code. Please check your phone number and try again.'))
+                console.error(chalk.hex('#fb7185')('夜  ERROR DE VINCULACIÓN'), error)
+                console.log(chalk.hex('#fda4af')('No se pudo generar el código. Revisa el número e inténtalo nuevamente.'))
             }
         }, 3000)
     }
@@ -393,11 +399,11 @@ if (BOT_MODE === "render") {
         guardian.setWhatsAppState(connection || (qr ? 'qr' : null))
         
         if (qr) {
-            console.log(chalk.yellow('📱 QR Code generated. Please scan with WhatsApp.'))
+            console.log(chalk.hex('#c4b5fd')('夜  PAIRING ') + chalk.hex('#fbbf24')('› ') + chalk.white('Código QR generado; escanéalo con WhatsApp.'))
         }
         
         if (connection === 'connecting') {
-            console.log(chalk.yellow('🔄 Connecting to WhatsApp...'))
+            console.log(chalk.hex('#c4b5fd')('夜  WHATSAPP ') + chalk.hex('#fbbf24')('› ') + chalk.white('Conectando…'))
         }
         
         if (connection == "open") {
@@ -406,10 +412,14 @@ if (BOT_MODE === "render") {
                 clearTimeout(reconnectTimer)
                 reconnectTimer = null
             }
-            console.log(chalk.green.bold('✨ Conexión establecida con WhatsApp'))
-            console.log(chalk.white(`Usuario: ${XeonBotInc.user?.name || 'desconocido'}`))
-            console.log(chalk.white(`ID     : ${XeonBotInc.user?.id || 'desconocido'}`))
-            console.log(chalk.green('✅ Bot listo para usar'))
+            frameLog([
+                chalk.bold.hex('#6ee7b7')('✦ WHATSAPP CONECTADO ✦'),
+                chalk.hex('#a78bfa')('USUARIO ') + chalk.white(XeonBotInc.user?.name || 'desconocido'),
+                chalk.hex('#a78bfa')('ID      ') + chalk.white(XeonBotInc.user?.id || 'desconocido'),
+                '',
+                chalk.bold.hex('#6ee7b7')('✓ FELBOT ESTÁ EN LÍNEA'),
+            ], chalk.hex('#10b981'))
+            console.log()
 
             try {
                 const botNumber = XeonBotInc.user.id.split(':')[0] + '@s.whatsapp.net';
@@ -446,7 +456,7 @@ if (BOT_MODE === "render") {
             const shouldReconnect = (lastDisconnect?.error)?.output?.statusCode !== DisconnectReason.loggedOut
             const statusCode = lastDisconnect?.error?.output?.statusCode
             
-            console.log(chalk.red(`Connection closed due to ${lastDisconnect?.error}, reconnecting ${shouldReconnect}`))
+            console.log(chalk.hex('#fda4af')('夜  WHATSAPP ') + chalk.hex('#fb7185')('› ') + chalk.white(`Conexión cerrada: ${lastDisconnect?.error || 'sin detalle'}`) + chalk.gray(` · reconectar: ${shouldReconnect ? 'sí' : 'no'}`))
             
             if (statusCode === DisconnectReason.loggedOut || statusCode === 401) {
                 try {
