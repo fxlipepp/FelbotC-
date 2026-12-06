@@ -118,6 +118,17 @@ function frameLog(lines = [], style = chalk.hex('#6f6af8')) {
     console.log(style(`╚${'═'.repeat(width)}╝`))
 }
 
+function printUltraBrandBanner() {
+    frameLog([
+        chalk.bold.white(rainbowText('夜')),
+        chalk.hex('#c4b5fd')('F E L B O T'),
+        '',
+        chalk.hex('#67e8f9')('ULTRA BAILEYS  ·  v7.0.2'),
+        chalk.hex('#a78bfa')('MOTOR DE CONEXIÓN'),
+    ], chalk.hex('#a855f7'))
+    console.log()
+}
+
 function printStartupBanner() {
     frameLog([
         chalk.bold.white(rainbowText('𝕱𝖊𝖑𝖇𝖔𝖙 夜')),
@@ -187,7 +198,7 @@ async function startXeonBotInc() {
             makeCacheableSignalKeyStore,
             delay
         } = baileysModule
-        if (typeof baileysModule.printBanner === 'function') baileysModule.printBanner()
+        printUltraBrandBanner()
 
         await mongoReady
         ensureFfmpeg()
