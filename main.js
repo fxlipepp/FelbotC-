@@ -814,15 +814,15 @@ if (userData?.banned) {
             // That network request used to delay every group command.
             const groupName = isGroup ? chatId : sourceLabel;
 
-            console.log(chalk.hex('#8b5cf6')('╭─────────────── 夜 ───────────────╮'));
-            console.log(chalk.bold.hex('#c4b5fd')('          ✦  FELBOT · ACTIVITY  ✦'));
-            console.log(chalk.hex('#8b5cf6')('├──────────────────────────────────'));
-            console.log(chalk.hex('#a78bfa')('  ORIGEN     ') + chalk.white(sourceLabel));
-            console.log(chalk.hex('#a78bfa')('  REMITENTE  ') + chalk.white(senderName));
-            console.log(chalk.hex('#a78bfa')('  CHAT       ') + chalk.white(groupName));
-            console.log(chalk.hex('#a78bfa')('  COMANDO    ') + chalk.bold.hex('#6ee7b7')(commandLabel));
-            console.log(chalk.hex('#a78bfa')('  TEXTO      ') + chalk.gray(userMessage));
-            console.log(chalk.hex('#8b5cf6')('╰──────────────────────────────────╯'));
+            console.log(chalk.hex('#35d7ff')('╭────────────────────── 夜 ──────────────────────╮'));
+            console.log(chalk.bold.hex('#ff4fd8')('                 FELBOT  ·  ACTIVITY'));
+            console.log(chalk.hex('#35d7ff')('├────────────────────────────────────────────────'));
+            console.log(chalk.hex('#8be9fd')('  ORIGEN      ') + chalk.white(sourceLabel));
+            console.log(chalk.hex('#8be9fd')('  REMITENTE   ') + chalk.white(senderName));
+            console.log(chalk.hex('#8be9fd')('  CHAT        ') + chalk.white(groupName));
+            console.log(chalk.hex('#8be9fd')('  COMANDO     ') + chalk.bold.hex('#ff4fd8')(commandLabel));
+            console.log(chalk.hex('#8be9fd')('  TEXTO       ') + chalk.gray(userMessage));
+            console.log(chalk.hex('#35d7ff')('╰────────────────────────────────────────────────╯'));
         }
         // Read bot mode once; don't early-return so moderation can still run in private mode
         let isPublic = true;
