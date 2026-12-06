@@ -105,61 +105,81 @@ function padCenter(text = '', width = getLogWidth()) {
 }
 
 function rainbowText(text = '') {
-    const colors = ['#ff5ed6', '#ffb86c', '#8be9fd', '#50fa7b', '#bd93f9', '#ff79c6']
+    const colors = ['#35d7ff', '#ff4fd8', '#8be9fd', '#c084fc', '#35d7ff', '#ff4fd8']
     return text.split('').map((char, idx) => chalk.hex(colors[idx % colors.length])(char)).join('')
 }
 
-function frameLog(lines = [], style = chalk.hex('#6f6af8')) {
+function frameLog(lines = [], style = chalk.hex('#35d7ff')) {
     const width = getLogWidth()
-    console.log(style(`╔${'═'.repeat(width)}╗`))
+    console.log(style(`╭${'─'.repeat(width)}╮`))
     lines.forEach(line => {
-        console.log(style('║') + padCenter(line, width) + style('║'))
+        console.log(style('│') + padCenter(line, width) + style('│'))
     })
-    console.log(style(`╚${'═'.repeat(width)}╝`))
+    console.log(style(`╰${'─'.repeat(width)}╯`))
 }
 
 function printUltraBrandBanner() {
     frameLog([
-        chalk.bold.white(rainbowText('夜')),
-        chalk.hex('#c4b5fd')('F E L B O T'),
+        chalk.bold.hex('#35d7ff')(rainbowText('夜')),
+        chalk.hex('#ff4fd8')('F E L B O T'),
         '',
-        chalk.hex('#67e8f9')('ULTRA BAILEYS  ·  v7.0.2'),
-        chalk.hex('#a78bfa')('MOTOR DE CONEXIÓN'),
-    ], chalk.hex('#a855f7'))
+        chalk.hex('#8be9fd')('ULTRA BAILEYS  ·  v7.0.2'),
+        chalk.hex('#ff4fd8')('MOTOR DE CONEXIÓN'),
+    ], chalk.hex('#35d7ff'))
     console.log()
 }
 
 function printStartupBanner() {
     frameLog([
-        chalk.bold.white(rainbowText('夜  𝕱𝖊𝖑𝖇𝖔𝖙')),
-        chalk.hex('#c4b5fd')('F E L B O T  ·  WHATSAPP AUTOMATION'),
+        chalk.bold.hex('#35d7ff')(rainbowText('夜  FELBOT')),
+        chalk.hex('#ff4fd8')('F E L B O T  ·  WHATSAPP AUTOMATION'),
         '',
-        chalk.hex('#a78bfa')('MODE    ') + chalk.hex('#67e8f9')(BOT_MODE.toUpperCase()),
-        chalk.hex('#a78bfa')('ENV     ') + chalk.hex('#6ee7b7')(process.env.NODE_ENV || 'production'),
-        chalk.hex('#a78bfa')('OWNER   ') + chalk.hex('#f9a8d4')(String(settings.ownerNumber || 'unknown').slice(0, 24)),
-        chalk.hex('#a78bfa')('VERSION ') + chalk.hex('#fde68a')(settings.version || '1.0.0'),
+        chalk.hex('#8be9fd')('MODE    ') + chalk.bold.white(BOT_MODE.toUpperCase()),
+        chalk.hex('#8be9fd')('ENV     ') + chalk.white(process.env.NODE_ENV || 'production'),
+        chalk.hex('#8be9fd')('OWNER   ') + chalk.white(String(settings.ownerNumber || 'unknown').slice(0, 24)),
+        chalk.hex('#8be9fd')('VERSION ') + chalk.white(settings.version || '1.0.0'),
         '',
-        chalk.bold.hex('#67e8f9')('✦  INICIANDO FELBOT  ✦'),
-    ], chalk.hex('#8b5cf6'))
+        chalk.bold.hex('#ff4fd8')('✦  INICIANDO FELBOT  ✦'),
+    ], chalk.hex('#35d7ff'))
     console.log()
 }
 
 function printConnectedBanner(user) {
     const number = user?.id?.split(':')[0] || 'unknown'
     frameLog([
-        chalk.bold.white('夜  ·  FELBOT'),
+        chalk.bold.hex('#35d7ff')('夜  ·  FELBOT'),
         chalk.bold.hex('#6ee7b7')('✦  CONEXIÓN ESTABLECIDA  ✦'),
         '',
-        chalk.hex('#a78bfa')('BOT     ') + chalk.bold.white(global.botname || '𝕱𝖊𝖑𝖇𝖔𝖙 夜'),
-        chalk.hex('#a78bfa')('USUARIO ') + chalk.white(user?.name || user?.id || 'unknown'),
-        chalk.hex('#a78bfa')('NÚMERO  ') + chalk.white(number),
-        chalk.hex('#a78bfa')('HORA    ') + chalk.white(new Date().toLocaleString()),
+        chalk.hex('#8be9fd')('BOT     ') + chalk.bold.white(global.botname || '𝕱𝖊𝖑𝖇𝖔𝖙 夜'),
+        chalk.hex('#8be9fd')('USUARIO ') + chalk.white(user?.name || user?.id || 'unknown'),
+        chalk.hex('#8be9fd')('NÚMERO  ') + chalk.white(number),
+        chalk.hex('#8be9fd')('HORA    ') + chalk.white(new Date().toLocaleString()),
         '',
-        chalk.bold.bgHex('#065f46').hex('#d1fae5')('  ● STATUS: ONLINE  '),
-    ], chalk.hex('#10b981'))
+        chalk.bold.hex('#6ee7b7')('● STATUS: ONLINE'),
+    ], chalk.hex('#35d7ff'))
     console.log()
 }
 
+function installRussellBannerFilter() {
+    if (console.__felbotRussellBannerFilter) return
+    console.__felbotRussellBannerFilter = true
+    let hidingBanner = false
+    for (const method of ['log', 'info', 'warn']) {
+        const original = console[method].bind(console)
+        console[method] = (...args) => {
+            const line = args.map(value => typeof value === 'string' ? value : '').join(' ')
+            if (/R\\s*U\\s*S\\s*S\\s*E\\s*L\\s*L\\s*X\\s*Z/i.test(line) || /RUSSELLXZ/i.test(line)) {
+                hidingBanner = true
+                return
+            }
+            if (hidingBanner) {
+                if (/v7\\.0\\.2/i.test(line)) hidingBanner = false
+                return
+            }
+            return original(...args)
+        }
+    }
+}
 
 let startInProgress = false
 let activeSocket = null
@@ -226,6 +246,7 @@ if (BOT_MODE === "render") {
 }
         const msgRetryCounterCache = new NodeCache()
 
+        installRussellBannerFilter()
         const XeonBotInc = makeWASocket({
             version,
             logger: pino({ level: 'silent' }),
