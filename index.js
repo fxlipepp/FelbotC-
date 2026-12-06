@@ -187,6 +187,7 @@ async function startXeonBotInc() {
             makeCacheableSignalKeyStore,
             delay
         } = baileysModule
+        if (typeof baileysModule.printBanner === 'function') baileysModule.printBanner()
 
         await mongoReady
         ensureFfmpeg()
