@@ -12,28 +12,13 @@ const { handleMessages, handleGroupParticipantUpdate, handleStatus, handleReacti
 const PhoneNumber = require('awesome-phonenumber')
 const { imageToWebp, videoToWebp, writeExifImg, writeExifVid } = require('./lib/exif')
 const { smsg, isUrl, generateMessageTag, getBuffer, getSizeMedia, fetch, await, sleep, reSize } = require('./lib/myfunc')
-const {
-    default: makeWASocket,
-    useMultiFileAuthState,
-    DisconnectReason,
-    fetchLatestBaileysVersion,
-    generateForwardMessageContent,
-    prepareWAMessageMedia,
-    generateWAMessageFromContent,
-    generateMessageID,
-    downloadContentFromMessage,
-    jidDecode,
-    proto,
-    jidNormalizedUser,
-    makeCacheableSignalKeyStore,
-    delay
-} = require("@whiskeysockets/baileys")
+// Ultra Baileys es ESM: se carga dinámicamente dentro del arranque.
+let baileysModule = null
 const NodeCache = require("node-cache")
 // Using a lightweight persisted store instead of makeInMemoryStore (compat across versions)
 const pino = require("pino")
 const readline = require("readline")
 const { parsePhoneNumber } = require("libphonenumber-js")
-const { PHONENUMBER_MCC } = require('@whiskeysockets/baileys/lib/Utils/generics')
 const { rmSync, existsSync } = require('fs')
 const { join } = require('path')
 const { execSync } = require('child_process')
@@ -190,6 +175,19 @@ async function startXeonBotInc() {
     startInProgress = true
 
     try {
+        // Ultra Baileys (fork de Russell) es ESM; import() funciona desde este proyecto CommonJS.
+        baileysModule ||= await import("@whiskeysockets/baileys")
+        const {
+            default: makeWASocket,
+            useMultiFileAuthState,
+            DisconnectReason,
+            fetchLatestBaileysVersion,
+            jidDecode,
+            jidNormalizedUser,
+            makeCacheableSignalKeyStore,
+            delay
+        } = baileysModule
+
         await mongoReady
         ensureFfmpeg()
         printStartupBanner()
@@ -205,7 +203,6 @@ if (BOT_MODE === "render") {
 
     console.log("🔥 Render: usando MongoDB")
 } else {
-    const { useMultiFileAuthState } = require("@whiskeysockets/baileys")
     const local = await useMultiFileAuthState('./session')
 
     state = local.state
