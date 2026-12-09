@@ -2144,7 +2144,7 @@ break
                     await takeCommand(sock, chatId, message, takeArgs);
                 }
                 break;
-            case userMessage === '.flirt':
+            case userMessage.startsWith('.flirt'):
                 await flirtCommand(sock, chatId, message);
                 break;
             case userMessage.startsWith('.character'):
