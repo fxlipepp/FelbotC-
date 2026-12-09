@@ -673,7 +673,7 @@ export const makeChatsSocket = (config) => {
                 groupOnlineCount: attrs.count ? +attrs.count : undefined
             };
         }
-        else if (Array.isArray(content)) {
+        else if (Array.isArray(content) && content[0]) {
             const [firstChild] = content;
             let type = firstChild.tag;
             if (type === 'paused') {

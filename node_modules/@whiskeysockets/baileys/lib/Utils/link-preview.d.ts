@@ -1,5 +1,12 @@
 import type { WAMediaUploadFunction, WAUrlInfo } from '../Types/index.js';
 import type { ILogger } from './logger.js';
+/**
+ * Throws unless `url` is http(s) and every address its host resolves to is public.
+ * Link previews fetch URLs taken from message text and from the fetched page,
+ * so without this a preview can reach services on the local network.
+ * @returns the first resolved address
+ */
+export declare const assertPublicHttpUrl: (url: string) => Promise<string>;
 export type URLGenerationOptions = {
     thumbnailWidth: number;
     fetchOpts: {
