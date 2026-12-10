@@ -24,7 +24,11 @@ async function createGif(images, output) {
             .input(listPath)
             .inputOptions(['-f concat', '-safe 0'])
             .outputOptions([
-                '-vf', 'fps=15,scale=320:320:force_original_aspect_ratio=decrease,pad=320:320:(ow-iw)/2:(oh-ih)/2:color=white@0.0',
+                // Genera una paleta global para todo el GIF. Evita que la conversión
+                // cambie los colores de los bordes de las letras entre fotogramas.
+                '-filter_complex',
+                '[0:v]fps=15,scale=320:320:force_original_aspect_ratio=decrease,pad=320:320:(ow-iw)/2:(oh-ih)/2:color=white@0.0,split[a][b];[a]palettegen=reserve_transparent=1[p];[b][p]paletteuse=dither=none:alpha_threshold=128[v]',
+                '-map', '[v]',
                 '-loop', '0',
                 '-y'
             ])
@@ -88,10 +92,7 @@ async function bratvCommand(sock, chatId, message, text) {
                 throw new Error('La API no devolvió una imagen válida.')
             }
 
-            // Recorta el espacio sobrante alrededor del texto y vuelve a colocarlo
-            // en el centro de un lienzo 320x320, conservando el color de fondo.
-            const source = sharp(imageBuffer).ensureAlpha()
-            const metadata = await source.metadata()
+            // Recorta el espacio sobrante y centra el texto sin cambiar su tamaño.
             const corner = await sharp(imageBuffer)
                 .extract({ left: 0, top: 0, width: 1, height: 1 })
                 .ensureAlpha()
@@ -103,7 +104,6 @@ async function bratvCommand(sock, chatId, message, text) {
                 .png()
                 .toBuffer()
 
-            const trimmedMeta = await sharp(trimmed).metadata()
             const fitted = await sharp(trimmed)
                 .resize(220, 220, {
                     fit: 'inside',
