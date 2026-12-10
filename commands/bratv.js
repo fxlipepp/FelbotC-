@@ -4,6 +4,7 @@ const os = require('os')
 const path = require('path')
 const ffmpeg = require('fluent-ffmpeg')
 const FileType = require('file-type')
+const sharp = require('sharp')
 const { sticker } = require('../lib/sticker2')
 
 async function createGif(images, output) {
@@ -83,9 +84,58 @@ async function bratvCommand(sock, chatId, message, text) {
 
             const imageBuffer = Buffer.from(response.data)
             const type = await FileType.fromBuffer(imageBuffer)
-            if (!type) throw new Error('La API no devolvió una imagen válida.')
-            const imagePath = path.join(tempDir, `frame-${String(i).padStart(2, '0')}.${type.ext}`)
-            fs.writeFileSync(imagePath, imageBuffer)
+            if (!type || !type.mime.startsWith('image/')) {
+                throw new Error('La API no devolvió una imagen válida.')
+            }
+
+            // Recorta el espacio sobrante alrededor del texto y vuelve a colocarlo
+            // en el centro de un lienzo 320x320, conservando el color de fondo.
+            const source = sharp(imageBuffer).ensureAlpha()
+            const metadata = await source.metadata()
+            const corner = await sharp(imageBuffer)
+                .extract({ left: 0, top: 0, width: 1, height: 1 })
+                .ensureAlpha()
+                .raw()
+                .toBuffer()
+
+            const trimmed = await sharp(imageBuffer)
+                .trim({ threshold: 12 })
+                .png()
+                .toBuffer()
+
+            const trimmedMeta = await sharp(trimmed).metadata()
+            const fitted = await sharp(trimmed)
+                .resize(280, 280, {
+                    fit: 'inside',
+                    withoutEnlargement: false
+                })
+                .png()
+                .toBuffer()
+            const fittedMeta = await sharp(fitted).metadata()
+
+            const centered = await sharp({
+                create: {
+                    width: 320,
+                    height: 320,
+                    channels: 4,
+                    background: {
+                        r: corner[0],
+                        g: corner[1],
+                        b: corner[2],
+                        alpha: corner[3] / 255
+                    }
+                }
+            })
+                .composite([{
+                    input: fitted,
+                    left: Math.round((320 - fittedMeta.width) / 2),
+                    top: Math.round((320 - fittedMeta.height) / 2)
+                }])
+                .png()
+                .toBuffer()
+
+            const imagePath = path.join(tempDir, `frame-${String(i).padStart(2, '0')}.png`)
+            fs.writeFileSync(imagePath, centered)
             images.push(imagePath)
         }
 
