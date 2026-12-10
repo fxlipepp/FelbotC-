@@ -4,7 +4,6 @@ const os = require('os')
 const path = require('path')
 const ffmpeg = require('fluent-ffmpeg')
 const FileType = require('file-type')
-const sharp = require('sharp')
 const { sticker } = require('../lib/sticker2')
 
 async function createGif(images, output) {
@@ -24,7 +23,7 @@ async function createGif(images, output) {
             .input(listPath)
             .inputOptions(['-f concat', '-safe 0'])
             .outputOptions([
-                '-vf', 'fps=15,scale=320:320:force_original_aspect_ratio=decrease,pad=320:320:(ow-iw)/2:(oh-ih)/2:color=white@0.0',
+                '-vf', 'fps=15',
                 '-loop', '0',
                 '-y'
             ])
@@ -88,54 +87,10 @@ async function bratvCommand(sock, chatId, message, text) {
                 throw new Error('La API no devolvió una imagen válida.')
             }
 
-            // Recorta el espacio sobrante alrededor del texto y vuelve a colocarlo
-            // en el centro de un lienzo 320x320, conservando el color de fondo.
-            const source = sharp(imageBuffer).ensureAlpha()
-            const metadata = await source.metadata()
-            const corner = await sharp(imageBuffer)
-                .extract({ left: 0, top: 0, width: 1, height: 1 })
-                .ensureAlpha()
-                .raw()
-                .toBuffer()
-
-            const trimmed = await sharp(imageBuffer)
-                .trim({ threshold: 12 })
-                .png()
-                .toBuffer()
-
-            const trimmedMeta = await sharp(trimmed).metadata()
-            const fitted = await sharp(trimmed)
-                .resize(220, 220, {
-                    fit: 'inside',
-                    withoutEnlargement: false
-                })
-                .png()
-                .toBuffer()
-            const fittedMeta = await sharp(fitted).metadata()
-
-            const centered = await sharp({
-                create: {
-                    width: 320,
-                    height: 320,
-                    channels: 4,
-                    background: {
-                        r: corner[0],
-                        g: corner[1],
-                        b: corner[2],
-                        alpha: corner[3] / 255
-                    }
-                }
-            })
-                .composite([{
-                    input: fitted,
-                    left: Math.round((320 - fittedMeta.width) / 2),
-                    top: Math.round((320 - fittedMeta.height) / 2)
-                }])
-                .png()
-                .toBuffer()
-
-            const imagePath = path.join(tempDir, `frame-${String(i).padStart(2, '0')}.png`)
-            fs.writeFileSync(imagePath, centered)
+            // Conserva la imagen original de la API, igual que el comando .brat.
+            // No recorta, no redimensiona ni modifica la letra.
+            const imagePath = path.join(tempDir, `frame-${String(i).padStart(2, '0')}.${type.ext}`)
+            fs.writeFileSync(imagePath, imageBuffer)
             images.push(imagePath)
         }
 
