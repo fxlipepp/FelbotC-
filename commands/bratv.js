@@ -105,7 +105,7 @@ async function bratvCommand(sock, chatId, message, text) {
 
             const trimmedMeta = await sharp(trimmed).metadata()
             const fitted = await sharp(trimmed)
-                .resize(280, 280, {
+                .resize(220, 220, {
                     fit: 'inside',
                     withoutEnlargement: false
                 })
