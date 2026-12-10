@@ -140,6 +140,7 @@ const banCommand = require('./commands/ban');
 const { promoteCommand } = require('./commands/promote');
 const { demoteCommand } = require('./commands/demote');
 const bratCommand = require('./commands/brat')
+const bratvCommand = require('./commands/bratv')
 const groupCloseCommand = require('./commands/groupclose')
 const muteCommand = require('./commands/mute');
 const protegerCommand = require('./commands/proteger');
@@ -2373,19 +2374,18 @@ break;
             case userMessage.startsWith('.music'):
                 await playCommand(sock, chatId, message);
                 break;
-                case userMessage.startsWith('.brat'):
-{
+                case userMessage === '.bratv' || userMessage.startsWith('.bratv '): {
     if (await economyCommandLocked(sock, chatId, senderId, message, 'brat')) break;
-    const text = rawText.slice(5).trim()
-
-    await bratCommand(
-        sock,
-        chatId,
-        message,
-        text
-    )
+    const text = rawText.slice(6).trim();
+    await bratvCommand(sock, chatId, message, text);
+    break;
 }
-break;
+            case userMessage === '.brat' || userMessage.startsWith('.brat '): {
+    if (await economyCommandLocked(sock, chatId, senderId, message, 'brat')) break;
+    const text = rawText.slice(5).trim();
+    await bratCommand(sock, chatId, message, text);
+    break;
+}
             case userMessage.startsWith('.spotify'):
                 await spotifyCommand(sock, chatId, message);
                 break;
