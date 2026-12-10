@@ -71,7 +71,7 @@ function buildIntroHeader(uptimeSeconds, version = '2.0.0', pushName = 'Usuario'
 ┃ 👑 ᴄʀᴇᴀᴅᴏʀ: Fxlipe 夜
 ┃ 🔑 ᴘʀᴇғɪᴊᴏ: .
 ┃ 🗂️ ᴄᴀᴛᴇɢᴏʀíᴀs: 12
-┃ 📚 ᴄᴏᴍᴀɴᴅᴏs: 120
+┃ 📚 ᴄᴏᴍᴀɴᴅᴏs: 122
 ┃ ⏳ ᴜᴘᴛɪᴍᴇ: ${uptime}
 ┃ ⚙️ ᴠᴇʀsɪóɴ: v${safeVersion}
 ┃ 📢 ᴄᴀɴᴀʟ ᴏғɪᴄɪᴀʟ:
@@ -271,7 +271,13 @@ function buildMenuText(uptimeSeconds, version = '2.0.0', pushName = 'Usuario') {
 > Imagen-Video a stiker (centrado).
 
 ୨ৎ \`.brat\`
-> Convertir texto sticker.
+> Convertir texto en sticker estático.
+
+୨ৎ \`.bratv\`
+> Crear sticker animado palabra por palabra.
+
+୨ৎ \`.brat3\`
+> Crear sticker animado acumulando cada palabra en una nueva línea.
 
 ୨ৎ \`.wm\`
 > Cambiar packname de un sticker.
