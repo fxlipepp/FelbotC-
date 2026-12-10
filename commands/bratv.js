@@ -3,6 +3,7 @@ const fs = require('fs')
 const os = require('os')
 const path = require('path')
 const ffmpeg = require('fluent-ffmpeg')
+const FileType = require('file-type')
 const { sticker } = require('../lib/sticker2')
 
 async function createGif(images, output) {
@@ -75,13 +76,16 @@ async function bratvCommand(sock, chatId, message, text) {
         // Cada palabra se genera por separado para conservar exactamente el estilo del .brat.
         for (let i = 0; i < words.length; i++) {
             const response = await axios.get('https://skyzxu-brat.hf.space/brat', {
-                params: { text: words[i] },
+                params: { text: words[i].charAt(0).toUpperCase() + words[i].slice(1) },
                 responseType: 'arraybuffer',
                 timeout: 30000
             })
 
-            const imagePath = path.join(tempDir, `frame-${String(i).padStart(2, '0')}.png`)
-            fs.writeFileSync(imagePath, Buffer.from(response.data))
+            const imageBuffer = Buffer.from(response.data)
+            const type = await FileType.fromBuffer(imageBuffer)
+            if (!type) throw new Error('La API no devolvió una imagen válida.')
+            const imagePath = path.join(tempDir, `frame-${String(i).padStart(2, '0')}.${type.ext}`)
+            fs.writeFileSync(imagePath, imageBuffer)
             images.push(imagePath)
         }
 
