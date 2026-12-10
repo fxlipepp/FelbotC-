@@ -23,7 +23,7 @@ async function createGif(images, output) {
             .input(listPath)
             .inputOptions(['-f concat', '-safe 0'])
             .outputOptions([
-                '-vf', 'fps=15,scale=320:320:force_original_aspect_ratio=decrease,pad=320:320:-1:-1:color=white@0.0',
+                '-vf', 'fps=15,scale=320:320:force_original_aspect_ratio=decrease,pad=320:320:(ow-iw)/2:(oh-ih)/2:color=white@0.0',
                 '-loop', '0',
                 '-y'
             ])
