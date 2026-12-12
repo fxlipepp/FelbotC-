@@ -1,1 +1,7 @@
-cookies.txtcookies.txt
+node_modules/
+.env
+session/
+cookies.txt
+bgutil-provider/
+bgutil-plugin/
+yt-dlp-plugins/
