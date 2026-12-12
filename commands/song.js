@@ -410,7 +410,7 @@ async function downloadVideo(sock, job, asDocument = false, quoted) {
       ]
 
       try {
-         const stdout = await runYtDlp(args, DOWNLOAD_TIMEOUT)
+         const stdout = await runYtDlpWithRetry(args, DOWNLOAD_TIMEOUT)
          downloaded = locateDownloadedFile(stdout, prefix)
       } catch (ytError) {
          console.warn('[play] yt-dlp no pudo descargar el video; probando API de respaldo:', ytError.message)
