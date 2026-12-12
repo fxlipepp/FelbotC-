@@ -69,6 +69,39 @@ function mediaCandidates(result) {
       absoluteUrl(media?.url || media?.download), absoluteUrl(result?.url || result?.download)
    ].filter(Boolean))]
 }
+function wait(ms) { return new Promise(resolve => setTimeout(resolve, ms)) }
+
+async function runYtDlpWithRetry(args, timeout = DOWNLOAD_TIMEOUT) {
+   try {
+      return await runYtDlp(args, timeout)
+   } catch (firstError) {
+      const message = String(firstError?.message || firstError)
+      // Authentication blocks are not transient: retrying them only wastes time.
+      if (/sign in to confirm|not a bot|cookies/i.test(message)) throw firstError
+      if (!/429|5\d\d|timed? out|timeout|econnreset|econnrefused|socket hang up|network/i.test(message)) throw firstError
+      console.warn('[play] Fallo temporal de yt-dlp; reintentando una vez...')
+      await wait(1800)
+      try {
+         return await runYtDlp(args, timeout)
+      } catch (retryError) {
+         retryError.message = 'Falló yt-dlp después de 2 intentos: ' + retryError.message
+         throw retryError
+      }
+   }
+}
+
+async function callYoutubeResolveWithRetry(videoUrl, options = {}) {
+   try {
+      return await callYoutubeResolve(videoUrl, options)
+   } catch (firstError) {
+      const message = String(firstError?.message || firstError)
+      if (!/HTTP_(?:524|429|5\d\d)|timed? out|timeout|econnreset|socket hang up|network/i.test(message)) throw firstError
+      console.warn('[play] API OrbitX tuvo un fallo temporal (' + message.slice(0, 100) + '); reintentando una vez...')
+      await wait(2500)
+      return callYoutubeResolve(videoUrl, options)
+   }
+}
+
 async function callYoutubeResolve(videoUrl, options = {}) {
    const isAudio = options.type === 'audio'
    const body = isAudio
@@ -312,12 +345,12 @@ async function downloadAudio(sock, job, asDocument = false, quoted) {
       ]
 
       try {
-         const stdout = await runYtDlp(args, DOWNLOAD_TIMEOUT)
+         const stdout = await runYtDlpWithRetry(args, DOWNLOAD_TIMEOUT)
          downloaded = locateDownloadedFile(stdout, prefix)
       } catch (ytError) {
          console.warn('[play] yt-dlp no pudo descargar el audio; probando API de respaldo:', ytError.message)
          try {
-            const resolved = await callYoutubeResolve(videoUrl, { type: 'audio', format: DEFAULT_AUDIO_FORMAT })
+            const resolved = await callYoutubeResolveWithRetry(videoUrl, { type: 'audio', format: DEFAULT_AUDIO_FORMAT })
             downloaded = path.join(ensureTmp(), prefix + '.mp3')
             await downloadCandidates(resolved.candidates, downloaded, file => Boolean(audioFormat(file)))
          } catch (apiError) {
@@ -382,7 +415,7 @@ async function downloadVideo(sock, job, asDocument = false, quoted) {
       } catch (ytError) {
          console.warn('[play] yt-dlp no pudo descargar el video; probando API de respaldo:', ytError.message)
          try {
-            const resolved = await callYoutubeResolve(videoUrl, { type: 'video', quality })
+            const resolved = await callYoutubeResolveWithRetry(videoUrl, { type: 'video', quality })
             downloaded = path.join(ensureTmp(), prefix + '.mp4')
             await downloadCandidates(resolved.candidates, downloaded, isMp4)
          } catch (apiError) {
