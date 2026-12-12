@@ -59,6 +59,7 @@ const store = require('./lib/lightweight_store')
 
 const mongoose = require('mongoose')
 const guardian = require('./lib/guardian')
+const { ensureBgutil } = require('./lib/bgutil')
 
 // Initialize store and Guardian
 store.readFromFile()
@@ -208,6 +209,10 @@ async function startXeonBotInc() {
     startInProgress = true
 
     try {
+        // El proveedor de YouTube se inicia antes que los comandos de descarga.
+        // Si BgUtils no está disponible, Felbot continúa funcionando normalmente.
+        await ensureBgutil()
+
         // Ultra Baileys (fork de Russell) es ESM; import() funciona desde este proyecto CommonJS.
         baileysModule ||= await import("@whiskeysockets/baileys")
         const {
