@@ -20,7 +20,7 @@ if [ ! -f "$SERVER_DIR/package.json" ] || [ ! -d "$BGUTIL_ROOT/plugin" ]; then
 fi
 
 cd "$SERVER_DIR"
-if [ ! -d node_modules ]; then
+if [ ! -d node_modules ] || [ ! -x node_modules/.bin/tsc ]; then
   npm ci
 fi
 npx tsc
