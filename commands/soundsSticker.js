@@ -226,15 +226,22 @@ async function videoToWebp(media, seconds = MAX_DURATION) {
   try {
     fs.writeFileSync(tmpIn, media);
 
-    // Prioriza fluidez y resolución: empieza en 24 FPS / 512 px.
-    // Solo reduce FPS, calidad y tamaño si el WebP supera el límite de WhatsApp.
+    // Compresión progresiva: los videos de 13-14 s pueden superar el límite
+    // incluso con 10 FPS. Se conservan primero calidad y resolución; después
+    // se reduce FPS/tamaño hasta conseguir un WebP menor de 900 KB.
     const perfiles = [
       [24, 78, 512],
       [20, 74, 512],
       [15, 70, 512],
       [15, 64, 384],
       [12, 58, 320],
-      [10, 50, 320]
+      [10, 50, 320],
+      [8, 45, 320],
+      [8, 42, 256],
+      [6, 38, 256],
+      [5, 34, 256],
+      [4, 30, 240],
+      [3, 26, 200]
     ];
     let out = null;
 
