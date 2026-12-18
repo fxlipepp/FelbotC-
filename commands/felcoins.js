@@ -80,7 +80,7 @@ function isEconomyCommand(rawText = '') {
     '.economia', '.registrarme', '.saldo', '.perfil', '.quitar', '.transferir',
     '.diaria', '.trabajar', '.minar', '.robar', '.protegerse', '.tienda',
     '.comprar', '.caja', '.inventario', '.vender', '.mejorarempresa', '.empresas', '.ruleta', '.slots', '.blackjack', '.crash',
-    '.sticker', '.play', '.song', '.mp3', '.ytmp3', '.music', '.modoeconomia'
+    '.modoeconomia'
   ];
 
   return economyPrefixes.some((prefix) => value === prefix || value.startsWith(prefix + ' '));
