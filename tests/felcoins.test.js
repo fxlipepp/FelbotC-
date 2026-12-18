@@ -26,8 +26,12 @@ const { handleEconomyButton, showEconomyMenu, showPerfil, isEconomyCommand, form
   assert.equal(formatEconomyLabel('523123456789@s.whatsapp.net'), '@6789', 'La etiqueta pública no debe mostrar un número enorme de WhatsApp');
   assert.equal(isEconomyCommand('.saldo'), true, 'Los comandos de economía deben quedar exentos del modo admin del grupo');
   assert.equal(isEconomyCommand('.transferir 100 @usuario'), true, 'Las transferencias de FelCoins también deben quedar exentas');
-  assert.equal(isEconomyCommand('.play una cancion'), true, 'Los comandos con costo también deben quedar exentos del modo admin');
-  assert.equal(isEconomyCommand('.sticker'), true, 'Los stickers con costo deben quedar exentos del modo admin');
+  assert.equal(isEconomyCommand('.play una cancion'), false, 'Los comandos con costo no deben saltarse el modo admin');
+  assert.equal(isEconomyCommand('.song'), false, 'Los comandos de música no deben saltarse el modo admin');
+  assert.equal(isEconomyCommand('.mp3'), false, 'Los comandos de música no deben saltarse el modo admin');
+  assert.equal(isEconomyCommand('.ytmp3'), false, 'Los comandos de música no deben saltarse el modo admin');
+  assert.equal(isEconomyCommand('.music'), false, 'Los comandos de música no deben saltarse el modo admin');
+  assert.equal(isEconomyCommand('.sticker'), false, 'Los stickers con costo no deben saltarse el modo admin');
   assert.equal(isEconomyCommand('.hello'), false, 'Los comandos ajenos no deben ser tratados como de economía');
 
   const readyState = mongoose.connection.readyState;
