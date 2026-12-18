@@ -976,7 +976,7 @@ if (/^\d+$/.test(userMessage)) {
         }
 
         // List of admin commands
-        const adminCommands = ['.mute', '.proteger', '.desproteger', '.unmute', '.ban', '.unban', '.promote', '.demote', '.kick', '.tagall', '.tagnotadmin', '.hidetag', '.antilink', '.antitag', '.setgdesc', '.setgname', '.setgpp', '.abrir', '.cerrar', '.open', '.close', '.modoadmin'];
+        const adminCommands = ['.mute', '.proteger', '.desproteger', '.unmute', '.ban', '.unban', '.promote', '.demote', '.kick', '.tagall', '.tagnotadmin', '.hidetag', '.antilink', '.antitag', '.setgdesc', '.setgname', '.setgpp', '.abrir', '.cerrar', '.open', '.close', '.modoadmin', '.permitir'];
         const isAdminCommand = adminCommands.some(cmd => userMessage.startsWith(cmd));
 
         // List of owner commands
@@ -1050,7 +1050,8 @@ if (/^\d+$/.test(userMessage)) {
             groupData?.adminMode &&
             !isSenderAdmin &&
             !message.key.fromMe &&
-            !isEconomyCommand(userMessage)
+            !isEconomyCommand(userMessage) &&
+            !(groupData?.allowedCommands || []).includes(userMessage.trim().split(/\s+/)[0].toLowerCase())
         ) {
             const senderUser = await ensureEconomyUser(senderId, message?.pushName || 'Usuario')
             if (!hasRoyalProtection(senderUser)) {
@@ -1575,6 +1576,43 @@ case userMessage === '.masturbarse':
                 const mentionedJidListWarn = message.message.extendedTextMessage?.contextInfo?.mentionedJid || [];
                 await warnCommand(sock, chatId, senderId, mentionedJidListWarn, message);
                 break;
+            case userMessage.startsWith('.permitir'):
+{
+    if (!isGroup) {
+        await sock.sendMessage(chatId, {
+            text: '❌ Este comando funciona solo dentro de un grupo.'
+        }, { quoted: message })
+        break
+    }
+
+    if (!isSenderAdmin && !message.key.fromMe) {
+        await sock.sendMessage(chatId, {
+            text: '🚫 Solo administradores pueden usar este comando.'
+        }, { quoted: message })
+        break
+    }
+
+    const requestedCommands = rawText.slice('.permitir'.length)
+        .split('|')
+        .map(command => command.trim().toLowerCase())
+        .filter(Boolean);
+
+    if (!requestedCommands.length || requestedCommands.some(command => !/^\.[a-z0-9_-]+$/i.test(command))) {
+        await sock.sendMessage(chatId, {
+            text: '⚠️ Escribe los comandos separados por |. Ejemplo: .permitir .wm|.brat'
+        }, { quoted: message })
+        break
+    }
+
+    const currentGroup = await Group.findOne({ groupId: chatId }) || await Group.create({ groupId: chatId });
+    currentGroup.allowedCommands = [...new Set([...(currentGroup.allowedCommands || []), ...requestedCommands])];
+    await currentGroup.save();
+
+    await sock.sendMessage(chatId, {
+        text: `✅ Comandos permitidos para todos: ${currentGroup.allowedCommands.join(', ')}`
+    }, { quoted: message })
+}
+break;
                 case userMessage.startsWith('.modoadmin'):
 {
     if (!isGroup) {
