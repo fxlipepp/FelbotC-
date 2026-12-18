@@ -28,6 +28,12 @@ const groupSchema = new mongoose.Schema({
       default: false
    },
 
+   // Comandos permitidos para todos cuando el modo administrador está activo
+   allowedCommands: {
+      type: [String],
+      default: []
+   },
+
    // 💰 FelCoins: activación independiente por grupo
    economyEnabled: {
       type: Boolean,
