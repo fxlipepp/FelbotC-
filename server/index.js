@@ -25,197 +25,685 @@ app.use(controlCenter.router)
 
 const COMMANDS = [
     {
-        category: 'OWNER',
-        icon: '👑',
-        commands: [
-            ['.felbot on', 'Activar Felbot en el grupo.'],
-            ['.felbot off', 'Desactivar Felbot en el grupo.']
+        "category": "OWNER",
+        "icon": "👑",
+        "commands": [
+            [
+                ".felbot on",
+                "Activar Felbot en el grupo.",
+                ".felbot on"
+            ],
+            [
+                ".felbot off",
+                "Desactivar Felbot en el grupo.",
+                ".felbot off"
+            ]
         ]
     },
-
     {
-        category: 'GENERAL',
-        icon: '🌐',
-        commands: [
-            ['.menu', 'Mostrar el menú completo del bot.'],
-            ['.help', 'Mostrar el menú completo del bot.'],
-            ['.ping', 'Ver la velocidad y respuesta del bot.'],
-            ['.alive', 'Comprobar si el bot está activo.'],
-            ['.info', 'Ver la información de los creadores.'],
-            ['.owner', 'Ver el contacto del creador del bot.'],
-            ['.jid', 'Obtener tu ID de WhatsApp.'],
-            ['.groupinfo', 'Mostrar información del grupo.'],
-            ['.staff', 'Ver la lista de administradores.'],
-            ['.admins', 'Ver la lista de administradores.']
+        "category": "GENERAL",
+        "icon": "🌐",
+        "commands": [
+            [
+                ".menu / .help",
+                "Mostrar el menú completo del bot.",
+                ".menu"
+            ],
+            [
+                ".ping",
+                "Ver la velocidad y respuesta del bot.",
+                ".ping"
+            ],
+            [
+                ".alive",
+                "Comprobar si el bot está activo.",
+                ".alive"
+            ],
+            [
+                ".info",
+                "Ver la información de los creadores.",
+                ".info"
+            ],
+            [
+                ".owner",
+                "Ver el contacto del creador del bot.",
+                ".owner"
+            ],
+            [
+                ".jid",
+                "Obtener tu ID de WhatsApp.",
+                ".jid"
+            ],
+            [
+                ".groupinfo",
+                "Mostrar información del grupo.",
+                ".groupinfo"
+            ],
+            [
+                ".staff / .admins",
+                "Ver la lista de administradores.",
+                ".staff"
+            ]
         ]
     },
-
     {
-        category: 'UTILIDADES',
-        icon: '🛠️',
-        commands: [
-            ['.tts', 'Convertir texto a voz.'],
-            ['.trt', 'Traducir texto automáticamente.'],
-            ['.vv', 'Ver mensajes de visualización única.'],
-            ['.8ball', 'Respuestas aleatorias tipo bola mágica.']
+        "category": "UTILIDADES",
+        "icon": "🛠️",
+        "commands": [
+            [
+                ".tts + <texto>",
+                "Convertir texto a voz.",
+                ".tts"
+            ],
+            [
+                ".trt + <texto>",
+                "Traducir texto automáticamente.",
+                ".trt"
+            ],
+            [
+                ".vv",
+                "Ver mensajes de visualización única.",
+                ".vv"
+            ],
+            [
+                ".8ball + <pregunta>",
+                "Respuestas aleatorias tipo bola mágica.",
+                ".8ball"
+            ]
         ]
     },
-
     {
-        category: 'ADMIN',
-        icon: '👮',
-        commands: [
-            ['.ban', 'Banear un usuario del bot.'],
-            ['.unban', 'Desbanear un usuario del bot.'],
-            ['.kick', 'Expulsar un miembro del grupo.'],
-            ['.warn', 'Dar advertencias a un usuario.'],
-            ['.warnings', 'Ver advertencias acumuladas.'],
-            ['.mute', 'Silenciar el grupo temporalmente.'],
-            ['.unmute', 'Volver a activar mensajes del grupo.'],
-            ['.promote', 'Dar administrador a un usuario.'],
-            ['.demote', 'Quitar administrador a un usuario.'],
-            ['.delete', 'Eliminar mensajes enviados.'],
-            ['.del', 'Eliminar mensajes enviados.'],
-            ['.antilink', 'Activar o desactivar anti enlaces.'],
-            ['.modoadmin', 'Activar o desactivar modo admin.'],
-            ['.welcome', 'Activar o desactivar bienvenidas.'],
-            ['.setwelcome', 'Configurar audio personalizado de bienvenida.'],
-            ['.resetwelcome', 'Eliminar audio de bienvenida.'],
-            ['.setbye', 'Configurar audio personalizado de despedida.'],
-            ['.resetbye', 'Eliminar audio de despedida.'],
-            ['.n', 'Mencionar a todos los miembros.'],
-            ['.todos', 'Etiquetar a todos los participantes.'],
-            ['.setgname', 'Cambiar nombre del grupo.'],
-            ['.setgpp', 'Cambiar foto del grupo.'],
-            ['.setgdesc', 'Cambiar descripción del grupo.'],
-            ['.abrir', 'Abrir el grupo.'],
-            ['.cerrar', 'Cerrar el grupo.']
+        "category": "ADMIN",
+        "icon": "👮",
+        "commands": [
+            [
+                ".ban + <@usuario>",
+                "Banear un usuario del bot.",
+                ".ban"
+            ],
+            [
+                ".unban + <@usuario>",
+                "Desbanear un usuario del bot.",
+                ".unban"
+            ],
+            [
+                ".kick + <@usuario>",
+                "Expulsar un miembro del grupo.",
+                ".kick"
+            ],
+            [
+                ".warn + <@usuario>",
+                "Dar advertencias a un usuario.",
+                ".warn"
+            ],
+            [
+                ".warnings + <@usuario>",
+                "Ver advertencias acumuladas.",
+                ".warnings"
+            ],
+            [
+                ".mute",
+                "Silenciar el grupo temporalmente.",
+                ".mute"
+            ],
+            [
+                ".unmute",
+                "Volver a activar mensajes del grupo.",
+                ".unmute"
+            ],
+            [
+                ".promote + <@usuario>",
+                "Dar administrador a un usuario.",
+                ".promote"
+            ],
+            [
+                ".demote + <@usuario>",
+                "Quitar administrador a un usuario.",
+                ".demote"
+            ],
+            [
+                ".delete / .del",
+                "Eliminar mensajes enviados.",
+                ".delete"
+            ],
+            [
+                ".antilink on/off",
+                "Activar o desactivar anti enlaces.",
+                ".antilink"
+            ],
+            [
+                ".modoadmin on/off",
+                "Activar o desactivar modo admin.",
+                ".modoadmin"
+            ],
+            [
+                ".welcome on/off",
+                "Activar o desactivar bienvenidas.",
+                ".welcome"
+            ],
+            [
+                ".setwelcome",
+                "Audio personalizado de bienvenida.",
+                ".setwelcome"
+            ],
+            [
+                ".resetwelcome",
+                "Eliminar audio de bienvenida.",
+                ".resetwelcome"
+            ],
+            [
+                ".setbye",
+                "Audio personalizado de despedida.",
+                ".setbye"
+            ],
+            [
+                ".resetbye",
+                "Eliminar audio de despedida.",
+                ".resetbye"
+            ],
+            [
+                ".n + <texto>",
+                "Mencionar a todos los miembros.",
+                ".n"
+            ],
+            [
+                ".todos",
+                "Etiquetar a todos los participantes.",
+                ".todos"
+            ],
+            [
+                ".setgname + <texto>",
+                "Cambiar nombre del grupo.",
+                ".setgname"
+            ],
+            [
+                ".setgpp + <imagen>",
+                "Cambiar foto del grupo.",
+                ".setgpp"
+            ],
+            [
+                ".setgdesc + <texto>",
+                "Cambiar descripción del grupo.",
+                ".setgdesc"
+            ],
+            [
+                ".abrir",
+                "Abrir el grupo.",
+                ".abrir"
+            ],
+            [
+                ".cerrar",
+                "Cerrar el grupo.",
+                ".cerrar"
+            ]
         ]
     },
-
     {
-        category: 'FREE FIRE',
-        icon: '🔫',
-        commands: [
-            ['.2vs2', 'Lista de 2vs2.'],
-            ['.4vs4', 'Lista de 4vs4.'],
-            ['.6vs6', 'Lista de 6vs6.'],
-            ['.int2', 'Lista de 2vs2 interna.'],
-            ['.int4', 'Lista de 4vs4 interna.'],
-            ['.int6', 'Lista de 6vs6 interna.']
+        "category": "FREE FIRE",
+        "icon": "🔫",
+        "commands": [
+            [
+                ".2vs2 + <hora>",
+                "Lista de 2vs2.",
+                ".2vs2"
+            ],
+            [
+                ".4vs4 + <hora>",
+                "Lista de 4vs4.",
+                ".4vs4"
+            ],
+            [
+                ".6vs6 + <hora>",
+                "Lista de 6vs6.",
+                ".6vs6"
+            ],
+            [
+                ".int2",
+                "Lista de 2vs2 (interna).",
+                ".int2"
+            ],
+            [
+                ".int4",
+                "Lista de 4vs4 (interna).",
+                ".int4"
+            ],
+            [
+                ".int6",
+                "Lista de 6vs6 (interna).",
+                ".int6"
+            ]
         ]
     },
-
     {
-        category: 'STICKERS',
-        icon: '🎨',
-        commands: [
-            ['.s', 'Convertir imagen o video en sticker.'],
-            ['.crop', 'Convertir imagen o video en sticker centrado.'],
-            ['.brat', 'Convertir texto en sticker.'],
-            ['.wm', 'Cambiar packname de un sticker.'],
-            ['.attp', 'Crear sticker animado con texto.'],
-            ['.emojimix', 'Combinar emojis en stickers.'],
-            ['.removebg', 'Eliminar fondo de imágenes.']
+        "category": "NSFW",
+        "icon": "🔞",
+        "commands": [
+            [
+                ".xxnx + <texto>",
+                "Busqueda porno (Para descarga).",
+                ".xxnx"
+            ],
+            [
+                ".follar + <@usuario>",
+                "Follarse a un usuario.",
+                ".follar"
+            ],
+            [
+                ".cum + <@usuario>",
+                "Cum sobre un usuario.",
+                ".cum"
+            ],
+            [
+                ".masturbarsef (Femenino)",
+                "Masturbarse.",
+                ".masturbarsef"
+            ],
+            [
+                ".masturbarsem (Masculino)",
+                "Masturbarse.",
+                ".masturbarsem"
+            ]
         ]
     },
-
     {
-        category: 'TEXTMAKER',
-        icon: '🔤',
-        commands: [
-            ['.metallic', 'Texto metálico brillante.'],
-            ['.ice', 'Texto congelado estilo hielo.'],
-            ['.snow', 'Texto cubierto de nieve.'],
-            ['.impressive', 'Texto impresionante decorado.'],
-            ['.matrix', 'Texto estilo Matrix hacker.'],
-            ['.light', 'Texto iluminado.'],
-            ['.neon', 'Texto con efecto neón.'],
-            ['.devil', 'Texto estilo demoníaco.'],
-            ['.purple', 'Texto morado brillante.'],
-            ['.thunder', 'Texto con rayos eléctricos.'],
-            ['.parejas', 'Texto decorado con hojas.'],
-            ['.1917', 'Texto estilo película 1917.'],
-            ['.arena', 'Texto arena/desierto.'],
-            ['.hacker', 'Texto hacker oscuro.'],
-            ['.sand', 'Texto de arena caliente.'],
-            ['.blackpink', 'Texto estilo BLACKPINK.'],
-            ['.glitch', 'Texto con efecto glitch.'],
-            ['.fire', 'Texto en llamas.']
+        "category": "STICKERS",
+        "icon": "🎨",
+        "commands": [
+            [
+                ".s",
+                "Convertir imagen o video en sticker.",
+                ".s"
+            ],
+            [
+                ".crop",
+                "Imagen-Video a stiker (centrado).",
+                ".crop"
+            ],
+            [
+                ".brat",
+                "Convertir texto en sticker estático.",
+                ".brat"
+            ],
+            [
+                ".bratv",
+                "Crear sticker animado palabra por palabra.",
+                ".bratv"
+            ],
+            [
+                ".brat3",
+                "Crear sticker animado acumulando cada palabra en una nueva línea.",
+                ".brat3"
+            ],
+            [
+                ".wm",
+                "Cambiar packname de un sticker.",
+                ".wm"
+            ],
+            [
+                ".attp + <texto>",
+                "Crear sticker animado con texto.",
+                ".attp"
+            ],
+            [
+                ".emojimix + <emoji+emoji>",
+                "Combinar emojis en stickers.",
+                ".emojimix"
+            ],
+            [
+                ".removebg",
+                "Eliminar fondo de imágenes.",
+                ".removebg"
+            ]
         ]
     },
-
     {
-        category: 'ANIME',
-        icon: '🖼️',
-        commands: [
-            ['.nom', 'Comer cariñosamente a alguien.'],
-            ['.poke', 'Picar o molestar a alguien.'],
-            ['.cry', 'Llorar estilo anime.'],
-            ['.besar', 'Besar a un usuario.'],
-            ['.pat', 'Dar palmadas en la cabeza.'],
-            ['.hug', 'Abrazar a alguien.'],
-            ['.wink', 'Guiñar el ojo.'],
-            ['.facepalm', 'Hacer facepalm anime.']
+        "category": "TEXTMAKER",
+        "icon": "🔤",
+        "commands": [
+            [
+                ".metallic + <texto>",
+                "Texto metálico brillante.",
+                ".metallic"
+            ],
+            [
+                ".ice + <texto>",
+                "Texto congelado estilo hielo.",
+                ".ice"
+            ],
+            [
+                ".snow + <texto>",
+                "Texto cubierto de nieve.",
+                ".snow"
+            ],
+            [
+                ".impressive + <texto>",
+                "Texto impresionante decorado.",
+                ".impressive"
+            ],
+            [
+                ".matrix + <texto>",
+                "Texto estilo Matrix hacker.",
+                ".matrix"
+            ],
+            [
+                ".light + <texto>",
+                "Texto iluminado.",
+                ".light"
+            ],
+            [
+                ".neon + <texto>",
+                "Texto con efecto neón.",
+                ".neon"
+            ],
+            [
+                ".devil + <texto>",
+                "Texto estilo demoníaco.",
+                ".devil"
+            ],
+            [
+                ".purple + <texto>",
+                "Texto morado brillante.",
+                ".purple"
+            ],
+            [
+                ".thunder + <texto>",
+                "Texto con rayos eléctricos.",
+                ".thunder"
+            ],
+            [
+                ".parejas",
+                "Texto decorado con hojas.",
+                ".parejas"
+            ],
+            [
+                ".1917 + <texto>",
+                "Texto estilo película 1917.",
+                ".1917"
+            ],
+            [
+                ".arena + <texto>",
+                "Texto arena/desierto.",
+                ".arena"
+            ],
+            [
+                ".hacker + <texto>",
+                "Texto hacker oscuro.",
+                ".hacker"
+            ],
+            [
+                ".sand + <texto>",
+                "Texto de arena caliente.",
+                ".sand"
+            ],
+            [
+                ".blackpink + <texto>",
+                "Texto estilo BLACKPINK.",
+                ".blackpink"
+            ],
+            [
+                ".glitch + <texto>",
+                "Texto con efecto glitch.",
+                ".glitch"
+            ],
+            [
+                ".fire + <texto>",
+                "Texto en llamas 🔥",
+                ".fire"
+            ]
         ]
     },
-
     {
-        category: 'JUEGOS',
-        icon: '🎮',
-        commands: [
-            ['.ppt', 'Piedra, papel o tijera.'],
-            ['.dados', 'Lanzar dos dados.'],
-            ['.moneda', 'Cara o cruz.'],
-            ['.ruleta', 'Ruleta aleatoria recreativa.'],
-            ['.8ball', 'Consultar la bola mágica.'],
-            ['.adivina', 'Adivinar una palabra.'],
-            ['.quiz', 'Preguntas y respuestas.'],
-            ['.duelo', 'Duelo entre usuarios.'],
-            ['.blackjack', 'Jugar blackjack.'],
-            ['.slots', 'Máquina tragamonedas recreativa.'],
-            ['.memoria', 'Juego de memoria.'],
-            ['.tictactoe', 'Jugar tres en raya.'],
-            ['.hangman', 'Jugar ahorcado.'],
-            ['.guess', 'Juego de adivinar palabras.'],
-            ['.trivia', 'Responder preguntas de trivia.'],
-            ['.truth', 'Preguntas de verdad.'],
-            ['.dare', 'Retos aleatorios.'],
-            ['.perfil', 'Ver tus estadísticas.'],
-            ['.rank', 'Ranking de jugadores.']
+        "category": "ANIME",
+        "icon": "🖼️",
+        "commands": [
+            [
+                ".nom",
+                "Comer cariñosamente a alguien.",
+                ".nom"
+            ],
+            [
+                ".poke",
+                "Picar/molestar a alguien.",
+                ".poke"
+            ],
+            [
+                ".cry",
+                "Llorar estilo anime.",
+                ".cry"
+            ],
+            [
+                ".besar + <@usuario>",
+                "Besar a Usuario.",
+                ".besar"
+            ],
+            [
+                ".pat",
+                "Dar palmadas en la cabeza.",
+                ".pat"
+            ],
+            [
+                ".hug",
+                "Abrazar a alguien.",
+                ".hug"
+            ],
+            [
+                ".wink",
+                "Guiñar el ojo.",
+                ".wink"
+            ],
+            [
+                ".facepalm",
+                "Hacer facepalm anime.",
+                ".facepalm"
+            ]
         ]
     },
-
     {
-        category: 'DIVERSIÓN',
-        icon: '🎯',
-        commands: [
-            ['.Parejas', 'Top 5 parejas del grupo.'],
-            ['.compliment', 'Enviar cumplidos a alguien.'],
-            ['.propuesta', 'Enviar propuesta de matrimonio.'],
-            ['.divorcio', 'Finalizar un matrimonio activo en el grupo.'],
-            ['.top', 'Mostrar un top 5 de una categoría.'],
-            ['.piropo', 'Enviar piropos a alguien.'],
-            ['.insult', 'Insultar amistosamente a alguien.'],
-            ['.flirt', 'Coquetear con un usuario.'],
-            ['.ship', 'Ver porcentaje de compatibilidad.'],
-            ['.simp', 'Mostrar tarjeta Simp.'],
-            ['.stupid', 'Mostrar al estúpido del grupo.']
+        "category": "JUEGOS",
+        "icon": "🎮",
+        "commands": [
+            [
+                ".ppt + <@usuario>",
+                "Piedra, papel o tijera.",
+                ".ppt"
+            ],
+            [
+                ".dados",
+                "Lanzar dos dados.",
+                ".dados"
+            ],
+            [
+                ".moneda + cara/cruz",
+                "Cara o cruz.",
+                ".moneda"
+            ],
+            [
+                ".ruleta [@usuario]",
+                "Ruleta aleatoria recreativa.",
+                ".ruleta"
+            ],
+            [
+                ".8ball + <pregunta>",
+                "Consultar la bola mágica.",
+                ".8ball"
+            ],
+            [
+                ".adivina [categoria]",
+                "Adivinar una palabra.",
+                ".adivina"
+            ],
+            [
+                ".quiz",
+                "Preguntas y respuestas.",
+                ".quiz"
+            ],
+            [
+                ".duelo + <@usuario>",
+                "Duelo entre usuarios.",
+                ".duelo"
+            ],
+            [
+                ".blackjack",
+                "Jugar blackjack.",
+                ".blackjack"
+            ],
+            [
+                ".slots",
+                "Maquina tragamonedas recreativa.",
+                ".slots"
+            ],
+            [
+                ".memoria",
+                "Juego de memoria.",
+                ".memoria"
+            ],
+            [
+                ".tictactoe",
+                "Jugar tres en raya.",
+                ".tictactoe"
+            ],
+            [
+                ".hangman",
+                "Jugar ahorcado.",
+                ".hangman"
+            ],
+            [
+                ".guess",
+                "Juego de adivinar palabras.",
+                ".guess"
+            ],
+            [
+                ".trivia",
+                "Responder preguntas de trivia.",
+                ".trivia"
+            ],
+            [
+                ".truth",
+                "Preguntas de verdad.",
+                ".truth"
+            ],
+            [
+                ".dare",
+                "Retos aleatorios.",
+                ".dare"
+            ],
+            [
+                ".perfil",
+                "Ver tus estadisticas.",
+                ".perfil"
+            ],
+            [
+                ".rank",
+                "Ranking de jugadores.",
+                ".rank"
+            ]
         ]
     },
-
     {
-        category: 'DESCARGAS',
-        icon: '📥',
-        commands: [
-            ['.play', 'Buscar y descargar música.'],
-            ['.video', 'Buscar y descargar videos.'],
-            ['.song', 'Descargar canciones en MP3.'],
-            ['.spotify', 'Descargar audio de Spotify.'],
-            ['.tiktok', 'Descargar videos de TikTok.'],
-            ['.facebook', 'Descargar videos de Facebook.'],
-            ['.instagram', 'Descargar reels y publicaciones.'],
-            ['.ytmp4', 'Descargar videos.']
+        "category": "DIVERSIÓN",
+        "icon": "🎯",
+        "commands": [
+            [
+                ".Parejas",
+                "Top 5 parejas del grupo.",
+                ".Parejas"
+            ],
+            [
+                ".compliment + <@usuario>",
+                "Enviar cumplidos a alguien.",
+                ".compliment"
+            ],
+            [
+                ".propuesta + <@usuario>",
+                "Envia propuesta de matrimonio.",
+                ".propuesta"
+            ],
+            [
+                ".divorcio + <@usuario>",
+                "Finaliza un matrimonio activo en el grupo.",
+                ".divorcio"
+            ],
+            [
+                ".top + <texto>",
+                "Top 5 (categoria).",
+                ".top"
+            ],
+            [
+                ".piropo + <@usuario>",
+                "Enviar piropos a alguien.",
+                ".piropo"
+            ],
+            [
+                ".insult + <@usuario>",
+                "Insultar amistosamente a alguien.",
+                ".insult"
+            ],
+            [
+                ".flirt",
+                "Coquetear con un usuario.",
+                ".flirt"
+            ],
+            [
+                ".ship",
+                "Ver porcentaje de compatibilidad.",
+                ".ship"
+            ],
+            [
+                ".simp + <@usuario>",
+                "Tarjeta Simp.",
+                ".simp"
+            ],
+            [
+                ".stupid + <@usuario>",
+                "Estúpido del grupo.",
+                ".stupid"
+            ]
+        ]
+    },
+    {
+        "category": "DESCARGAS",
+        "icon": "📥",
+        "commands": [
+            [
+                ".play + <nombre>",
+                "Buscar y descargar música.",
+                ".play"
+            ],
+            [
+                ".video + <nombre>",
+                "Buscar y video de yt.",
+                ".video"
+            ],
+            [
+                ".song + <nombre>",
+                "Descargar canciones en mp3.",
+                ".song"
+            ],
+            [
+                ".spotify + <link>",
+                "Descargar audio de Spotify.",
+                ".spotify"
+            ],
+            [
+                ".tiktok + <link>",
+                "Descargar videos de TikTok.",
+                ".tiktok"
+            ],
+            [
+                ".facebook + <link>",
+                "Descargar videos de Facebook.",
+                ".facebook"
+            ],
+            [
+                ".instagram + <link>",
+                "Descargar reels y publicaciones.",
+                ".instagram"
+            ],
+            [
+                ".ytmp4 + <link>",
+                "Descargar videos de YouTube.",
+                ".ytmp4"
+            ]
         ]
     }
 ]
@@ -232,7 +720,8 @@ for (const section of COMMANDS) {
             command: command[0],
             description: command[1],
             category: section.category,
-            icon: section.icon
+            icon: section.icon,
+            copyCommand: command[2] || command[0]
         })
     }
 }
@@ -817,7 +1306,7 @@ app.get('/', (req, res) => {
 
             <button
                 class="copy-command"
-                onclick="copyCommand('${escapeHtml(item.command)}', this)"
+                onclick="copyCommand('${escapeHtml(item.copyCommand)}', this)"
             >
                 COPIAR
             </button>
