@@ -2779,10 +2779,10 @@ break
            default:
                 if (userMessage === '.' || rawText.trim() === '.') break;
 
-    const comandoDesconocido = userMessage.trim().split(/\\s+/)[0] || userMessage.trim()
+    const comandoDesconocido = userMessage.trim().split(/\s+/)[0] || userMessage.trim()
 
     const textoComandoDesconocido =
-        `*🍛 El comando* \`${comandoDesconocido}\` *no existe.*\\n\\n> Entra a la web para ver la lista de comandos.`
+        `*🍛 El comando* \`${comandoDesconocido}\` *no existe.*\n\n> Entra a la web para ver la lista de comandos.`
 
     const imagePath = path.join(
         __dirname,
@@ -2858,12 +2858,12 @@ break
             const imageBuffer = fs.readFileSync(imagePath)
             await sock.sendMessage(chatId, {
                 image: imageBuffer,
-                caption: textoComandoDesconocido + '\\nhttps://fxlbot.skyultraweb.com/'
+                caption: textoComandoDesconocido + '\nhttps://fxlbot.skyultraweb.com/'
             }, { quoted: message })
         } catch (imageError) {
             console.error('[UNKNOWN_COMMAND] Error enviando imagen de respaldo:', imageError)
             await sock.sendMessage(chatId, {
-                text: textoComandoDesconocido + '\\nhttps://fxlbot.skyultraweb.com/'
+                text: textoComandoDesconocido + '\nhttps://fxlbot.skyultraweb.com/'
             }, { quoted: message })
         }
     }
