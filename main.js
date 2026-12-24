@@ -2782,7 +2782,7 @@ break
     const comandoDesconocido = userMessage.trim().split(/\s+/)[0] || userMessage.trim()
 
     const textoComandoDesconocido =
-        `*🍛 El comando* \`${comandoDesconocido}\` *no existe.*\n\n> Entra a la web para ver la lista de comandos.`
+        `*🍛 El comando* \`${comandoDesconocido}\` *no existe.*\n> Entra a la web para ver la lista de comandos.`
 
     const imagePath = path.join(
         __dirname,
@@ -2812,9 +2812,6 @@ break
                     },
                     body: {
                         text: textoComandoDesconocido
-                    },
-                    footer: {
-                        text: '𝕱𝖊𝖑𝖇𝖔𝖙 夜 • Web oficial'
                     },
                     nativeFlowMessage: {
                         buttons: [{
