@@ -5,3 +5,7 @@ cookies.txt
 bgutil-provider/
 bgutil-plugin/
 yt-dlp-plugins/
+
+# Felbot Control Center runtime data and uploaded media
+server/data/
+server/public/flyers/

@@ -1,4 +1,5 @@
 const express = require('express')
+const path = require('path')
 
 const app = express()
 
@@ -10,7 +11,13 @@ const BOT_NAME = '𝕱𝖊𝖑𝖇𝖔𝖙 夜'
 const CREATOR = 'Fxlipe 夜'
 const PREFIX = '.'
 
-app.use(express.json({ limit: '50kb' }))
+app.use(express.json({ limit: '6mb' }))
+
+// Sitio y panel independientes del proceso de WhatsApp.
+const controlCenter = require('./admin')
+app.use('/assets', express.static(path.join(__dirname, '..', 'assets'), { maxAge: '7d', fallthrough: true }))
+app.use('/uploads/flyers', express.static(path.join(__dirname, 'public', 'flyers'), { maxAge: '7d', fallthrough: true }))
+app.use(controlCenter.router)
 
 /* =========================================================
    COMANDOS REALES DE FELBOT
@@ -710,6 +717,55 @@ async function reloadPage() {
 }
 
 setInterval(refreshScreen, 5000)
+
+/* CONTENIDO PUBLICADO DESDE EL PANEL PRIVADO */
+async function loadPublicContent() {
+    try {
+        const response = await fetch('/api/public/site')
+        const content = await response.json()
+        const announcements = document.getElementById('siteAnnouncements')
+        announcements.innerHTML = ''
+        for (const item of (content.announcements || [])) {
+            const card = document.createElement('div')
+            card.style.cssText = 'margin:0 auto 10px;padding:15px 18px;border:1px solid rgba(190,120,255,.28);border-radius:12px;background:rgba(35,19,49,.92);max-width:1180px'
+            const title = document.createElement('strong')
+            title.style.cssText = 'display:block;color:#e4c7ff;margin-bottom:5px'
+            title.textContent = item.title
+            const message = document.createElement('span')
+            message.style.cssText = 'color:#c5b4d2;font-size:12px;line-height:1.6'
+            message.textContent = item.message
+            card.append(title, message)
+            announcements.appendChild(card)
+        }
+        const flyers = content.flyers || []
+        if (flyers.length) {
+            const section = document.getElementById('managedFlyers')
+            const grid = document.getElementById('managedFlyerGrid')
+            section.style.display = 'block'
+            grid.innerHTML = ''
+            for (const item of flyers) {
+                const card = document.createElement('article')
+                card.className = 'poster'
+                card.style.cssText = 'min-height:320px;padding:0;overflow:hidden'
+                const img = document.createElement('img')
+                img.src = item.image
+                img.alt = item.title
+                img.loading = 'lazy'
+                img.style.cssText = 'width:100%;height:100%;min-height:320px;object-fit:cover'
+                card.appendChild(img)
+                const label = document.createElement('div')
+                label.textContent = item.title
+                label.style.cssText = 'position:absolute;left:14px;right:14px;bottom:14px;padding:10px;background:rgba(8,6,13,.8);color:#f4e5ff;font-size:12px'
+                card.appendChild(label)
+                grid.appendChild(card)
+            }
+        }
+    } catch (error) {
+        console.error('PUBLIC CONTENT:', error)
+    }
+}
+loadPublicContent()
+
 </script>
 
 </body>
@@ -1492,7 +1548,7 @@ body::before{background:radial-gradient(circle at 75% 28%,rgba(173,93,255,.12),t
 .hero-art{position:relative;max-width:440px;width:100%;justify-self:end;transform:rotate(2deg);filter:drop-shadow(0 28px 70px rgba(0,0,0,.55))}
 .flyer-frame{position:relative;overflow:hidden;border:1px solid rgba(218,173,255,.34);border-radius:5px;background:#160e22;box-shadow:0 0 0 8px rgba(255,255,255,.018),0 0 90px rgba(157,76,220,.18)}
 .flyer-topline{position:absolute;z-index:2;top:18px;left:20px;right:20px;display:flex;justify-content:space-between;color:#f4dfff;font-size:9px;letter-spacing:.2em}
-.flyer-topline span:last-child{color:#d0a8e8}.hero-illustration{display:block;width:100%;height:auto;min-height:500px;object-fit:cover}
+.flyer-topline span:last-child{color:#d0a8e8}.hero-illustration{display:none;width:100%;height:auto;min-height:500px;object-fit:cover}.hero-clip{display:block;width:100%;height:500px;object-fit:cover;background:#100b18}
 .flyer-overlay{position:absolute;left:24px;right:20px;bottom:42px;display:flex;align-items:end;justify-content:space-between;color:white;text-shadow:0 3px 18px #100816}
 .flyer-overlay>span{font-family:Georgia,serif;font-size:112px;line-height:.8;color:#f1d7ff}.flyer-overlay div{text-align:right}
 .flyer-overlay b{display:block;font-family:Georgia,serif;font-size:34px;letter-spacing:.12em}.flyer-overlay small{font-size:8px;letter-spacing:.22em;color:#e7c7ff}
@@ -1567,6 +1623,8 @@ body::before{background:radial-gradient(circle at 75% 28%,rgba(173,93,255,.12),t
 
 <main>
 
+<div id="siteAnnouncements" class="container" style="position:relative;z-index:5"></div>
+
 <section class="hero">
 
     <div class="container">
@@ -1632,6 +1690,7 @@ body::before{background:radial-gradient(circle at 75% 28%,rgba(173,93,255,.12),t
         <div class="hero-art" aria-label="Arte oficial de Felbot">
             <div class="flyer-frame">
                 <div class="flyer-topline"><span>FELBOT 夜</span><span>NO. 001 / OFFICIAL</span></div>
+                <video class="hero-clip" autoplay muted loop playsinline preload="metadata" aria-label="Animación oficial del menú de Felbot"><source src="/assets/gifs/menu/menu.mp4" type="video/mp4"></video>
                 <svg class="hero-illustration" viewBox="0 0 560 680" role="img" aria-label="Ilustración original de una guardiana nocturna de Tokio">
                     <defs>
                         <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#17102d"/><stop offset=".52" stop-color="#49205f"/><stop offset="1" stop-color="#090914"/></linearGradient>
@@ -1736,6 +1795,8 @@ body::before{background:radial-gradient(circle at 75% 28%,rgba(173,93,255,.12),t
         </div>
     </div>
 </section>
+
+<section id="managedFlyers" class="flyer-gallery" style="display:none"><div class="container"><div class="section-kicker">Updates / FELBOT 夜</div><h2 class="section-title">Nuevos<br>flyers.</h2><div id="managedFlyerGrid" class="poster-grid"></div></div></section>
 
 <!-- PLANES -->
 <section id="planes" class="plans-section">
