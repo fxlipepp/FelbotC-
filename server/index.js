@@ -1534,6 +1534,23 @@ footer {
 }
 
 
+/* PUBLIC VISITOR COUNTER */
+.public-stats{padding:76px 0;border-top:1px solid rgba(190,120,255,.16);border-bottom:1px solid rgba(190,120,255,.16);background:radial-gradient(ellipse at 50% 0%,rgba(137,74,183,.14),transparent 62%),rgba(255,255,255,.012)}
+.public-stats-head{display:flex;justify-content:space-between;align-items:end;gap:24px}
+.public-stats-head .section-description{max-width:360px;margin:0}
+.public-stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:34px}
+.public-stat{position:relative;overflow:hidden;padding:25px;border:1px solid rgba(205,169,230,.17);border-radius:15px;background:linear-gradient(145deg,rgba(36,22,49,.82),rgba(12,10,17,.9))}
+.public-stat:after{content:"";position:absolute;width:120px;height:120px;right:-55px;top:-65px;border-radius:50%;background:rgba(184,111,244,.15);filter:blur(8px)}
+.public-stat-label{color:#b69ac8;font-size:9px;letter-spacing:.18em;text-transform:uppercase}
+.public-stat-value{margin-top:13px;color:#fff;font-size:clamp(30px,5vw,43px);font-weight:800;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.public-stat-foot{margin-top:7px;color:#85758f;font-size:10px}
+.public-stats-chart{display:flex;align-items:end;gap:10px;height:105px;margin-top:28px;padding:18px 18px 0;border:1px solid rgba(205,169,230,.12);border-radius:13px;background:rgba(255,255,255,.018)}
+.public-day{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:8px;height:100%;min-width:0}
+.public-day-bar{width:min(100%,34px);min-height:3px;border-radius:5px 5px 0 0;background:linear-gradient(180deg,#e6c4ff,#9250c8);box-shadow:0 0 18px rgba(181,108,255,.18)}
+.public-day-label{padding-bottom:9px;color:#84748f;font-size:8px}
+.public-stats-note{margin-top:12px;color:#6f6478;font-size:9px;text-align:right}
+@media(max-width:700px){.public-stats-head{display:block}.public-stats-head .section-description{margin-top:14px}.public-stats-grid{grid-template-columns:1fr}.public-stat{padding:20px}.public-stats-chart{gap:6px}}
+
 /* FELBOT NOCTURNE — VISUAL UPGRADE */
 :root{--accent:#b56cff;--accent2:#f08bd8;--glow:rgba(181,108,255,.22)}
 body{background:radial-gradient(ellipse at 78% 18%,rgba(91,35,125,.18),transparent 35%),radial-gradient(ellipse at 12% 58%,rgba(73,35,100,.12),transparent 34%),linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px),#07060b;background-size:auto,auto,48px 48px,48px 48px,auto}
@@ -1787,6 +1804,26 @@ body::before{background:radial-gradient(circle at 75% 28%,rgba(173,93,255,.12),t
 
 </section>
 
+
+<!-- ESTADÍSTICAS PÚBLICAS -->
+<section id="visitas" class="public-stats">
+    <div class="container">
+        <div class="public-stats-head">
+            <div>
+                <div class="section-kicker">Felbot community / live numbers</div>
+                <h2 class="section-title">La comunidad<br>está creciendo.</h2>
+            </div>
+            <p class="section-description">Mira cómo se mueve la comunidad de Felbot. Las cifras se actualizan automáticamente.</p>
+        </div>
+        <div class="public-stats-grid">
+            <article class="public-stat"><div class="public-stat-label">Visitas registradas</div><div id="publicTotalVisits" class="public-stat-value">—</div><div class="public-stat-foot">Desde que se activó el contador</div></article>
+            <article class="public-stat"><div class="public-stat-label">Visitantes únicos</div><div id="publicUniqueVisitors" class="public-stat-value">—</div><div class="public-stat-foot">Navegadores distintos, estimado</div></article>
+            <article class="public-stat"><div class="public-stat-label">Visitas de hoy</div><div id="publicTodayVisits" class="public-stat-value">—</div><div class="public-stat-foot">Actividad de las últimas 24 horas del día</div></article>
+        </div>
+        <div id="publicVisitsChart" class="public-stats-chart" aria-label="Visitas por día durante los últimos siete días"></div>
+        <div class="public-stats-note">Estadísticas públicas · Actualización automática</div>
+    </div>
+</section>
 
 <!-- GALERÍA / FLYERS -->
 <section id="galeria" class="flyer-gallery">
@@ -2273,6 +2310,45 @@ function showToast(message) {
 
         }, 1500)
 }
+
+/* =========================================================
+   ESTADÍSTICAS PÚBLICAS
+========================================================= */
+
+const publicNumber = value => new Intl.NumberFormat('es-CO').format(Number(value) || 0)
+
+async function updatePublicStats() {
+    try {
+        const response = await fetch('/api/public/stats', { cache: 'no-store' })
+        if (!response.ok) throw new Error('No se pudieron cargar las estadísticas')
+        const data = await response.json()
+        document.getElementById('publicTotalVisits').textContent = publicNumber(data.totals.visits)
+        document.getElementById('publicUniqueVisitors').textContent = publicNumber(data.totals.visitors)
+        document.getElementById('publicTodayVisits').textContent = publicNumber(data.totals.today)
+        const chart = document.getElementById('publicVisitsChart')
+        const days = data.last7Days || []
+        const max = Math.max(1, ...days.map(item => Number(item.visits) || 0))
+        chart.replaceChildren()
+        for (const item of days) {
+            const column = document.createElement('div')
+            column.className = 'public-day'
+            const bar = document.createElement('div')
+            bar.className = 'public-day-bar'
+            bar.style.height = Math.max(3, ((Number(item.visits) || 0) / max) * 70) + 'px'
+            bar.title = publicNumber(item.visits) + ' visitas'
+            const label = document.createElement('span')
+            label.className = 'public-day-label'
+            label.textContent = new Intl.DateTimeFormat('es-CO', { weekday: 'short', timeZone: 'UTC' }).format(new Date(item.day + 'T12:00:00Z')).replace('.', '')
+            column.append(bar, label)
+            chart.appendChild(column)
+        }
+    } catch (error) {
+        console.error('PUBLIC STATS:', error)
+    }
+}
+
+updatePublicStats()
+setInterval(updatePublicStats, 60000)
 
 /* =========================================================
    ESTADO
