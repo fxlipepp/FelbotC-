@@ -1597,8 +1597,6 @@ body::before{background:radial-gradient(circle at 75% 28%,rgba(173,93,255,.12),t
 
 <body>
 
-<div id="siteAnnouncements" class="container" style="position:relative;z-index:120;padding-top:82px"></div>
-
 <!-- NAV -->
 
 <nav>
@@ -1624,6 +1622,8 @@ body::before{background:radial-gradient(circle at 75% 28%,rgba(173,93,255,.12),t
 <!-- HERO -->
 
 <main>
+
+<div id="siteAnnouncements" class="container" style="position:relative;z-index:5"></div>
 
 <section class="hero">
 
