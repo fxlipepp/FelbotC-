@@ -1545,14 +1545,11 @@ body::before{background:radial-gradient(circle at 75% 28%,rgba(173,93,255,.12),t
 .eyebrow{border-color:rgba(190,120,255,.28);color:#d6b7f2}.status-dot{background:#b7ffdb;box-shadow:0 0 14px #73ffc0}
 .btn-primary{background:linear-gradient(110deg,#f7eaff,#cda1ff);box-shadow:0 8px 28px rgba(166,92,235,.18)}.btn-primary:hover{background:#fff;box-shadow:0 10px 36px rgba(166,92,235,.3)}
 .btn-secondary:hover{border-color:rgba(190,120,255,.55);color:#ead8ff;background:rgba(160,90,220,.09)}
-.hero-art{position:relative;max-width:440px;width:100%;justify-self:end;transform:rotate(2deg);filter:drop-shadow(0 28px 70px rgba(0,0,0,.55))}
-.flyer-frame{position:relative;overflow:hidden;border:1px solid rgba(218,173,255,.34);border-radius:5px;background:#160e22;box-shadow:0 0 0 8px rgba(255,255,255,.018),0 0 90px rgba(157,76,220,.18)}
-.flyer-topline{position:absolute;z-index:2;top:18px;left:20px;right:20px;display:flex;justify-content:space-between;color:#f4dfff;font-size:9px;letter-spacing:.2em}
-.flyer-topline span:last-child{color:#d0a8e8}.hero-illustration{display:none;width:100%;height:auto;min-height:500px;object-fit:cover}.hero-clip{display:block;width:100%;height:500px;object-fit:cover;background:#100b18}
-.flyer-overlay{position:absolute;left:24px;right:20px;bottom:42px;display:flex;align-items:end;justify-content:space-between;color:white;text-shadow:0 3px 18px #100816}
-.flyer-overlay>span{font-family:Georgia,serif;font-size:112px;line-height:.8;color:#f1d7ff}.flyer-overlay div{text-align:right}
-.flyer-overlay b{display:block;font-family:Georgia,serif;font-size:34px;letter-spacing:.12em}.flyer-overlay small{font-size:8px;letter-spacing:.22em;color:#e7c7ff}
-.hero-art-note{display:flex;align-items:center;gap:12px;margin-top:18px;color:#82748f;font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+.hero-art{position:relative;max-width:470px;width:100%;justify-self:end;transform:none;filter:drop-shadow(0 28px 70px rgba(0,0,0,.58))}
+.flyer-frame{position:relative;overflow:hidden;border:1px solid rgba(218,173,255,.42);border-radius:18px;background:linear-gradient(145deg,#1c1029,#090711);box-shadow:0 0 0 8px rgba(255,255,255,.018),0 0 90px rgba(157,76,220,.22)}
+.hero-illustration{display:none;width:100%;height:auto;min-height:500px;object-fit:contain}
+.hero-clip{display:block;width:100%;height:auto;max-height:min(78vh,760px);object-fit:contain;object-position:center;background:#100b18}
+.hero-art-note{display:flex;align-items:center;gap:12px;margin-top:18px;color:#a996b8;font-size:10px;letter-spacing:.1em;text-transform:uppercase}
 .art-line{height:1px;width:38px;background:#b56cff}
 .flyer-gallery{background:linear-gradient(180deg,rgba(34,18,47,.15),rgba(7,7,10,.1));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .gallery-heading{display:flex;justify-content:space-between;align-items:end;gap:32px}.gallery-heading .section-description{max-width:390px;margin:0 0 4px}
@@ -1574,13 +1571,23 @@ body::before{background:radial-gradient(circle at 75% 28%,rgba(173,93,255,.12),t
 .poster-orbit:before,.poster-orbit:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.25);border-radius:50%;inset:28px}
 .poster-orbit:after{inset:62px;background:radial-gradient(circle,#d4a3ff,transparent 70%);opacity:.35}
 .poster-star{position:absolute;right:20px;top:58px;font-size:150px;color:rgba(255,198,229,.18)}
-.plans-section{border-bottom:1px solid var(--line)}.plans-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:42px}
-.plan-card{position:relative;min-height:245px;padding:28px;border:1px solid var(--line);background:rgba(255,255,255,.025);border-radius:12px;display:flex;flex-direction:column;align-items:flex-start}
-.plan-featured{border-color:rgba(190,120,255,.48);background:linear-gradient(145deg,rgba(122,64,164,.16),rgba(255,255,255,.02))}
-.plan-index{font-size:9px;letter-spacing:.17em;color:#9d85ae}.plan-card h3{font-family:Georgia,serif;font-size:32px;margin:30px 0 8px}
-.plan-card p{font-size:12px;color:#8f8498}.plan-link{margin-top:auto;padding-top:22px;width:100%;display:flex;justify-content:space-between;color:#d8b5fa;font-size:12px;border-top:1px solid var(--line)}
-.plan-tag{position:absolute;right:20px;top:20px;color:#e5c8ff;border:1px solid rgba(195,140,255,.4);border-radius:20px;padding:6px 9px;font-size:8px;letter-spacing:.13em}
-.plans-note{margin-top:18px;color:#72687b;font-size:10px}
+.plans-section{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:radial-gradient(ellipse at 50% 55%,rgba(119,57,158,.13),transparent 58%)}
+.plans-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:48px;align-items:stretch}
+.plan-card{position:relative;min-height:330px;padding:30px;border:1px solid rgba(205,169,230,.16);background:linear-gradient(155deg,rgba(29,20,39,.92),rgba(12,10,17,.96));border-radius:18px;display:flex;flex-direction:column;align-items:flex-start;overflow:hidden;transition:transform .28s,border-color .28s,box-shadow .28s}
+.plan-card:before{content:"";position:absolute;width:210px;height:210px;right:-105px;top:-110px;border-radius:50%;background:rgba(173,103,231,.13);filter:blur(12px);pointer-events:none}
+.plan-card:hover{transform:translateY(-8px);border-color:rgba(204,150,255,.5);box-shadow:0 24px 60px rgba(0,0,0,.28)}
+.plan-featured{border-color:rgba(190,120,255,.58);background:linear-gradient(150deg,rgba(74,39,98,.72),rgba(15,10,22,.98));box-shadow:0 18px 55px rgba(127,66,171,.13)}
+.plan-index{font-size:9px;letter-spacing:.19em;color:#b79acb}
+.plan-card h3{font-family:Georgia,serif;font-size:36px;letter-spacing:-.03em;margin:32px 0 8px;color:#fff}
+.plan-card p{font-size:12px;color:#b4a6bd;line-height:1.7;margin:0}
+.plan-price{margin:17px 0 8px;color:#fff;font-size:clamp(25px,3vw,34px);font-weight:800;letter-spacing:-.04em}
+.plan-price small{font-size:11px;font-weight:500;letter-spacing:.04em;color:#bda8ca}
+.plan-perks{display:flex;flex-wrap:wrap;gap:7px;margin:15px 0 22px}
+.plan-perks span{padding:7px 9px;border:1px solid rgba(206,167,232,.16);border-radius:999px;color:#c9b5d5;font-size:9px}
+.plan-link{margin-top:auto;padding:14px 16px;width:100%;display:flex;justify-content:space-between;align-items:center;color:#160d20;font-size:12px;font-weight:800;border:0;border-radius:10px;background:linear-gradient(110deg,#f0ddff,#c38af2);transition:filter .2s,transform .2s}
+.plan-link:hover{filter:brightness(1.12);transform:translateY(-2px)}
+.plan-tag{position:absolute;right:18px;top:18px;color:#f1ddff;background:rgba(198,137,255,.14);border:1px solid rgba(216,171,255,.45);border-radius:20px;padding:7px 10px;font-size:8px;letter-spacing:.13em}
+.plans-note{margin-top:22px;color:#9b8aa6;font-size:11px;text-align:center}
 .support-panel{padding:48px;border:1px solid rgba(190,120,255,.25);border-radius:14px;background:radial-gradient(ellipse at 80% 20%,rgba(157,81,205,.17),transparent 45%),rgba(255,255,255,.025);display:flex;justify-content:space-between;align-items:center;gap:30px}
 .support-actions{display:flex;flex-direction:column;gap:10px;min-width:210px}.support-actions .btn{text-align:center}
 .feature,.command-card,.status-card,.creator-card{border-color:rgba(198,156,228,.13)}
@@ -1689,8 +1696,7 @@ body::before{background:radial-gradient(circle at 75% 28%,rgba(173,93,255,.12),t
 
         <div class="hero-art" aria-label="Arte oficial de Felbot">
             <div class="flyer-frame">
-                <div class="flyer-topline"><span>FELBOT 夜</span><span>NO. 001 / OFFICIAL</span></div>
-                <video class="hero-clip" autoplay muted loop playsinline preload="metadata" aria-label="Animación oficial del menú de Felbot"><source src="/assets/gifs/menu/menu.mp4" type="video/mp4"></video>
+                <video class="hero-clip" autoplay muted loop playsinline preload="metadata" aria-label="Menú completo animado de Felbot"><source src="/assets/gifs/menucompleto/menu.mp4" type="video/mp4"></video>
                 <svg class="hero-illustration" viewBox="0 0 560 680" role="img" aria-label="Ilustración original de una guardiana nocturna de Tokio">
                     <defs>
                         <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#17102d"/><stop offset=".52" stop-color="#49205f"/><stop offset="1" stop-color="#090914"/></linearGradient>
@@ -1710,7 +1716,6 @@ body::before{background:radial-gradient(circle at 75% 28%,rgba(173,93,255,.12),t
                     <path d="M253 423 194 502l53 20 67-76M417 425l67 80-52 25-68-82" fill="#171322" stroke="#8f58b6" stroke-width="3"/><path d="M300 470 280 680M385 470l45 210" stroke="#a56acb" stroke-width="2" opacity=".65"/>
                     <path d="M30 80h115M30 95h70M415 565h110" stroke="#f0c6ff" stroke-width="2" opacity=".55"/><text x="30" y="625" fill="#fff" font-size="19" letter-spacing="7" font-family="Arial">TOKYO / AFTER DARK</text>
                 </svg>
-                <div class="flyer-overlay"><span>夜</span><div><b>FELBOT</b><small>THE NIGHT HAS A NEW SIGNAL</small></div></div>
             </div>
             <div class="hero-art-note"><span class="art-line"></span><span>Una nueva experiencia para WhatsApp</span><span>✦</span></div>
         </div>
@@ -1805,9 +1810,30 @@ body::before{background:radial-gradient(circle at 75% 28%,rgba(173,93,255,.12),t
         <h2 class="section-title">Elige tu<br>experiencia.</h2>
         <p class="section-description">Conoce las modalidades disponibles y consulta los detalles directamente con el equipo oficial.</p>
         <div class="plans-grid">
-            <article class="plan-card"><span class="plan-index">01 / FLEXIBLE</span><h3>Semanal</h3><p>Acceso por una semana.</p><a class="plan-link" href="https://wa.me/573117354305?text=Hola%2C%20quiero%20informaci%C3%B3n%20del%20plan%20semanal%20de%20Felbot.">Consultar plan <span>↗</span></a></article>
-            <article class="plan-card plan-featured"><span class="plan-index">02 / POPULAR</span><div class="plan-tag">PREMIUM</div><h3>Mensual</h3><p>Acceso por un mes.</p><a class="plan-link" href="https://wa.me/573117354305?text=Hola%2C%20quiero%20informaci%C3%B3n%20del%20plan%20mensual%20de%20Felbot.">Consultar plan <span>↗</span></a></article>
-            <article class="plan-card"><span class="plan-index">03 / DEFINITIVO</span><h3>Permanente</h3><p>Una opción de larga duración.</p><a class="plan-link" href="https://wa.me/573117354305?text=Hola%2C%20quiero%20informaci%C3%B3n%20del%20plan%20permanente%20de%20Felbot.">Consultar plan <span>↗</span></a></article>
+            <article class="plan-card">
+                <span class="plan-index">01 / FLEXIBLE</span>
+                <h3>Semanal</h3>
+                <p>Prueba Felbot Premium y disfruta de sus funciones durante una semana.</p>
+                <div class="plan-price">Consultar <small>precio</small></div>
+                <div class="plan-perks"><span>7 días</span><span>Acceso Premium</span></div>
+                <a class="plan-link" href="https://wa.me/573117354305?text=Hola%2C%20quiero%20informaci%C3%B3n%20del%20plan%20semanal%20de%20Felbot.">Elegir semanal <span>↗</span></a>
+            </article>
+            <article class="plan-card plan-featured">
+                <span class="plan-index">02 / MÁS ELEGIDO</span><div class="plan-tag">FAVORITO 夜</div>
+                <h3>Mensual</h3>
+                <p>Más tiempo para disfrutar todas las herramientas de Felbot sin interrupciones.</p>
+                <div class="plan-price">Consultar <small>precio</small></div>
+                <div class="plan-perks"><span>30 días</span><span>Acceso Premium</span></div>
+                <a class="plan-link" href="https://wa.me/573117354305?text=Hola%2C%20quiero%20informaci%C3%B3n%20del%20plan%20mensual%20de%20Felbot.">Elegir mensual <span>↗</span></a>
+            </article>
+            <article class="plan-card">
+                <span class="plan-index">03 / PARA SIEMPRE</span>
+                <h3>Permanente</h3>
+                <p>Una sola compra para mantener tu acceso Premium de forma permanente.</p>
+                <div class="plan-price">1100 <small>diamantes</small></div>
+                <div class="plan-perks"><span>Acceso permanente</span><span>Una compra</span></div>
+                <a class="plan-link" href="https://wa.me/573117354305?text=Hola%2C%20quiero%20adquirir%20el%20plan%20permanente%20de%20Felbot.">Elegir permanente <span>↗</span></a>
+            </article>
         </div>
         <p class="plans-note">Precios, disponibilidad y condiciones: consulta por WhatsApp.</p>
     </div>
