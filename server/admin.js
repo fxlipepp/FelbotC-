@@ -168,6 +168,33 @@ router.get('/api/admin/stats', requireAdmin, (req, res) => {
     })
 })
 
+router.get('/api/public/stats', (req, res) => {
+    const today = dayKey()
+    const month = today.slice(0, 7)
+    const visits = data.visits
+    const byDay = {}
+    for (const visit of visits) {
+        const day = visit.day || (visit.at || '').slice(0, 10)
+        if (!day) continue
+        byDay[day] = (byDay[day] || 0) + 1
+    }
+    const last7Days = Array.from({ length: 7 }, (_, index) => {
+        const date = new Date(Date.now() - (6 - index) * 86400000)
+        const key = dayKey(date)
+        return { day: key, visits: byDay[key] || 0 }
+    })
+    res.set('Cache-Control', 'no-store')
+    res.json({
+        totals: {
+            visits: visits.length,
+            visitors: data.visitors.length,
+            today: visits.filter(v => (v.day || (v.at || '').slice(0, 10)) === today).length,
+            month: visits.filter(v => (v.month || v.day || (v.at || '').slice(0, 7)).startsWith(month)).length
+        },
+        last7Days
+    })
+})
+
 router.get('/api/public/site', (req, res) => res.json({
     maintenance: data.maintenance.enabled ? data.maintenance : null,
     announcements: data.announcements.filter(item => item.active).slice(0, 5),
