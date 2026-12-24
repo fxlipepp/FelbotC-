@@ -2789,7 +2789,8 @@ break
 
         const texto =
 `🍛 El comando \`${userMessage.split(' ')[0]}\` no existe.
-> 🍜 Usa *.menu* para ver la lista de comandos.`
+> 🌐 Mira nuestra página para ver la lista completa de comandos:
+> https://fxlbot.skyultraweb.com/`
 
         await sock.sendMessage(chatId, {
 
@@ -2815,7 +2816,7 @@ break
         console.log(e)
 
         await sock.sendMessage(chatId, {
-            text: '❌ Ese comando no existe.\nUsa *.menu*'
+            text: '❌ Ese comando no existe.\n🌐 Mira nuestra página para ver la lista completa de comandos:\nhttps://fxlbot.skyultraweb.com/'
         }, { quoted: message })
     }
 
