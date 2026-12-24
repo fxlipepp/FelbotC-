@@ -2787,37 +2787,39 @@ break
 
         const imageBuffer = fs.readFileSync(imagePath)
 
-        const texto =
-`🍛 El comando \`${userMessage.split(' ')[0]}\` no existe.
-> 🌐 Mira nuestra página para ver la lista completa de comandos:
-> https://fxlbot.skyultraweb.com/`
+        const texto = `🍛 El comando ${userMessage.split(' ')[0]} no existe.`
 
-        await sock.sendMessage(chatId, {
-
-            image: imageBuffer,
-            caption: texto,
-
-            mentions: [senderId],
-
-            contextInfo: {
+        const unknownCommandCard = new Button(sock)
+            .setImage(imageBuffer)
+            .setBody(texto)
+            .addUrl('Entra a la web', 'https://fxlbot.skyultraweb.com/')
+            .setContextInfo({
                 forwardingScore: 999,
                 isForwarded: true,
-
+                mentionedJid: [senderId],
                 forwardedNewsletterMessageInfo: {
                     newsletterJid: '120363409628624676@newsletter',
                     newsletterName: '✧ 𝕱𝖊𝖑𝖇𝖔𝖙 夜 | Oficial ✧'
                 }
-            }
+            })
 
-        }, { quoted: message })
+        await unknownCommandCard.send(chatId, { quoted: message })
 
     } catch (e) {
 
         console.log(e)
 
-        await sock.sendMessage(chatId, {
-            text: '❌ Ese comando no existe.\n🌐 Mira nuestra página para ver la lista completa de comandos:\nhttps://fxlbot.skyultraweb.com/'
-        }, { quoted: message })
+        try {
+            const unknownCommandFallback = new Button(sock)
+                .setBody('❌ Ese comando no existe.')
+                .addUrl('Entra a la web', 'https://fxlbot.skyultraweb.com/')
+            await unknownCommandFallback.send(chatId, { quoted: message })
+        } catch (buttonError) {
+            console.log(buttonError)
+            await sock.sendMessage(chatId, {
+                text: '❌ Ese comando no existe.\\nhttps://fxlbot.skyultraweb.com/'
+            }, { quoted: message })
+        }
     }
 
     break;
