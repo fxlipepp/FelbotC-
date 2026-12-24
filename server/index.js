@@ -1438,6 +1438,23 @@ footer {
     color: white;
 }
 
+/* MOBILE SIDE NAV */
+.mobile-menu-toggle{display:none;width:42px;height:42px;border:1px solid rgba(190,120,255,.32);border-radius:10px;background:rgba(28,17,39,.8);color:#ead8ff;font-size:20px;line-height:1;align-items:center;justify-content:center}
+.sidebar-backdrop{position:fixed;inset:0;z-index:190;background:rgba(0,0,0,.68);backdrop-filter:blur(5px);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.mobile-sidebar{position:fixed;z-index:200;top:0;right:0;width:min( min(340px,88vw), 340px);height:100dvh;padding:24px 20px 30px;background:linear-gradient(155deg,#1b1028,#09070f 65%);border-left:1px solid rgba(190,120,255,.25);box-shadow:-25px 0 80px rgba(0,0,0,.55);transform:translateX(105%);transition:transform .28s ease;display:flex;flex-direction:column;overflow-y:auto}
+.mobile-sidebar.open{transform:translateX(0)}
+.sidebar-backdrop.open{opacity:1;visibility:visible}
+.sidebar-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:22px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.sidebar-brand{font:800 21px "Playfair Display",serif}.sidebar-brand span{color:#c38aff}
+.sidebar-close{width:36px;height:36px;border:1px solid var(--line);border-radius:9px;background:#171020;color:#fff;font-size:20px}
+.sidebar-label{color:#9276a7;font-size:9px;letter-spacing:.2em;text-transform:uppercase;margin:8px 0 12px}
+.sidebar-links{display:grid;gap:7px}
+.sidebar-links a{display:flex;align-items:center;gap:12px;padding:13px 12px;border:1px solid transparent;border-radius:10px;color:#d8c9e2;font-size:13px;transition:.2s}
+.sidebar-links a:hover,.sidebar-links a:focus{background:rgba(181,108,255,.12);border-color:rgba(190,120,255,.22);color:#fff}
+.sidebar-links a span{width:22px;text-align:center;color:#c38aff}
+.sidebar-note{margin-top:auto;padding-top:22px;color:#74657e;font-size:10px;line-height:1.7}
+body.sidebar-open{overflow:hidden}
+
 /* TOAST */
 
 .toast {
@@ -1497,6 +1514,10 @@ footer {
 
     .nav-links {
         display: none;
+    }
+
+    .mobile-menu-toggle {
+        display: inline-flex;
     }
 
     .hero {
@@ -1630,6 +1651,8 @@ body::before{background:radial-gradient(circle at 75% 28%,rgba(173,93,255,.12),t
             𝕱𝖊𝖑𝖇𝖔𝖙 <span>夜</span>
         </a>
 
+        <button class="mobile-menu-toggle" id="mobileMenuToggle" type="button" aria-label="Abrir navegación" aria-expanded="false" aria-controls="mobileSidebar">☰</button>
+
         <div class="nav-links">
             <a href="#funciones">Funciones</a>
             <a href="#galeria">Flyers</a>
@@ -1643,13 +1666,35 @@ body::before{background:radial-gradient(circle at 75% 28%,rgba(173,93,255,.12),t
     </div>
 </nav>
 
+<!-- NAVEGACIÓN MÓVIL -->
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<aside class="mobile-sidebar" id="mobileSidebar" aria-label="Navegación del sitio" aria-hidden="true">
+    <div class="sidebar-head">
+        <div class="sidebar-brand">𝕱𝖊𝖑𝖇𝖔𝖙 <span>夜</span></div>
+        <button class="sidebar-close" id="mobileSidebarClose" type="button" aria-label="Cerrar navegación">×</button>
+    </div>
+    <div class="sidebar-label">Explorar el sitio</div>
+    <nav class="sidebar-links">
+        <a href="#inicio"><span>✦</span> Inicio</a>
+        <a href="#funciones"><span>◈</span> Funciones</a>
+        <a href="#galeria"><span>▧</span> Flyers</a>
+        <a href="#comandos"><span>⌘</span> Comandos</a>
+        <a href="#planes"><span>◇</span> Planes</a>
+        <a href="#estado"><span>◉</span> Estado del sistema</a>
+        <a href="#creador"><span>夜</span> Creador</a>
+        <a href="#soporte"><span>✉</span> Soporte</a>
+        <a href="#visitas"><span>↗</span> Visitas de la web</a>
+    </nav>
+    <div class="sidebar-note">FELBOT 夜 · Una experiencia para WhatsApp.</div>
+</aside>
+
 <!-- HERO -->
 
 <main>
 
 <div id="siteAnnouncements" class="container" style="position:relative;z-index:5"></div>
 
-<section class="hero">
+<section id="inicio" class="hero">
 
     <div class="container">
 
@@ -1804,26 +1849,6 @@ body::before{background:radial-gradient(circle at 75% 28%,rgba(173,93,255,.12),t
 
 </section>
 
-
-<!-- ESTADÍSTICAS PÚBLICAS -->
-<section id="visitas" class="public-stats">
-    <div class="container">
-        <div class="public-stats-head">
-            <div>
-                <div class="section-kicker">Felbot community / live numbers</div>
-                <h2 class="section-title">La comunidad<br>está creciendo.</h2>
-            </div>
-            <p class="section-description">Mira cómo se mueve la comunidad de Felbot. Las cifras se actualizan automáticamente.</p>
-        </div>
-        <div class="public-stats-grid">
-            <article class="public-stat"><div class="public-stat-label">Visitas registradas</div><div id="publicTotalVisits" class="public-stat-value">—</div><div class="public-stat-foot">Desde que se activó el contador</div></article>
-            <article class="public-stat"><div class="public-stat-label">Visitantes únicos</div><div id="publicUniqueVisitors" class="public-stat-value">—</div><div class="public-stat-foot">Navegadores distintos, estimado</div></article>
-            <article class="public-stat"><div class="public-stat-label">Visitas de hoy</div><div id="publicTodayVisits" class="public-stat-value">—</div><div class="public-stat-foot">Actividad de las últimas 24 horas del día</div></article>
-        </div>
-        <div id="publicVisitsChart" class="public-stats-chart" aria-label="Visitas por día durante los últimos siete días"></div>
-        <div class="public-stats-note">Estadísticas públicas · Actualización automática</div>
-    </div>
-</section>
 
 <!-- GALERÍA / FLYERS -->
 <section id="galeria" class="flyer-gallery">
@@ -2098,6 +2123,26 @@ body::before{background:radial-gradient(circle at 75% 28%,rgba(173,93,255,.12),t
 
 </section>
 
+<!-- ESTADÍSTICAS PÚBLICAS -->
+<section id="visitas" class="public-stats">
+    <div class="container">
+        <div class="public-stats-head">
+            <div>
+                <div class="section-kicker">Felbot community / live numbers</div>
+                <h2 class="section-title">La comunidad<br>está creciendo.</h2>
+            </div>
+            <p class="section-description">Mira cómo se mueve la comunidad de Felbot. Las cifras se actualizan automáticamente.</p>
+        </div>
+        <div class="public-stats-grid">
+            <article class="public-stat"><div class="public-stat-label">Visitas registradas</div><div id="publicTotalVisits" class="public-stat-value">—</div><div class="public-stat-foot">Desde que se activó el contador</div></article>
+            <article class="public-stat"><div class="public-stat-label">Visitantes únicos</div><div id="publicUniqueVisitors" class="public-stat-value">—</div><div class="public-stat-foot">Navegadores distintos, estimado</div></article>
+            <article class="public-stat"><div class="public-stat-label">Visitas de hoy</div><div id="publicTodayVisits" class="public-stat-value">—</div><div class="public-stat-foot">Actividad de las últimas 24 horas del día</div></article>
+        </div>
+        <div id="publicVisitsChart" class="public-stats-chart" aria-label="Visitas por día durante los últimos siete días"></div>
+        <div class="public-stats-note">Estadísticas públicas · Actualización automática</div>
+    </div>
+</section>
+
 </main>
 
 <!-- FOOTER -->
@@ -2151,6 +2196,38 @@ body::before{background:radial-gradient(circle at 75% 28%,rgba(173,93,255,.12),t
 </div>
 
 <script>
+
+/* =========================================================
+   NAVEGACIÓN LATERAL MÓVIL
+========================================================= */
+const mobileSidebar = document.getElementById('mobileSidebar')
+const sidebarBackdrop = document.getElementById('sidebarBackdrop')
+const mobileMenuToggle = document.getElementById('mobileMenuToggle')
+const mobileSidebarClose = document.getElementById('mobileSidebarClose')
+
+function closeMobileSidebar() {
+    mobileSidebar.classList.remove('open')
+    sidebarBackdrop.classList.remove('open')
+    document.body.classList.remove('sidebar-open')
+    mobileSidebar.setAttribute('aria-hidden', 'true')
+    mobileMenuToggle.setAttribute('aria-expanded', 'false')
+}
+
+function openMobileSidebar() {
+    mobileSidebar.classList.add('open')
+    sidebarBackdrop.classList.add('open')
+    document.body.classList.add('sidebar-open')
+    mobileSidebar.setAttribute('aria-hidden', 'false')
+    mobileMenuToggle.setAttribute('aria-expanded', 'true')
+}
+
+mobileMenuToggle.addEventListener('click', openMobileSidebar)
+mobileSidebarClose.addEventListener('click', closeMobileSidebar)
+sidebarBackdrop.addEventListener('click', closeMobileSidebar)
+mobileSidebar.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMobileSidebar))
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeMobileSidebar()
+})
 
 /* =========================================================
    BUSCADOR Y FILTROS
