@@ -116,7 +116,11 @@ async function reportCommandError(sock, { chatId, senderId, message, userMessage
 }
 require('./config.js');
 const { isBanned } = require('./lib/isBanned');
-const { downloadContentFromMessage } = require('@whiskeysockets/baileys');
+const {
+    downloadContentFromMessage,
+    generateWAMessageFromContent,
+    prepareWAMessageMedia
+} = require('@whiskeysockets/baileys');
 const yts = require('yt-search');
 const { fetchBuffer } = require('./lib/myfunc');
 const fetch = require('node-fetch');
@@ -2775,7 +2779,7 @@ break
            default:
                 if (userMessage === '.' || rawText.trim() === '.') break;
 
-    const comandoDesconocido = userMessage.trim().split(/\\s+/)[0]
+    const comandoDesconocido = userMessage.trim().split(/\\s+/)[0] || userMessage.trim()
 
     const textoComandoDesconocido =
         `*🍛 El comando* \`${comandoDesconocido}\` *no existe.*\\n\\n> Entra a la web para ver la lista de comandos.`
@@ -2790,16 +2794,66 @@ break
 
     try {
         const imageBuffer = fs.readFileSync(imagePath)
+        const preparedImage = await prepareWAMessageMedia(
+            { image: imageBuffer },
+            { upload: sock.waUploadToServer }
+        )
 
-        const unknownCommandCard = new Button(sock)
-            .setImage(imageBuffer)
-            .setBody(textoComandoDesconocido)
-            .addUrl('Entra a la web', 'https://fxlbot.skyultraweb.com/')
+        // Mismo formato nativo que utiliza el botón "VER WEB OFICIAL" del menú.
+        const unknownCommandMessage = generateWAMessageFromContent(
+            chatId,
+            {
+                interactiveMessage: {
+                    header: {
+                        title: '𝕱𝖊𝖑𝖇𝖔𝖙 夜',
+                        subtitle: 'Comando no encontrado',
+                        hasMediaAttachment: true,
+                        ...preparedImage
+                    },
+                    body: {
+                        text: textoComandoDesconocido
+                    },
+                    footer: {
+                        text: '𝕱𝖊𝖑𝖇𝖔𝖙 夜 • Web oficial'
+                    },
+                    nativeFlowMessage: {
+                        buttons: [{
+                            name: 'cta_url',
+                            buttonParamsJson: JSON.stringify({
+                                display_text: '🌐 VER WEB OFICIAL',
+                                url: 'https://fxlbot.skyultraweb.com/',
+                                merchant_url: 'https://fxlbot.skyultraweb.com/'
+                            })
+                        }]
+                    }
+                }
+            },
+            { quoted: message }
+        )
 
-        await unknownCommandCard.send(chatId, { quoted: message })
+        await sock.relayMessage(
+            unknownCommandMessage.key.remoteJid,
+            unknownCommandMessage.message,
+            {
+                messageId: unknownCommandMessage.key.id,
+                additionalNodes: [{
+                    tag: 'biz',
+                    attrs: {},
+                    content: [{
+                        tag: 'interactive',
+                        attrs: { type: 'native_flow', v: '1' },
+                        content: [{
+                            tag: 'native_flow',
+                            attrs: { v: '9', name: 'mixed' }
+                        }]
+                    }]
+                }]
+            }
+        )
     } catch (sendError) {
-        console.error('[UNKNOWN_COMMAND] Error enviando imagen/botón:', sendError)
+        console.error('[UNKNOWN_COMMAND] Error enviando mensaje interactivo:', sendError)
 
+        // Respaldo seguro: que el usuario reciba el aviso aunque falle el botón.
         try {
             const imageBuffer = fs.readFileSync(imagePath)
             await sock.sendMessage(chatId, {
