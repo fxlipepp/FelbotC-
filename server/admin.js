@@ -82,7 +82,7 @@ function addAlert(type, message) {
 }
 
 function dayKey(date = new Date()) {
-    return date.toISOString().slice(0, 10)
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date)
 }
 
 router.use((req, res, next) => {
@@ -94,7 +94,9 @@ router.use((req, res, next) => {
         const now = new Date()
         const ua = req.headers['user-agent'] || ''
         const device = /mobile|android|iphone/i.test(ua) ? 'Móvil' : /tablet|ipad/i.test(ua) ? 'Tablet' : 'Escritorio'
-        data.visits.push({ at: now.toISOString(), path: '/', visitor: visitorHash, referrer: (req.headers.referer || '').slice(0, 300), device })
+        let referrer = ''
+        try { if (req.headers.referer) referrer = new URL(req.headers.referer).hostname.slice(0, 120) } catch {}
+        data.visits.push({ at: now.toISOString(), day: dayKey(now), month: dayKey(now).slice(0, 7), path: '/', visitor: visitorHash, referrer, device })
         if (!data.visitors.includes(visitorHash)) data.visitors.push(visitorHash)
         data.visits = data.visits.slice(-50000)
         data.visitors = data.visitors.slice(-30000)
@@ -147,7 +149,7 @@ router.get('/api/admin/stats', requireAdmin, (req, res) => {
     const devices = {}
     const sources = {}
     for (const visit of visits) {
-        const day = (visit.at || '').slice(0, 10)
+        const day = visit.day || (visit.at || '').slice(0, 10)
         byDay[day] = (byDay[day] || 0) + 1
         pages[visit.path] = (pages[visit.path] || 0) + 1
         devices[visit.device] = (devices[visit.device] || 0) + 1
@@ -156,7 +158,7 @@ router.get('/api/admin/stats', requireAdmin, (req, res) => {
         sources[source] = (sources[source] || 0) + 1
     }
     res.json({
-        totals: { visits: visits.length, visitors: data.visitors.length, today: visits.filter(v => v.at.startsWith(today)).length, month: visits.filter(v => v.at.startsWith(month)).length, lastHour: visits.filter(v => now - Date.parse(v.at) < 3600000).length, live: visits.filter(v => now - Date.parse(v.at) < 5 * 60000).length },
+        totals: { visits: visits.length, visitors: data.visitors.length, today: visits.filter(v => (v.day || (v.at || '').slice(0, 10)) === today).length, month: visits.filter(v => (v.month || v.day || (v.at || '').slice(0, 7)).startsWith(month)).length, lastHour: visits.filter(v => now - Date.parse(v.at) < 3600000).length, live: visits.filter(v => now - Date.parse(v.at) < 5 * 60000).length },
         byDay: Object.entries(byDay).sort((a,b) => a[0].localeCompare(b[0])).slice(-30),
         devices: Object.entries(devices).sort((a,b) => b[1]-a[1]),
         sources: Object.entries(sources).sort((a,b) => b[1]-a[1]).slice(0,10),
