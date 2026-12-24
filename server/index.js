@@ -774,6 +774,9 @@ app.get('/', (req, res) => {
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#090710">
+<meta property="og:title" content="FELBOT 夜 — Sitio oficial">
+<meta property="og:description" content="Automatización, comunidad y entretenimiento para WhatsApp.">
 
 <title>${BOT_NAME} — Oficial</title>
 
@@ -1474,6 +1477,65 @@ footer {
     }
 }
 
+
+/* FELBOT NOCTURNE — VISUAL UPGRADE */
+:root{--accent:#b56cff;--accent2:#f08bd8;--glow:rgba(181,108,255,.22)}
+body{background:radial-gradient(ellipse at 78% 18%,rgba(91,35,125,.18),transparent 35%),radial-gradient(ellipse at 12% 58%,rgba(73,35,100,.12),transparent 34%),linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px),#07060b;background-size:auto,auto,48px 48px,48px 48px,auto}
+body::before{background:radial-gradient(circle at 75% 28%,rgba(173,93,255,.12),transparent 30%),radial-gradient(circle at 18% 76%,rgba(241,110,202,.07),transparent 28%)}
+.brand span,.hero h1 span{color:#c38aff;text-shadow:0 0 28px rgba(190,120,255,.45)}
+.nav-links a:hover{color:#d9b4ff}.nav-button{border-color:rgba(190,120,255,.35);color:#d9b4ff!important}
+.hero{overflow:hidden;min-height:850px}.hero .container{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.8fr);gap:52px;align-items:center}
+.hero-content{max-width:690px;position:relative;z-index:2}.hero h1{font-size:clamp(62px,8.8vw,116px);text-shadow:0 12px 70px rgba(0,0,0,.45)}
+.eyebrow{border-color:rgba(190,120,255,.28);color:#d6b7f2}.status-dot{background:#b7ffdb;box-shadow:0 0 14px #73ffc0}
+.btn-primary{background:linear-gradient(110deg,#f7eaff,#cda1ff);box-shadow:0 8px 28px rgba(166,92,235,.18)}.btn-primary:hover{background:#fff;box-shadow:0 10px 36px rgba(166,92,235,.3)}
+.btn-secondary:hover{border-color:rgba(190,120,255,.55);color:#ead8ff;background:rgba(160,90,220,.09)}
+.hero-art{position:relative;max-width:440px;width:100%;justify-self:end;transform:rotate(2deg);filter:drop-shadow(0 28px 70px rgba(0,0,0,.55))}
+.flyer-frame{position:relative;overflow:hidden;border:1px solid rgba(218,173,255,.34);border-radius:5px;background:#160e22;box-shadow:0 0 0 8px rgba(255,255,255,.018),0 0 90px rgba(157,76,220,.18)}
+.flyer-topline{position:absolute;z-index:2;top:18px;left:20px;right:20px;display:flex;justify-content:space-between;color:#f4dfff;font-size:9px;letter-spacing:.2em}
+.flyer-topline span:last-child{color:#d0a8e8}.hero-illustration{display:block;width:100%;height:auto;min-height:500px;object-fit:cover}
+.flyer-overlay{position:absolute;left:24px;right:20px;bottom:42px;display:flex;align-items:end;justify-content:space-between;color:white;text-shadow:0 3px 18px #100816}
+.flyer-overlay>span{font-family:Georgia,serif;font-size:112px;line-height:.8;color:#f1d7ff}.flyer-overlay div{text-align:right}
+.flyer-overlay b{display:block;font-family:Georgia,serif;font-size:34px;letter-spacing:.12em}.flyer-overlay small{font-size:8px;letter-spacing:.22em;color:#e7c7ff}
+.hero-art-note{display:flex;align-items:center;gap:12px;margin-top:18px;color:#82748f;font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+.art-line{height:1px;width:38px;background:#b56cff}
+.flyer-gallery{background:linear-gradient(180deg,rgba(34,18,47,.15),rgba(7,7,10,.1));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.gallery-heading{display:flex;justify-content:space-between;align-items:end;gap:32px}.gallery-heading .section-description{max-width:390px;margin:0 0 4px}
+.gallery-heading em,.support-panel em{color:#c58cff;font-style:normal}
+.poster-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:14px;margin-top:42px}
+.poster{position:relative;min-height:390px;overflow:hidden;padding:22px;border:1px solid rgba(255,255,255,.13);border-radius:4px;display:flex;flex-direction:column;justify-content:space-between;isolation:isolate;transition:transform .3s,border-color .3s}
+.poster:hover{transform:translateY(-7px);border-color:rgba(205,151,255,.55)}
+.poster:before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(145deg,#1c1129,#090811 75%)}
+.poster:after{content:"";position:absolute;inset:0;z-index:-1;opacity:.6;background:repeating-linear-gradient(135deg,transparent 0 18px,rgba(255,255,255,.025) 19px 20px)}
+.poster-main:before{background:radial-gradient(circle at 68% 35%,rgba(219,149,255,.48),transparent 23%),linear-gradient(150deg,#49205d,#120d20 60%,#08080e)}
+.poster-violet:before{background:radial-gradient(circle at 70% 25%,rgba(160,91,255,.5),transparent 28%),linear-gradient(145deg,#24133b,#0a0912 75%)}
+.poster-rose:before{background:radial-gradient(circle at 65% 25%,rgba(255,126,193,.42),transparent 27%),linear-gradient(145deg,#401c3b,#0b0911 75%)}
+.poster-meta,.poster-foot{display:flex;justify-content:space-between;gap:12px;color:#e6c9fa;font-size:8px;letter-spacing:.18em}.poster-meta span{color:#a58ab7}
+.poster-kanji{position:absolute;right:18px;top:70px;font-family:Georgia,serif;font-size:190px;color:rgba(255,255,255,.12);line-height:1}
+.poster-copy{position:relative;z-index:1}.poster-copy small{font-size:8px;letter-spacing:.2em;color:#d9b5f5}
+.poster-copy h3{font-family:Georgia,serif;font-size:clamp(36px,4vw,58px);line-height:.95;margin:14px 0;color:#fff}
+.poster-copy p{max-width:220px;color:#b6a5c0;font-size:12px;line-height:1.6}
+.poster-orbit{position:absolute;width:230px;height:230px;border:1px solid rgba(219,170,255,.48);border-radius:50%;right:-58px;top:75px;box-shadow:0 0 0 24px rgba(205,148,255,.04),0 0 0 50px rgba(205,148,255,.025)}
+.poster-orbit:before,.poster-orbit:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.25);border-radius:50%;inset:28px}
+.poster-orbit:after{inset:62px;background:radial-gradient(circle,#d4a3ff,transparent 70%);opacity:.35}
+.poster-star{position:absolute;right:20px;top:58px;font-size:150px;color:rgba(255,198,229,.18)}
+.plans-section{border-bottom:1px solid var(--line)}.plans-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:42px}
+.plan-card{position:relative;min-height:245px;padding:28px;border:1px solid var(--line);background:rgba(255,255,255,.025);border-radius:12px;display:flex;flex-direction:column;align-items:flex-start}
+.plan-featured{border-color:rgba(190,120,255,.48);background:linear-gradient(145deg,rgba(122,64,164,.16),rgba(255,255,255,.02))}
+.plan-index{font-size:9px;letter-spacing:.17em;color:#9d85ae}.plan-card h3{font-family:Georgia,serif;font-size:32px;margin:30px 0 8px}
+.plan-card p{font-size:12px;color:#8f8498}.plan-link{margin-top:auto;padding-top:22px;width:100%;display:flex;justify-content:space-between;color:#d8b5fa;font-size:12px;border-top:1px solid var(--line)}
+.plan-tag{position:absolute;right:20px;top:20px;color:#e5c8ff;border:1px solid rgba(195,140,255,.4);border-radius:20px;padding:6px 9px;font-size:8px;letter-spacing:.13em}
+.plans-note{margin-top:18px;color:#72687b;font-size:10px}
+.support-panel{padding:48px;border:1px solid rgba(190,120,255,.25);border-radius:14px;background:radial-gradient(ellipse at 80% 20%,rgba(157,81,205,.17),transparent 45%),rgba(255,255,255,.025);display:flex;justify-content:space-between;align-items:center;gap:30px}
+.support-actions{display:flex;flex-direction:column;gap:10px;min-width:210px}.support-actions .btn{text-align:center}
+.feature,.command-card,.status-card,.creator-card{border-color:rgba(198,156,228,.13)}
+.feature:hover,.command-card:hover{border-color:rgba(190,120,255,.38);box-shadow:0 14px 36px rgba(0,0,0,.2)}
+.command-card{background:linear-gradient(145deg,rgba(125,77,157,.09),rgba(255,255,255,.012))}.command-name{color:#e4caff}
+.category-filter.active{background:linear-gradient(110deg,#f4e5ff,#c99af6);border-color:#c99af6}
+.status-value.online{color:#a9f4cf}.creator-card{background:linear-gradient(145deg,rgba(122,70,155,.12),rgba(255,255,255,.02))}
+@media(max-width:950px){.hero .container{grid-template-columns:1fr minmax(260px,.75fr);gap:25px}.poster-grid{grid-template-columns:1fr 1fr}.poster-main{grid-row:span 2}.gallery-heading{align-items:flex-start;flex-direction:column}.gallery-heading .section-description{margin-top:0}}
+@media(max-width:700px){.hero{padding:125px 0 65px;min-height:auto}.hero .container{grid-template-columns:1fr}.hero-art{justify-self:center;max-width:360px;margin-top:28px}.hero-illustration{min-height:420px}.hero h1{font-size:clamp(58px,17vw,88px)}.poster-grid,.plans-grid{grid-template-columns:1fr}.poster-main{grid-row:auto}.poster{min-height:330px}.support-panel{padding:28px;display:block}.support-actions{margin-top:28px}.gallery-heading{display:block}.gallery-heading .section-description{margin-top:18px}.nav-links{gap:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
+
 </style>
 </head>
 
@@ -1490,10 +1552,12 @@ footer {
 
         <div class="nav-links">
             <a href="#funciones">Funciones</a>
+            <a href="#galeria">Flyers</a>
             <a href="#comandos">Comandos</a>
+            <a href="#planes">Planes</a>
             <a href="#estado">Estado</a>
             <a href="#creador">Creador</a>
-            <a href="/browser" class="nav-button">Browser</a>
+            <a href="#soporte" class="nav-button">Soporte</a>
         </div>
 
     </div>
@@ -1565,6 +1629,33 @@ footer {
 
         </div>
 
+        <div class="hero-art" aria-label="Arte oficial de Felbot">
+            <div class="flyer-frame">
+                <div class="flyer-topline"><span>FELBOT 夜</span><span>NO. 001 / OFFICIAL</span></div>
+                <svg class="hero-illustration" viewBox="0 0 560 680" role="img" aria-label="Ilustración original de una guardiana nocturna de Tokio">
+                    <defs>
+                        <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#17102d"/><stop offset=".52" stop-color="#49205f"/><stop offset="1" stop-color="#090914"/></linearGradient>
+                        <linearGradient id="hair" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#171222"/><stop offset=".55" stop-color="#654080"/><stop offset="1" stop-color="#171222"/></linearGradient>
+                        <linearGradient id="coat" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#252039"/><stop offset="1" stop-color="#090a13"/></linearGradient>
+                        <radialGradient id="moon"><stop stop-color="#f6d9ff"/><stop offset="1" stop-color="#b56be7" stop-opacity=".08"/></radialGradient>
+                    </defs>
+                    <rect width="560" height="680" fill="url(#sky)"/><circle cx="390" cy="170" r="112" fill="url(#moon)"/><circle cx="390" cy="170" r="62" fill="#f4dfff" opacity=".8"/>
+                    <path d="M0 420 70 355 112 392 175 310 225 390 282 330 350 405 420 340 490 400 560 330V680H0Z" fill="#100d1b"/><path d="M0 490h560v190H0z" fill="#090a12"/>
+                    <g fill="#f18bff" opacity=".7"><rect x="42" y="420" width="9" height="42"/><rect x="72" y="400" width="7" height="62"/><rect x="480" y="414" width="8" height="50"/><rect x="510" y="390" width="6" height="74"/></g>
+                    <g stroke="#d8a1ff" stroke-width="2" opacity=".45"><path d="M0 515h560M0 548h560M0 581h560"/><path d="M90 390v290M470 380v300"/></g>
+                    <path d="M195 680c4-100 14-177 65-218 20-16 44-24 72-24 45 0 84 27 108 73 20 38 28 99 31 169Z" fill="url(#coat)" stroke="#a66bd0" stroke-opacity=".65" stroke-width="3"/>
+                    <path d="M265 270c-11-66 20-125 83-133 61-8 100 34 100 103 0 69-30 121-87 132-48 9-85-37-96-102Z" fill="#e9c5d7"/>
+                    <path d="M246 285c-24-96 13-191 101-208 87-17 146 45 136 151-4 42-17 78-38 103 8-63-7-113-35-144-17 49-64 77-140 82 11 36 12 68 0 96-20-20-34-47-24-80Z" fill="url(#hair)" stroke="#b77bdd" stroke-width="3"/>
+                    <path d="M279 300c18-9 35-10 49-4M366 297c17-9 34-8 47 1" stroke="#38263f" stroke-width="6" stroke-linecap="round"/><path d="M319 345c18 10 37 10 54-1" fill="none" stroke="#9b527e" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M268 242c-18 22-24 65-13 102M426 236c22 29 22 75 5 110" fill="none" stroke="#d69af4" stroke-width="8" stroke-linecap="round"/>
+                    <path d="M253 423 194 502l53 20 67-76M417 425l67 80-52 25-68-82" fill="#171322" stroke="#8f58b6" stroke-width="3"/><path d="M300 470 280 680M385 470l45 210" stroke="#a56acb" stroke-width="2" opacity=".65"/>
+                    <path d="M30 80h115M30 95h70M415 565h110" stroke="#f0c6ff" stroke-width="2" opacity=".55"/><text x="30" y="625" fill="#fff" font-size="19" letter-spacing="7" font-family="Arial">TOKYO / AFTER DARK</text>
+                </svg>
+                <div class="flyer-overlay"><span>夜</span><div><b>FELBOT</b><small>THE NIGHT HAS A NEW SIGNAL</small></div></div>
+            </div>
+            <div class="hero-art-note"><span class="art-line"></span><span>Una nueva experiencia para WhatsApp</span><span>✦</span></div>
+        </div>
+
     </div>
 
 </section>
@@ -1630,6 +1721,43 @@ footer {
 
     </div>
 
+</section>
+
+
+<!-- GALERÍA / FLYERS -->
+<section id="galeria" class="flyer-gallery">
+    <div class="container">
+        <div class="section-kicker">Visual identity / 夜</div>
+        <div class="gallery-heading"><h2 class="section-title">El universo<br><em>Felbot.</em></h2><p class="section-description">Una identidad nocturna, creada para destacar. Cada detalle lleva el sello de Felbot 夜.</p></div>
+        <div class="poster-grid">
+            <article class="poster poster-main"><div class="poster-meta">FELBOT 夜 <span>01 — TOKYO</span></div><div class="poster-kanji">夜</div><div class="poster-copy"><small>YOUR WHATSAPP, REIMAGINED</small><h3>La noche<br>es nuestra.</h3></div><div class="poster-foot">AUTOMATION / COMMUNITY / EXPERIENCE</div></article>
+            <article class="poster poster-violet"><div class="poster-meta">FELBOT SYSTEM <span>02 — CONTROL</span></div><div class="poster-orbit"></div><div class="poster-copy"><small>SMART GROUP TOOLS</small><h3>Control<br>total.</h3><p>Administra. Organiza. Domina tu comunidad.</p></div><div class="poster-foot">ADMINISTRATION MODULE</div></article>
+            <article class="poster poster-rose"><div class="poster-meta">FELBOT PLAY <span>03 — SOCIAL</span></div><div class="poster-star">✳</div><div class="poster-copy"><small>MORE THAN COMMANDS</small><h3>Que empiece<br>el juego.</h3><p>Retos, stickers, música y diversión.</p></div><div class="poster-foot">ENTERTAINMENT MODULE</div></article>
+        </div>
+    </div>
+</section>
+
+<!-- PLANES -->
+<section id="planes" class="plans-section">
+    <div class="container">
+        <div class="section-kicker">Felbot Premium</div>
+        <h2 class="section-title">Elige tu<br>experiencia.</h2>
+        <p class="section-description">Conoce las modalidades disponibles y consulta los detalles directamente con el equipo oficial.</p>
+        <div class="plans-grid">
+            <article class="plan-card"><span class="plan-index">01 / FLEXIBLE</span><h3>Semanal</h3><p>Acceso por una semana.</p><a class="plan-link" href="https://wa.me/573117354305?text=Hola%2C%20quiero%20informaci%C3%B3n%20del%20plan%20semanal%20de%20Felbot.">Consultar plan <span>↗</span></a></article>
+            <article class="plan-card plan-featured"><span class="plan-index">02 / POPULAR</span><div class="plan-tag">PREMIUM</div><h3>Mensual</h3><p>Acceso por un mes.</p><a class="plan-link" href="https://wa.me/573117354305?text=Hola%2C%20quiero%20informaci%C3%B3n%20del%20plan%20mensual%20de%20Felbot.">Consultar plan <span>↗</span></a></article>
+            <article class="plan-card"><span class="plan-index">03 / DEFINITIVO</span><h3>Permanente</h3><p>Una opción de larga duración.</p><a class="plan-link" href="https://wa.me/573117354305?text=Hola%2C%20quiero%20informaci%C3%B3n%20del%20plan%20permanente%20de%20Felbot.">Consultar plan <span>↗</span></a></article>
+        </div>
+        <p class="plans-note">Precios, disponibilidad y condiciones: consulta por WhatsApp.</p>
+    </div>
+</section>
+
+<!-- SOPORTE -->
+<section id="soporte" class="support-section">
+    <div class="container support-panel">
+        <div><div class="section-kicker">Need assistance?</div><h2 class="section-title">Estamos<br><em>conectados.</em></h2><p class="section-description">¿Quieres conocer Felbot, adquirir un plan o necesitas ayuda? Escríbenos por nuestros canales oficiales.</p></div>
+        <div class="support-actions"><a class="btn btn-primary" href="https://wa.me/573117354305" target="_blank" rel="noopener noreferrer">Hablar por WhatsApp ↗</a><a class="btn btn-secondary" href="https://whatsapp.com/channel/0029Va90zAnIHphOuO8Msp3A" target="_blank" rel="noopener noreferrer">Canal oficial ↗</a><a class="btn btn-secondary" href="https://instagram.com/fxzlp7_" target="_blank" rel="noopener noreferrer">Instagram ↗</a></div>
+    </div>
 </section>
 
 <!-- COMANDOS -->
