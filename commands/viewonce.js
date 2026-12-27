@@ -1,7 +1,7 @@
 const { downloadContentFromMessage } = require('@whiskeysockets/baileys');
+const store = require('../lib/lightweight_store');
 
-// Solo se desenvuelven contenedores normales de WhatsApp.
-// Los mensajes view-once se detectan y se rechazan respetando su privacidad.
+// Desenvuelve solo contenedores normales; nunca abre mensajes view-once.
 function unwrapQuotedContent(content) {
     let current = content;
 
@@ -42,7 +42,7 @@ function getQuotedMedia(content) {
 
 async function downloadMedia(media, mediaType) {
     if (!media || (!media.url && !media.directPath)) {
-        throw new Error('El mensaje citado no contiene una referencia descargable.');
+        throw new Error('El mensaje no contiene una referencia descargable.');
     }
 
     const stream = await downloadContentFromMessage(media, mediaType);
@@ -75,7 +75,28 @@ async function viewonceCommand(sock, chatId, message) {
         return;
     }
 
-    const target = getQuotedMedia(quotedRaw);
+    // El objeto citado puede venir recortado. Primero buscamos el mensaje
+    // original en el almacén ligero usando stanzaId; luego usamos el citado.
+    let sourceContent = quotedRaw;
+    const stanzaId = contextInfo?.stanzaId;
+
+    if (stanzaId && typeof store.loadMessage === 'function') {
+        try {
+            const storedMessage = await store.loadMessage(chatId, stanzaId);
+            if (storedMessage?.message) {
+                sourceContent = storedMessage.message;
+            }
+        } catch (lookupError) {
+            console.warn('[VIEWONCE] No se pudo consultar el mensaje guardado:', lookupError?.message || lookupError);
+        }
+    }
+
+    let target = getQuotedMedia(sourceContent);
+
+    // Si el almacén no tenía el mensaje completo, probamos el contenido citado.
+    if (!target && sourceContent !== quotedRaw) {
+        target = getQuotedMedia(quotedRaw);
+    }
 
     if (target?.isViewOnce) {
         await sock.sendMessage(chatId, {
@@ -86,7 +107,7 @@ async function viewonceCommand(sock, chatId, message) {
 
     if (!target) {
         await sock.sendMessage(chatId, {
-            text: '❌ El mensaje citado no contiene una foto o video compatible.'
+            text: '❌ No encontré una foto o video normal en el mensaje citado. Comprueba que el mensaje original siga en el historial del bot.'
         }, { quoted: message });
         return;
     }
@@ -116,7 +137,7 @@ async function viewonceCommand(sock, chatId, message) {
     } catch (error) {
         console.error('[VIEWONCE] Error al reenviar multimedia:', error);
         await sock.sendMessage(chatId, {
-            text: '❌ No pude descargar esa foto o video. Puede que el archivo ya no esté disponible o que WhatsApp haya rechazado la descarga. Intenta con otro archivo.'
+            text: '❌ No pude descargar esa foto o video. Puede que el archivo ya no esté disponible o que WhatsApp haya rechazado la descarga.'
         }, { quoted: message });
     }
 }
