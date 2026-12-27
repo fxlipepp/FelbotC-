@@ -1,42 +1,48 @@
 const { downloadContentFromMessage } = require('@whiskeysockets/baileys');
 
-/**
- * Desenvuelve los contenedores que Baileys usa para mensajes citados.
- * Los mensajes de una sola visualización vienen dentro de viewOnceMessage,
- * viewOnceMessageV2 o viewOnceMessageV2Extension.
- */
+// Solo se desenvuelven contenedores normales de WhatsApp.
+// Los mensajes view-once se detectan y se rechazan respetando su privacidad.
 function unwrapQuotedContent(content) {
     let current = content;
 
     for (let i = 0; i < 10 && current; i++) {
+        if (
+            current.viewOnceMessage ||
+            current.viewOnceMessageV2 ||
+            current.viewOnceMessageV2Extension
+        ) {
+            return { isViewOnce: true };
+        }
+
         const next =
             current.ephemeralMessage?.message ||
-            current.documentWithCaptionMessage?.message ||
-            current.viewOnceMessage?.message ||
-            current.viewOnceMessageV2?.message ||
-            current.viewOnceMessageV2Extension?.message;
+            current.documentWithCaptionMessage?.message;
 
         if (!next) break;
         current = next;
     }
 
-    return current || {};
+    return { content: current || {}, isViewOnce: false };
 }
 
-function getViewOnceMedia(content) {
-    const quoted = unwrapQuotedContent(content);
+function getQuotedMedia(content) {
+    const unwrapped = unwrapQuotedContent(content);
+    if (unwrapped.isViewOnce) return { isViewOnce: true };
+
+    const quoted = unwrapped.content;
     if (quoted.imageMessage) {
         return { media: quoted.imageMessage, mediaType: 'image' };
     }
     if (quoted.videoMessage) {
         return { media: quoted.videoMessage, mediaType: 'video' };
     }
+
     return null;
 }
 
 async function downloadMedia(media, mediaType) {
     if (!media || (!media.url && !media.directPath)) {
-        throw new Error('El mensaje no contiene multimedia descargable.');
+        throw new Error('El mensaje citado no contiene una referencia descargable.');
     }
 
     const stream = await downloadContentFromMessage(media, mediaType);
@@ -48,7 +54,7 @@ async function downloadMedia(media, mediaType) {
 
     const buffer = Buffer.concat(chunks);
     if (!buffer.length) {
-        throw new Error('La descarga terminó sin contenido multimedia.');
+        throw new Error('WhatsApp no devolvió datos multimedia.');
     }
 
     return buffer;
@@ -64,12 +70,20 @@ async function viewonceCommand(sock, chatId, message) {
 
     if (!quotedRaw) {
         await sock.sendMessage(chatId, {
-            text: '⚠️ Responde directamente a una foto o video de visualización única con *.viewonce* o *.vv*.'
+            text: '⚠️ Responde a una foto o video normal con *.viewonce* o *.vv* para reenviarlo.'
         }, { quoted: message });
         return;
     }
 
-    const target = getViewOnceMedia(quotedRaw);
+    const target = getQuotedMedia(quotedRaw);
+
+    if (target?.isViewOnce) {
+        await sock.sendMessage(chatId, {
+            text: '🔒 Ese contenido fue enviado como visualización única. Pídele a quien lo envió que lo comparta como foto o video normal.'
+        }, { quoted: message });
+        return;
+    }
+
     if (!target) {
         await sock.sendMessage(chatId, {
             text: '❌ El mensaje citado no contiene una foto o video compatible.'
@@ -100,13 +114,13 @@ async function viewonceCommand(sock, chatId, message) {
             react: { text: '✅', key: message.key }
         });
     } catch (error) {
-        console.error('[VIEWONCE] No se pudo recuperar el multimedia:', error);
+        console.error('[VIEWONCE] Error al reenviar multimedia:', error);
         await sock.sendMessage(chatId, {
-            text: '❌ No pude recuperar ese archivo. Es posible que WhatsApp ya no tenga disponible el contenido multimedia.'
+            text: '❌ No pude descargar esa foto o video. Puede que el archivo ya no esté disponible o que WhatsApp haya rechazado la descarga. Intenta con otro archivo.'
         }, { quoted: message });
     }
 }
 
 module.exports = viewonceCommand;
 module.exports.unwrapQuotedContent = unwrapQuotedContent;
-module.exports.getViewOnceMedia = getViewOnceMedia;
+module.exports.getQuotedMedia = getQuotedMedia;
