@@ -1,7 +1,10 @@
 const { downloadContentFromMessage } = require('@whiskeysockets/baileys');
 const store = require('../lib/lightweight_store');
 
-// Desenvuelve solo contenedores normales; nunca abre mensajes view-once.
+const CREDIT = '> 🔓 Recuperado por: FELBOT 夜';
+
+// Desenvuelve contenedores normales. Los mensajes de visualización única
+// se identifican y rechazan; nunca se intenta extraer su contenido.
 function unwrapQuotedContent(content) {
     let current = content;
 
@@ -11,7 +14,7 @@ function unwrapQuotedContent(content) {
             current.viewOnceMessageV2 ||
             current.viewOnceMessageV2Extension
         ) {
-            return { isViewOnce: true };
+            return { isViewOnce: true, content: current };
         }
 
         const next =
@@ -36,13 +39,29 @@ function getQuotedMedia(content) {
     if (quoted.videoMessage) {
         return { media: quoted.videoMessage, mediaType: 'video' };
     }
+    if (quoted.audioMessage) {
+        return { media: quoted.audioMessage, mediaType: 'audio' };
+    }
 
     return null;
 }
 
+function getContextInfo(message) {
+    const content = message?.message || {};
+    return (
+        content.extendedTextMessage?.contextInfo ||
+        content.imageMessage?.contextInfo ||
+        content.videoMessage?.contextInfo ||
+        content.audioMessage?.contextInfo ||
+        content.documentMessage?.contextInfo ||
+        content.documentWithCaptionMessage?.message?.extendedTextMessage?.contextInfo ||
+        null
+    );
+}
+
 async function downloadMedia(media, mediaType) {
     if (!media || (!media.url && !media.directPath)) {
-        throw new Error('El mensaje no contiene una referencia descargable.');
+        throw new Error('El mensaje citado no contiene una referencia descargable.');
     }
 
     const stream = await downloadContentFromMessage(media, mediaType);
@@ -61,28 +80,24 @@ async function downloadMedia(media, mediaType) {
 }
 
 async function viewonceCommand(sock, chatId, message) {
-    const contextInfo =
-        message?.message?.extendedTextMessage?.contextInfo ||
-        message?.message?.imageMessage?.contextInfo ||
-        message?.message?.videoMessage?.contextInfo;
-
+    const contextInfo = getContextInfo(message);
     const quotedRaw = contextInfo?.quotedMessage;
 
     if (!quotedRaw) {
         await sock.sendMessage(chatId, {
-            text: '⚠️ Responde a una foto o video normal con *.viewonce* o *.vv* para reenviarlo.'
+            text: '⚠️ Responde a una foto, video o nota de voz normal con *.ver*, *.vv* o *.viewonce*.'
         }, { quoted: message });
         return;
     }
 
-    // El objeto citado puede venir recortado. Primero buscamos el mensaje
-    // original en el almacén ligero usando stanzaId; luego usamos el citado.
+    // Recupera el mensaje completo del almacén cuando esté disponible.
     let sourceContent = quotedRaw;
     const stanzaId = contextInfo?.stanzaId;
+    const remoteJid = contextInfo?.remoteJid || chatId;
 
     if (stanzaId && typeof store.loadMessage === 'function') {
         try {
-            const storedMessage = await store.loadMessage(chatId, stanzaId);
+            const storedMessage = await store.loadMessage(remoteJid, stanzaId);
             if (storedMessage?.message) {
                 sourceContent = storedMessage.message;
             }
@@ -93,21 +108,21 @@ async function viewonceCommand(sock, chatId, message) {
 
     let target = getQuotedMedia(sourceContent);
 
-    // Si el almacén no tenía el mensaje completo, probamos el contenido citado.
+    // Si el almacén no tiene el mensaje, intenta con el objeto citado.
     if (!target && sourceContent !== quotedRaw) {
         target = getQuotedMedia(quotedRaw);
     }
 
     if (target?.isViewOnce) {
         await sock.sendMessage(chatId, {
-            text: '🔒 Ese contenido fue enviado como visualización única. Pídele a quien lo envió que lo comparta como foto o video normal.'
+            text: '🔒 Ese contenido fue enviado como visualización única. Pídele a quien lo envió que lo comparta como foto, video o audio normal.'
         }, { quoted: message });
         return;
     }
 
     if (!target) {
         await sock.sendMessage(chatId, {
-            text: '❌ No encontré una foto o video normal en el mensaje citado. Comprueba que el mensaje original siga en el historial del bot.'
+            text: '❌ No encontré una foto, video o nota de voz normal en el mensaje citado.'
         }, { quoted: message });
         return;
     }
@@ -119,25 +134,40 @@ async function viewonceCommand(sock, chatId, message) {
 
         const { media, mediaType } = target;
         const buffer = await downloadMedia(media, mediaType);
-        const caption = media.caption || '';
 
-        const payload = mediaType === 'image'
-            ? { image: buffer, caption }
-            : {
-                video: buffer,
-                caption,
-                mimetype: media.mimetype || 'video/mp4',
-                ...(media.gifPlayback ? { gifPlayback: true } : {})
-            };
+        if (mediaType === 'audio') {
+            await sock.sendMessage(chatId, {
+                audio: buffer,
+                mimetype: media.mimetype || 'audio/mpeg',
+                ptt: Boolean(media.ptt)
+            }, { quoted: message });
 
-        await sock.sendMessage(chatId, payload, { quoted: message });
+            await sock.sendMessage(chatId, {
+                text: CREDIT
+            }, { quoted: message });
+        } else {
+            const originalCaption = media.caption || '';
+            const caption = [originalCaption, CREDIT].filter(Boolean).join('\n\n');
+
+            const payload = mediaType === 'image'
+                ? { image: buffer, caption }
+                : {
+                    video: buffer,
+                    caption,
+                    mimetype: media.mimetype || 'video/mp4',
+                    ...(media.gifPlayback ? { gifPlayback: true } : {})
+                };
+
+            await sock.sendMessage(chatId, payload, { quoted: message });
+        }
+
         await sock.sendMessage(chatId, {
             react: { text: '✅', key: message.key }
         });
     } catch (error) {
         console.error('[VIEWONCE] Error al reenviar multimedia:', error);
         await sock.sendMessage(chatId, {
-            text: '❌ No pude descargar esa foto o video. Puede que el archivo ya no esté disponible o que WhatsApp haya rechazado la descarga.'
+            text: '❌ No pude descargar ese archivo. Puede que ya no esté disponible o que WhatsApp haya rechazado la descarga.'
         }, { quoted: message });
     }
 }
