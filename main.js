@@ -2262,9 +2262,10 @@ break
                 await stickerTelegramCommand(sock, chatId, message);
                 break;
 
-            case userMessage === '.vv' || userMessage === '.ver':
+            case userMessage === '.viewonce' || userMessage === '.vv' || userMessage === '.ver':
                 if (await economyCommandLocked(sock, chatId, senderId, message, 'vv')) break;
                 await viewOnceCommand(sock, chatId, message);
+                commandExecuted = true;
                 break;
             case userMessage === '.clearsession' || userMessage === '.clearsesi':
                 await clearSessionCommand(sock, chatId, message);
