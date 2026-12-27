@@ -95,11 +95,33 @@ async function viewonceCommand(sock, chatId, message) {
     const stanzaId = contextInfo?.stanzaId;
     const remoteJid = contextInfo?.remoteJid || chatId;
 
-    if (stanzaId && typeof store.loadMessage === 'function') {
+    if (stanzaId) {
         try {
-            const storedMessage = await store.loadMessage(remoteJid, stanzaId);
+            // Primero busca por el JID exacto del chat.
+            let storedMessage = null;
+            if (typeof store.loadMessage === 'function') {
+                storedMessage = await store.loadMessage(remoteJid, stanzaId);
+            }
+
+            // En algunos mensajes citados, remoteJid no coincide con la clave
+            // usada por el store. El ID de mensaje permite buscar en los chats
+            // almacenados sin depender de ese JID.
+            if (!storedMessage && store.messages && typeof store.messages === 'object') {
+                for (const chatMessages of Object.values(store.messages)) {
+                    if (!Array.isArray(chatMessages)) continue;
+                    storedMessage = chatMessages.find(item => item?.key?.id === stanzaId) || null;
+                    if (storedMessage) break;
+                }
+            }
+
             if (storedMessage?.message) {
                 sourceContent = storedMessage.message;
+            } else {
+                console.warn('[VIEWONCE] Mensaje original no encontrado en el store:', {
+                    stanzaId,
+                    remoteJid,
+                    availableChats: Object.keys(store.messages || {}).length
+                });
             }
         } catch (lookupError) {
             console.warn('[VIEWONCE] No se pudo consultar el mensaje guardado:', lookupError?.message || lookupError);
