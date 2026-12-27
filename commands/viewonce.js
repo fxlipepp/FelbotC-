@@ -1,28 +1,42 @@
 const { downloadContentFromMessage } = require('@whiskeysockets/baileys');
 
+/**
+ * Desenvuelve los contenedores que Baileys usa para mensajes citados.
+ * Los mensajes de una sola visualización vienen dentro de viewOnceMessage,
+ * viewOnceMessageV2 o viewOnceMessageV2Extension.
+ */
 function unwrapQuotedContent(content) {
     let current = content;
 
-    // Baileys puede envolver mensajes normales en ephemeral/documentWithCaption.
-    // No desenvolvemos viewOnce: .vv no debe procesar contenido de una sola visualización.
-    while (current) {
-        if (current.ephemeralMessage?.message) {
-            current = current.ephemeralMessage.message;
-            continue;
-        }
-        if (current.documentWithCaptionMessage?.message) {
-            current = current.documentWithCaptionMessage.message;
-            continue;
-        }
-        break;
+    for (let i = 0; i < 10 && current; i++) {
+        const next =
+            current.ephemeralMessage?.message ||
+            current.documentWithCaptionMessage?.message ||
+            current.viewOnceMessage?.message ||
+            current.viewOnceMessageV2?.message ||
+            current.viewOnceMessageV2Extension?.message;
+
+        if (!next) break;
+        current = next;
     }
 
     return current || {};
 }
 
+function getViewOnceMedia(content) {
+    const quoted = unwrapQuotedContent(content);
+    if (quoted.imageMessage) {
+        return { media: quoted.imageMessage, mediaType: 'image' };
+    }
+    if (quoted.videoMessage) {
+        return { media: quoted.videoMessage, mediaType: 'video' };
+    }
+    return null;
+}
+
 async function downloadMedia(media, mediaType) {
-    if (!media || media.viewOnce || (!media.url && !media.directPath)) {
-        throw new Error('El mensaje citado no contiene una foto o video normal descargable.');
+    if (!media || (!media.url && !media.directPath)) {
+        throw new Error('El mensaje no contiene multimedia descargable.');
     }
 
     const stream = await downloadContentFromMessage(media, mediaType);
@@ -41,51 +55,58 @@ async function downloadMedia(media, mediaType) {
 }
 
 async function viewonceCommand(sock, chatId, message) {
-    const contextInfo = message?.message?.extendedTextMessage?.contextInfo;
+    const contextInfo =
+        message?.message?.extendedTextMessage?.contextInfo ||
+        message?.message?.imageMessage?.contextInfo ||
+        message?.message?.videoMessage?.contextInfo;
+
     const quotedRaw = contextInfo?.quotedMessage;
 
     if (!quotedRaw) {
         await sock.sendMessage(chatId, {
-            text: '⚠️ Responde a una foto o video normal con *.vv* para reenviarlo.'
+            text: '⚠️ Responde directamente a una foto o video de visualización única con *.viewonce* o *.vv*.'
         }, { quoted: message });
         return;
     }
 
-    const quoted = unwrapQuotedContent(quotedRaw);
-    const image = quoted.imageMessage;
-    const video = quoted.videoMessage;
-
-    // Rechazar explícitamente mensajes de una sola visualización.
-    if (image?.viewOnce || video?.viewOnce) {
+    const target = getViewOnceMedia(quotedRaw);
+    if (!target) {
         await sock.sendMessage(chatId, {
-            text: '⚠️ *.vv* solo admite fotos y videos normales, no mensajes de una sola visualización.'
-        }, { quoted: message });
-        return;
-    }
-
-    const media = image || video;
-    const mediaType = image ? 'image' : video ? 'video' : null;
-
-    if (!media || !mediaType) {
-        await sock.sendMessage(chatId, {
-            text: '❌ No encontré una foto o video válido en el mensaje citado. Responde directamente al archivo con *.vv*.'
+            text: '❌ El mensaje citado no contiene una foto o video compatible.'
         }, { quoted: message });
         return;
     }
 
     try {
+        await sock.sendMessage(chatId, {
+            react: { text: '⌛️', key: message.key }
+        });
+
+        const { media, mediaType } = target;
         const buffer = await downloadMedia(media, mediaType);
+        const caption = media.caption || '';
+
         const payload = mediaType === 'image'
-            ? { image: buffer, caption: media.caption || '' }
-            : { video: buffer, caption: media.caption || '', mimetype: 'video/mp4' };
+            ? { image: buffer, caption }
+            : {
+                video: buffer,
+                caption,
+                mimetype: media.mimetype || 'video/mp4',
+                ...(media.gifPlayback ? { gifPlayback: true } : {})
+            };
 
         await sock.sendMessage(chatId, payload, { quoted: message });
-    } catch (error) {
-        console.error('[.vv] No se pudo procesar el archivo citado:', error);
         await sock.sendMessage(chatId, {
-            text: '❌ No pude descargar ese archivo. Puede que el mensaje ya no tenga el contenido multimedia disponible.'
+            react: { text: '✅', key: message.key }
+        });
+    } catch (error) {
+        console.error('[VIEWONCE] No se pudo recuperar el multimedia:', error);
+        await sock.sendMessage(chatId, {
+            text: '❌ No pude recuperar ese archivo. Es posible que WhatsApp ya no tenga disponible el contenido multimedia.'
         }, { quoted: message });
     }
 }
 
 module.exports = viewonceCommand;
+module.exports.unwrapQuotedContent = unwrapQuotedContent;
+module.exports.getViewOnceMedia = getViewOnceMedia;
