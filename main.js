@@ -644,6 +644,7 @@ async function handleMessages(sock, messageUpdate, printLog) {
     let senderId
     let isGroup
     let message
+    let userMessage = ''
 
     try {
         const { messages, type } = messageUpdate;
@@ -789,7 +790,7 @@ if (userData?.banned) {
             return senderIsOwnerOrSudo;
         };
 
-        const userMessage = (
+        userMessage = (
             message.message?.conversation?.trim() ||
             message.message?.extendedTextMessage?.text?.trim() ||
             message.message?.imageMessage?.caption?.trim() ||
