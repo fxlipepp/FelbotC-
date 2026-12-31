@@ -766,9 +766,55 @@ async function handleMessages(sock, messageUpdate, printLog) {
         }
 
         if (userData?.muted) {
-            try {
-                await sock.sendMessage(chatId, { delete: message.key });
-            } catch {}
+            // Intentar revocar el mensaje con cada identidad conocida del remitente.
+            // En fotos "ver una vez", Baileys puede entregar participant como LID
+            // mientras que el mensaje original quedó asociado al JID telefónico.
+            const deleteKeys = [];
+            const originalKey = message?.key;
+
+            if (originalKey?.id && originalKey?.remoteJid) {
+                deleteKeys.push(originalKey);
+
+                if (isGroup) {
+                    for (const participantId of moderationIds) {
+                        if (
+                            participantId &&
+                            participantId !== originalKey.participant &&
+                            (participantId.endsWith('@lid') || participantId.endsWith('@s.whatsapp.net'))
+                        ) {
+                            deleteKeys.push({
+                                ...originalKey,
+                                fromMe: false,
+                                participant: participantId
+                            });
+                        }
+                    }
+                }
+            }
+
+            let messageDeleted = false;
+            for (const deleteKey of deleteKeys) {
+                try {
+                    await sock.sendMessage(chatId, { delete: deleteKey });
+                    messageDeleted = true;
+                    break;
+                } catch (deleteError) {
+                    console.warn(
+                        '[MUTE] No se pudo eliminar el mensaje con esta identidad:',
+                        deleteKey?.participant || deleteKey?.remoteJid,
+                        deleteError?.message || deleteError
+                    );
+                }
+            }
+
+            if (!messageDeleted) {
+                console.error(
+                    '[MUTE] El mensaje de un usuario muteado no se pudo eliminar:',
+                    chatId,
+                    originalKey?.id,
+                    [...moderationIds]
+                );
+            }
             return;
         }
 
