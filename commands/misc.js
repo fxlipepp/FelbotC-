@@ -22,23 +22,28 @@ async function getQuotedOrOwnImageUrl(sock, message) {
         return await uploadImage(buffer);
     }
 
-    // 3) Mentioned or replied participant avatar
-    let targetJid;
+    // 3) Avatar del usuario mencionado, citado o autor del comando.
+    // En grupos no se debe usar remoteJid (es el ID del grupo, no el usuario).
     const ctx = message.message?.extendedTextMessage?.contextInfo;
-    if (ctx?.mentionedJid?.length > 0) {
-        targetJid = ctx.mentionedJid[0];
-    } else if (ctx?.participant) {
-        targetJid = ctx.participant;
-    } else {
-        targetJid = message.key.participant || message.key.remoteJid;
+    const candidates = [
+        ctx?.mentionedJid?.[0],
+        ctx?.participantAlt,
+        ctx?.participant,
+        message.key?.participantAlt,
+        message.key?.participant,
+        message.key?.remoteJid?.endsWith('@s.whatsapp.net') ? message.key.remoteJid : null
+    ].filter((jid, index, all) => jid && all.indexOf(jid) === index);
+
+    for (const targetJid of candidates) {
+        try {
+            const url = await sock.profilePictureUrl(targetJid, 'image');
+            if (url) return url;
+        } catch (error) {
+            console.warn('[MISC] No se pudo obtener foto de perfil para', targetJid, error?.message || error);
+        }
     }
 
-    try {
-        const url = await sock.profilePictureUrl(targetJid, 'image');
-        return url;
-    } catch {
-        return 'https://i.imgur.com/2wzGhpF.png';
-    }
+    return 'https://i.imgur.com/2wzGhpF.png';
 }
 
 async function handleHeart(sock, chatId, message) {
