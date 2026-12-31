@@ -48,7 +48,7 @@ async function unbanCommand(sock, chatId, message) {
             }, { quoted: message })
         }
 
-        if (!isSenderAdmin && !message.key.fromMe) {
+        if (!isSenderAdmin && !message.key.fromMe && !ownerUsedCommand) {
             return await sock.sendMessage(chatId, {
                 text: '❌ Solo los administradores pueden usar este comando.'
             }, { quoted: message })
