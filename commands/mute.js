@@ -1,3 +1,17 @@
+const settings = require('../settings')
+
+function normalizeOwnerId(id = '') {
+   return String(id).split(':')[0].split('@')[0].trim()
+}
+
+function isRealOwner(senderId, message) {
+   const ownerNumber = normalizeOwnerId(settings.ownerNumber || settings.OWNER_NUMBER)
+   const ownerLid = normalizeOwnerId(settings.ownerLid)
+   const senderIds = [senderId, message?.key?.participant, message?.key?.participantAlt, message?.key?.remoteJid, message?.key?.remoteJidAlt]
+      .filter(Boolean).map(normalizeOwnerId)
+   return senderIds.some(id => (ownerNumber && id === ownerNumber) || (ownerLid && id === ownerLid))
+}
+
 // commands/mute.js
 
 const User = require('../models/User')
@@ -20,6 +34,8 @@ async function muteCommand(sock, chatId, senderId, message) {
       }, { quoted: message })
    }
 
+   const ownerUsedCommand = isRealOwner(senderId, message)
+
    const { isSenderAdmin, isBotAdmin } = await isAdmin(sock, chatId, senderId)
 
    if (!isBotAdmin) {
@@ -28,7 +44,7 @@ async function muteCommand(sock, chatId, senderId, message) {
       }, { quoted: message })
    }
 
-   if (!isSenderAdmin) {
+   if (!isSenderAdmin && !ownerUsedCommand) {
       return sock.sendMessage(chatId, {
          text: '🚫 Solo administradores pueden usar este comando.'
       }, { quoted: message })
@@ -105,6 +121,7 @@ async function muteCommand(sock, chatId, senderId, message) {
    }
 
    userData.muted = true
+   userData.ownerMuted = ownerUsedCommand
    await userData.save()
 
    await sock.sendMessage(chatId, {
