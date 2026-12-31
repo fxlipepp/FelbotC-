@@ -122,8 +122,8 @@ async function banCommand(sock, chatId, message) {
 
         return await sock.sendMessage(chatId, {
             text: userData.ownerBanned
-                ? `🔒 El usuario ya está baneado y su ban está protegido por el owner.\\n\\n👤 @${userToBan.split('@')[0]}`
-                : `⚠️ El usuario ya está baneado.\\n\\n👤 @${userToBan.split('@')[0]}`,
+                ? `🔒 El usuario ya está baneado y su ban está protegido por el owner.\n\n👤 @${userToBan.split('@')[0]}`
+                : `⚠️ El usuario ya está baneado.\n\n👤 @${userToBan.split('@')[0]}`,
             mentions: [userToBan]
         }, { quoted: message })
     }
@@ -138,8 +138,8 @@ async function banCommand(sock, chatId, message) {
 
     await sock.sendMessage(chatId, {
         text: ownerUsedCommand
-            ? `🔒 Usuario baneado y protegido por el owner.\\n\\n👤 Usuario:\\n@${userToBan.split('@')[0]}\\n\\n🤖 Nadie podrá desbanearlo excepto el owner.`
-            : `🚫 Usuario baneado correctamente.\\n\\n👤 Usuario:\\n@${userToBan.split('@')[0]}\\n\\n🤖 El bot ignorará sus comandos.`,
+            ? `🔒 Usuario baneado y protegido por el owner.\n\n👤 Usuario:\n@${userToBan.split('@')[0]}\n\n🤖 Nadie podrá desbanearlo excepto el owner.`
+            : `🚫 Usuario baneado correctamente.\n\n👤 Usuario:\n@${userToBan.split('@')[0]}\n\n🤖 El bot ignorará sus comandos.`,
         mentions: [userToBan]
     }, { quoted: message })
 }
