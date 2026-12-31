@@ -94,14 +94,14 @@ async function unbanCommand(sock, chatId, message) {
 
     if (!userData) {
         return await sock.sendMessage(chatId, {
-            text: `⚠️ El usuario no existe en la base de datos.\\n\\n👤 @${userToUnban.split('@')[0]}`,
+            text: `⚠️ El usuario no existe en la base de datos.\n\n👤 @${userToUnban.split('@')[0]}`,
             mentions: [userToUnban]
         }, { quoted: message })
     }
 
     if (!userData.banned) {
         return await sock.sendMessage(chatId, {
-            text: `⚠️ El usuario no está baneado.\\n\\n👤 @${userToUnban.split('@')[0]}`,
+            text: `⚠️ El usuario no está baneado.\n\n👤 @${userToUnban.split('@')[0]}`,
             mentions: [userToUnban]
         }, { quoted: message })
     }
@@ -109,7 +109,7 @@ async function unbanCommand(sock, chatId, message) {
     // Un ban realizado por el owner solo puede ser retirado por el owner.
     if (userData.ownerBanned && !ownerUsedCommand) {
         return await sock.sendMessage(chatId, {
-            text: `🔒 Este usuario fue baneado por el owner.\\n\\nSolo el owner puede quitarle el ban.\\n👤 @${userToUnban.split('@')[0]}`,
+            text: `🔒 Este usuario fue baneado por el owner.\n\nSolo el owner puede quitarle el ban.\n👤 @${userToUnban.split('@')[0]}`,
             mentions: [userToUnban]
         }, { quoted: message })
     }
@@ -119,7 +119,7 @@ async function unbanCommand(sock, chatId, message) {
     await userData.save()
 
     await sock.sendMessage(chatId, {
-        text: `✅ Usuario desbaneado correctamente.\\n\\n👤 Usuario:\\n@${userToUnban.split('@')[0]}\\n\\n🤖 Ahora puede usar comandos nuevamente.`,
+        text: `✅ Usuario desbaneado correctamente.\n\n👤 Usuario:\n@${userToUnban.split('@')[0]}\n\n🤖 Ahora puede usar comandos nuevamente.`,
         mentions: [userToUnban]
     }, { quoted: message })
 }
