@@ -702,27 +702,79 @@ async function handleMessages(sock, messageUpdate, printLog) {
             return;
         }
 
-        // One lightweight DB lookup for moderation state instead of two queries.
-        const userData = await User.findOne({ userId: senderId }).select('muted banned').lean()
+        // Resolver todas las identidades posibles del remitente (JID/LID/PN).
+        // Baileys puede entregar un identificador distinto según el tipo de mensaje.
+        const normalizeModerationJid = value =>
+            String(value || '').replace(/:[^@]+(?=@)/, '').trim();
+
+        const moderationIds = new Set([
+            senderId,
+            message?.key?.participant,
+            message?.participant,
+            message?.key?.participantAlt,
+            message?.participantAlt,
+            message?.key?.remoteJidAlt
+        ].filter(Boolean).map(normalizeModerationJid));
+
+        if (!isGroup && chatId) moderationIds.add(normalizeModerationJid(chatId));
+
+        let userData = await User.findOne({
+            userId: { $in: [...moderationIds] }
+        }).select('muted banned').lean();
+
+        // En grupos, asociar JID y LID usando los participantes oficiales del grupo.
+        // Esto cubre mensajes multimedia cuando su identificador no coincide con el
+        // que quedó guardado al ejecutar .mute.
+        if (!userData?.muted && !userData?.banned && isGroup && moderationIds.size) {
+            try {
+                const metadata = await sock.groupMetadata(chatId);
+                const normalizeBareId = value =>
+                    normalizeModerationJid(value).split('@')[0];
+
+                const senderBareIds = new Set([...moderationIds].map(normalizeBareId));
+                const participant = metadata?.participants?.find(item => {
+                    const participantIds = [
+                        item?.id,
+                        item?.jid,
+                        item?.lid,
+                        item?.phoneNumber
+                    ].filter(Boolean);
+
+                    return participantIds.some(id =>
+                        moderationIds.has(normalizeModerationJid(id)) ||
+                        senderBareIds.has(normalizeBareId(id))
+                    );
+                });
+
+                if (participant) {
+                    for (const id of [
+                        participant.id,
+                        participant.jid,
+                        participant.lid,
+                        participant.phoneNumber
+                    ]) {
+                        if (id) moderationIds.add(normalizeModerationJid(id));
+                    }
+
+                    userData = await User.findOne({
+                        userId: { $in: [...moderationIds] }
+                    }).select('muted banned').lean();
+                }
+            } catch (identityError) {
+                console.error('[MODERATION] No se pudo resolver JID/LID del participante:', identityError?.message || identityError);
+            }
+        }
 
         if (userData?.muted) {
+            try {
+                await sock.sendMessage(chatId, { delete: message.key });
+            } catch {}
+            return;
+        }
 
-    // opcional: borrar mensaje
-    try {
-        await sock.sendMessage(chatId, {
-            delete: message.key
-        })
-    } catch {}
-
-    return
-}
-
-        //Ban
-        message.key.participant || message.key.remoteJid
-
-if (userData?.banned) {
-   return
-}
+        if (userData?.banned) {
+            return;
+        }
 
         // Read native-flow responses from the message that contains the click.
         const buttonId = getButtonId(messageContent);
