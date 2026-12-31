@@ -114,8 +114,15 @@ async function muteCommand(sock, chatId, senderId, message) {
    }
 
    if (userData.muted) {
+      if (ownerUsedCommand && !userData.ownerMuted) {
+         userData.ownerMuted = true
+         await userData.save()
+      }
+
       return sock.sendMessage(chatId, {
-         text: `⚠️ @${targetNumber} ya está muteado.`,
+         text: userData.ownerMuted
+            ? `🔒 @${targetNumber} ya está muteado y protegido por el owner.`
+            : `⚠️ @${targetNumber} ya está muteado.`,
          mentions: [user]
       }, { quoted: message })
    }
