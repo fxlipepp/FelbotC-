@@ -13,6 +13,12 @@ const userSchema = new mongoose.Schema({
       default: false
    },
 
+   // Los bans aplicados por el owner solo pueden ser retirados por el owner.
+   ownerBanned: {
+      type: Boolean,
+      default: false
+   },
+
    muted: {
       type: Boolean,
       default: false
