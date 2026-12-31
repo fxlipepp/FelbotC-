@@ -1,3 +1,17 @@
+const settings = require('../settings')
+
+function normalizeOwnerId(id = '') {
+   return String(id).split(':')[0].split('@')[0].trim()
+}
+
+function isRealOwner(senderId, message) {
+   const ownerNumber = normalizeOwnerId(settings.ownerNumber || settings.OWNER_NUMBER)
+   const ownerLid = normalizeOwnerId(settings.ownerLid)
+   const senderIds = [senderId, message?.key?.participant, message?.key?.participantAlt, message?.key?.remoteJid, message?.key?.remoteJidAlt]
+      .filter(Boolean).map(normalizeOwnerId)
+   return senderIds.some(id => (ownerNumber && id === ownerNumber) || (ownerLid && id === ownerLid))
+}
+
 // commands/unmute.js
 
 const User = require('../models/User')
@@ -11,6 +25,8 @@ async function unmuteCommand(sock, chatId, senderId, message) {
       }, { quoted: message })
    }
 
+   const ownerUsedCommand = isRealOwner(senderId, message)
+
    const { isSenderAdmin, isBotAdmin } = await isAdmin(sock, chatId, senderId)
 
    if (!isBotAdmin) {
@@ -19,7 +35,7 @@ async function unmuteCommand(sock, chatId, senderId, message) {
       }, { quoted: message })
    }
 
-   if (!isSenderAdmin) {
+   if (!isSenderAdmin && !ownerUsedCommand) {
       return sock.sendMessage(chatId, {
          text: '🚫 Solo administradores pueden usar este comando.'
       }, { quoted: message })
@@ -50,6 +66,12 @@ async function unmuteCommand(sock, chatId, senderId, message) {
 
    let userData = await User.findOne({ userId: user })
 
+   if (!userData) {
+      const metadata = await sock.groupMetadata(chatId)
+      const participant = metadata.participants?.find(item => item.id === user || item.phoneNumber === user || item.lid === user)
+      if (participant?.lid) userData = await User.findOne({ userId: participant.lid })
+   }
+
    if (!userData || !userData.muted) {
       return sock.sendMessage(chatId, {
          text: `⚠️ @${targetNumber} no está muteado.`,
@@ -57,7 +79,15 @@ async function unmuteCommand(sock, chatId, senderId, message) {
       }, { quoted: message })
    }
 
+   if (userData.ownerMuted && !ownerUsedCommand) {
+      return sock.sendMessage(chatId, {
+         text: `🔒 Este usuario fue muteado por el owner.\nSolo el owner puede desmutearlo.\n\n👤 @${targetNumber}`,
+         mentions: [user]
+      }, { quoted: message })
+   }
+
    userData.muted = false
+   userData.ownerMuted = false
    await userData.save()
 
    await sock.sendMessage(chatId, {
