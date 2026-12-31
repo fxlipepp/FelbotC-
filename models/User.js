@@ -24,6 +24,12 @@ const userSchema = new mongoose.Schema({
       default: false
    },
 
+   // Los mutes aplicados por el owner solo pueden ser retirados por el owner.
+   ownerMuted: {
+      type: Boolean,
+      default: false
+   },
+
    protected: {
       type: Boolean,
       default: false
