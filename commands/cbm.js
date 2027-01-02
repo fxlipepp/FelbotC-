@@ -153,7 +153,7 @@ async function cbmCommand(sock, chatId, senderId, message) {
   }
 
   const carousel = new Carousel(sock)
-    .setBody('')
+    .setBody('୨ৎ 𝘽𝙀𝙎𝘼𝙍 • 𝘾𝙊𝙂𝙀𝙍 • 𝙈𝘼𝙏𝘼𝙍')
     .addCard(cards);
 
   await carousel.send(chatId, { quoted: message });
