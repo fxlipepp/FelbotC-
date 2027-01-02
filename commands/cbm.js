@@ -38,7 +38,7 @@ async function getParticipantJid(sock, participant) {
     }
   }
 
-  return candidates.find(jid => jid.endsWith('@lid')) || candidates[0] || '';
+  // Si no existe el mapeo PN, conservar el LID original: descartarlo elimina participantes del juego.\n  return candidates.find(jid => jid.endsWith('@lid')) || candidates[0] || '';
 }
 
 function participantAliases(participant) {
@@ -92,11 +92,16 @@ async function cbmCommand(sock, chatId, senderId, message) {
   const participantByJid = new Map();
   for (const participant of participants) {
     const jid = await getParticipantJid(sock, participant);
-    if (!jid || jid.endsWith('@lid')) continue;
-    participantByJid.set(jid, participant);
+    if (!jid) continue;\n    participantByJid.set(jid, participant);
   }
 
   const excludedIds = new Set([playerId, resolvedPlayerId, botId]);
+  for (const alias of participantAliases(senderParticipant || {})) excludedIds.add(alias);
+  for (const participant of participants) {
+    if (participantAliases(participant).some(alias => alias === botId)) {
+      for (const alias of participantAliases(participant)) excludedIds.add(alias);
+    }
+  }
   const unique = [...participantByJid.keys()].filter(id => !excludedIds.has(id));
 
   if (unique.length < 3) {
