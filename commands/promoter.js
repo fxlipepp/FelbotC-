@@ -57,34 +57,34 @@ async function handleSubbotCommand(sock, chatId, message, rawText, senderId) {
     }
 
     const sendGroup = async text => sock.sendMessage(chatId, { text }, { quoted: message });
-    const args = String(rawText || '').trim().split(/\\s+/).slice(1);
+    const args = String(rawText || '').trim().split(/\s+/).slice(1);
     const action = (args[0] || '').toLowerCase();
 
     if (action === 'status') {
         const status = promoterConnection.getStatus();
         await sendGroup(
-            '୨ৎ *FELBOT PROMOTER*\\n\\n' +
+            '୨ৎ *FELBOT PROMOTER*\n\n' +
             'Estado: ' + (status.connected ? '🟢 Conectado' : status.status === 'waiting_pairing' ? '🟡 Esperando vinculación' : '🔴 Desconectado') +
-            (status.number ? '\\nNúmero: +' + status.number : '') +
-            (status.lastError ? '\\nDetalle: ' + status.lastError : '')
+            (status.number ? '\nNúmero: +' + status.number : '') +
+            (status.lastError ? '\nDetalle: ' + status.lastError : '')
         );
         return;
     }
 
     if (action === 'logout') {
         await promoterConnection.logout();
-        await sendGroup('୨ৎ *FELBOT PROMOTER*\\n\\n🔴 Sesión cerrada y credenciales secundarias eliminadas de MongoDB.');
+        await sendGroup('୨ৎ *FELBOT PROMOTER*\n\n🔴 Sesión cerrada y credenciales secundarias eliminadas de MongoDB.');
         return;
     }
 
-    const phoneNumber = String(args[0] || '').replace(/\\D/g, '');
+    const phoneNumber = String(args[0] || '').replace(/\D/g, '');
     const phoneValidator = require('awesome-phonenumber');
     if (!phoneNumber || !phoneValidator('+' + phoneNumber).isValid()) {
         await sendGroup(
-            '୨ৎ *FELBOT PROMOTER*\\n\\n' +
-            'Para vincular el segundo número, usa:\\n' +
-            '*.subbot 573XXXXXXXXX*\\n\\n' +
-            '*.subbot status* — consultar estado\\n' +
+            '୨ৎ *FELBOT PROMOTER*\n\n' +
+            'Para vincular el segundo número, usa:\n' +
+            '*.subbot 573XXXXXXXXX*\n\n' +
+            '*.subbot status* — consultar estado\n' +
             '*.subbot logout* — cerrar sesión'
         );
         return;
@@ -93,17 +93,17 @@ async function handleSubbotCommand(sock, chatId, message, rawText, senderId) {
     try {
         const result = await promoterConnection.requestPairing(phoneNumber);
         if (!result.code) {
-            await sendGroup('୨ৎ *FELBOT PROMOTER*\\n\\nEstado: ' + (result.status?.connected ? '🟢 Ya está conectado.' : '🟡 El subbot está iniciando. Ejecuta *.subbot status* en unos segundos.'));
+            await sendGroup('୨ৎ *FELBOT PROMOTER*\n\nEstado: ' + (result.status?.connected ? '🟢 Ya está conectado.' : '🟡 El subbot está iniciando. Ejecuta *.subbot status* en unos segundos.'));
             return;
         }
         const formattedCode = result.code.match(/.{1,4}/g)?.join('-') || result.code;
         await sendGroup(
-            '୨ৎ *VINCULACIÓN DE FELBOT PROMOTER*\\n\\n' +
-            'Código: *' + formattedCode + '*\\n\\n' +
-            '1. Abre WhatsApp en el segundo número.\\n' +
-            '2. Entra a Dispositivos vinculados.\\n' +
-            '3. Pulsa «Vincular un dispositivo».\\n' +
-            '4. Ingresa el código.\\n\\n' +
+            '୨ৎ *VINCULACIÓN DE FELBOT PROMOTER*\n\n' +
+            'Código: *' + formattedCode + '*\n\n' +
+            '1. Abre WhatsApp en el segundo número.\n' +
+            '2. Entra a Dispositivos vinculados.\n' +
+            '3. Pulsa «Vincular un dispositivo».\n' +
+            '4. Ingresa el código.\n\n' +
             'Cuando termine, el subbot quedará guardado en MongoDB y se reconectará al reiniciar OrbitX.'
         );
     } catch (error) {
@@ -148,13 +148,13 @@ async function handleSpamCommand(sock, chatId, message, rawText, senderId) {
                 const result = await campaigns.activate(chatId, metadata?.subject || 'Grupo', senderId);
                 const promoterStatus = promoterConnection.getStatus();
                 await notifyOwner(sock,
-                    '୨ৎ *FELBOT PROMOTER*\\n\\n' +
+                    '୨ৎ *FELBOT PROMOTER*\n\n' +
                     (result.alreadyActive ? '🟡 La campaña ya estaba activa.' : '🟢 Campaña activada.') +
-                    '\\nGrupo: *' + (metadata?.subject || 'Grupo') + '*' +
-                    '\\nID: ' + chatId +
-                    '\\nNúmero Promoter: ' + (promoterStatus.number ? '+' + promoterStatus.number : 'pendiente de vinculación') +
-                    '\\nIntervalo: cada 10 minutos.' +
-                    (promoterStatus.connected ? '\\nEstado: 🟢 Subbot conectado.' : '\\nEstado: 🟡 Campaña guardada; se enviará al conectar el subbot.')
+                    '\nGrupo: *' + (metadata?.subject || 'Grupo') + '*' +
+                    '\nID: ' + chatId +
+                    '\nNúmero Promoter: ' + (promoterStatus.number ? '+' + promoterStatus.number : 'pendiente de vinculación') +
+                    '\nIntervalo: cada 10 minutos.' +
+                    (promoterStatus.connected ? '\nEstado: 🟢 Subbot conectado.' : '\nEstado: 🟡 Campaña guardada; se enviará al conectar el subbot.')
                 );
             } catch (error) {
                 console.error('[FELBOT PROMOTER] No se pudo activar:', error);
