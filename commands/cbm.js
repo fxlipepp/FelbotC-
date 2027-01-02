@@ -27,7 +27,7 @@ async function cbmCommand(sock, chatId, senderId, message) {
   }
 
   const headerPath = getAsset('imagenes', 'cbm.jpg');
-  const cardsPath = getAsset('cmb carrusel');
+  const cardsPath = getAsset('cbm carrusel');
   const missing = [headerPath, ...Object.values(ACTIONS).map(a => path.join(cardsPath, a.image))].filter(file => !fs.existsSync(file));
   if (missing.length) {
     await sock.sendMessage(chatId, { text: '❌ No encuentro todos los recursos del juego en assets. Revisa las rutas de las imágenes de CBM.' }, { quoted: message });
