@@ -47,23 +47,19 @@ function participantAliases(participant) {
     .filter(Boolean).map(normalizeJid);
 }
 
-async function getParticipantLabel(sock, participant, jid, index) {
-  // Consultar primero la libreta de contactos de FELBOT: groupMetadata no siempre trae notify/name.
-  const candidates = [jid, participant?.phoneNumber, participant?.jid, participant?.id, participant?.lid]
-    .filter(Boolean).map(normalizeJid);
-  for (const candidate of [...new Set(candidates)]) {
-    try {
-      const contactName = await sock.getName?.(candidate);
-      if (contactName) {
-        const cleanName = String(contactName).replace(/[@{}]/g, '').replace(/\s+/g, ' ').trim().slice(0, 25);
-        if (cleanName && !/^\+?[\d\s().-]+$/.test(cleanName)) return '@' + cleanName;
-      }
-    } catch (error) {
-      console.error('[CBM] No se pudo obtener el nombre del contacto:', error.message);
-    }
-  }
+async function getParticipantLabel(participant, jid, index) {
+  // Usar solo el nombre público recibido desde WhatsApp en el grupo; nunca consultar la agenda.
+  const aliases = [...new Set([
+    jid,
+    ...participantAliases(participant || {})
+  ].filter(Boolean).map(normalizeJid))];
 
-  const name = participant?.notify || participant?.name || participant?.verifiedName || participant?.pushName;
+  const cachedName = aliases
+    .map(alias => store.participantNames?.[alias])
+    .find(Boolean);
+  const name = participant?.notify || participant?.pushName || participant?.name ||
+    participant?.verifiedName || cachedName;
+
   if (name) {
     const cleanName = String(name).replace(/[@{}]/g, '').replace(/\s+/g, ' ').trim().slice(0, 25);
     if (cleanName && !/^\+?[\d\s().-]+$/.test(cleanName)) return '@' + cleanName;
@@ -144,7 +140,7 @@ async function cbmCommand(sock, chatId, senderId, message) {
   });
 
   const selectedLabels = await Promise.all(selected.map((jid, i) =>
-    getParticipantLabel(sock, participantByJid.get(jid), jid, i)
+    getParticipantLabel(participantByJid.get(jid), jid, i)
   ));
   const names = selectedLabels.map((label, i) => (i + 1) + '. ' + label).join('\n');
   const caption =
