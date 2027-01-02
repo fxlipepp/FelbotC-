@@ -2245,6 +2245,12 @@ break
                     return;
                 }
 
+            // .spam pertenece exclusivamente al número secundario PROMOTER.
+            // El principal lo ignora para no responder como comando desconocido.
+            case userMessage.startsWith('.spam'):
+                commandExecuted = true;
+                break;
+
             case userMessage.startsWith('.subbot'):
                 await handleSubbotCommand(sock, chatId, message, rawText, senderId);
                 commandExecuted = true;
