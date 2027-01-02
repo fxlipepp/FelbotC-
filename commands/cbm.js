@@ -83,7 +83,7 @@ async function cbmCommand(sock, chatId, senderId, message) {
   const names = selected.map((jid, i) => (i + 1) + '. @' + jid.split('@')[0]).join('\n');
   const caption =
     '୨ৎ 𝘽𝙀𝙎𝘼𝙍, 𝘾𝙊𝙂𝙀𝙍 𝙊 𝙈𝘼𝙏𝘼𝙍 🔥\n\n' +
-    '@' + playerId.split('@')[0] + ', te han tocado estos 3 usuarios. Ahora elige... 👀\n\n' +
+    '@' + playerId.split('@')[0] + ', te han tocado estos 2 usuarios. Ahora elige... 👀\n\n' +
     names + '\n\n✧ Desliza el carrusel y decide su destino.';
 
   await sock.sendMessage(chatId, {
@@ -118,6 +118,9 @@ async function cbmCommand(sock, chatId, senderId, message) {
   }
 
   const carousel = new Carousel(sock)
+    // WhatsApp requiere un body en el mensaje interactivo; un espacio evita
+    // mostrar el mensaje extra que se había quitado.
+    .setBody(' ')
     .setFooter('FELBOT 夜 • BESAR / COGER / MATAR')
     .addCard(cards);
 
