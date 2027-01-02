@@ -139,7 +139,7 @@ const topCommand = require('./commands/top');
 const helpCommand = require('./commands/menu');
 const { cumCommand } = require('./commands/cum')
 const { spamCommand, getSpamConfig } = require('./commands/spam');
-const { handleSubbotCommand, handleSpamCommand } = require('./commands/promoter');
+const { handleSubbotCommand } = require('./commands/promoter');
 const { masturbarseCommand } = require('./commands/masturbarse')
 const banCommand = require('./commands/ban');
 const { promoteCommand } = require('./commands/promote');
@@ -2245,21 +2245,16 @@ break
                     return;
                 }
 
+            case userMessage.startsWith('.subbot'):
+                await handleSubbotCommand(sock, chatId, message, rawText, senderId);
+                commandExecuted = true;
+                break;
+
             case userMessage.startsWith('.chatbot'):
                 if (!isGroup) {
                     await sock.sendMessage(chatId, { text: 'This command can only be used in groups.', ...channelInfo }, { quoted: message });
                     return;
                 }
-
-                case userMessage.startsWith('.subbot'):
-                    await handleSubbotCommand(sock, chatId, message, rawText, senderId);
-                    commandExecuted = true;
-                    break;
-
-                case userMessage.startsWith('.spam'):
-                    await handleSpamCommand(sock, chatId, message, rawText, senderId);
-                    commandExecuted = true;
-                    break;
 
                 // Check if sender is admin or bot owner
                 const chatbotAdminStatus = await isAdmin(sock, chatId, senderId);
