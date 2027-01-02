@@ -168,6 +168,7 @@ const { versusCommand, handleVersusReaction, handleVersusButton, upVersusCommand
 const { testBotonesCommand } = require('./commands/testbotones');
 const carruselCommand = require('./commands/carrusel');
 const { cbmCommand, handleCbmButton } = require('./commands/cbm');
+const { pruebacbmCommand } = require('./commands/pruebacbm');
 const quoteCommand = require('./commands/quote');
 
 const {propuestaCommand,aceptarPropuesta,rechazarPropuesta,handleProposalButton,divorcioCommand,divortioCommand} = require('./commands/propuesta')
@@ -1762,6 +1763,10 @@ break;
                 break;
             case userMessage === '.testbotones':
                 await testBotonesCommand(sock, chatId, message);
+                commandExecuted = true;
+                break;
+            case userMessage === '.pruebacbm':
+                await pruebacbmCommand(sock, chatId, senderId, message);
                 commandExecuted = true;
                 break;
             case userMessage === '.cbm':
