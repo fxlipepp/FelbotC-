@@ -11,8 +11,8 @@ const ACTIONS = {
 };
 
 const normalizeJid = jid => {
-  let value = String(jid || '').trim().replace(/[{}<>\\s]/g, '').replace(/:\\d+(?=@)/, '');
-  if (/^\\d+$/.test(value)) value += '@s.whatsapp.net';
+  let value = String(jid || '').trim().replace(/[{}<>\s]/g, '').replace(/:\d+(?=@)/, '');
+  if (/^\d+$/.test(value)) value += '@s.whatsapp.net';
   return value;
 };
 
@@ -38,7 +38,7 @@ async function getParticipantJid(sock, participant) {
     }
   }
 
-  // Si no existe el mapeo PN, conservar el LID original: descartarlo elimina participantes del juego.\n  return candidates.find(jid => jid.endsWith('@lid')) || candidates[0] || '';
+  // Si no existe el mapeo PN, conservar el LID original: descartarlo elimina participantes del juego.
 }
 
 function participantAliases(participant) {
@@ -92,7 +92,7 @@ async function cbmCommand(sock, chatId, senderId, message) {
   const participantByJid = new Map();
   for (const participant of participants) {
     const jid = await getParticipantJid(sock, participant);
-    if (!jid) continue;\n    participantByJid.set(jid, participant);
+    if (!jid) continue;
   }
 
   const excludedIds = new Set([playerId, resolvedPlayerId, botId]);
