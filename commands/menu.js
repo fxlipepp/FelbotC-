@@ -138,8 +138,8 @@ function buildMenuText(uptimeSeconds, version = '2.0.0', pushName = 'Usuario') {
 ୨ৎ \`.trt\` + <texto>
 > Traducir texto automáticamente.
 
-୨ৎ \`.vv\`
-> Ver mensajes de visualización única.
+୨ৎ \`.afk\`
+> ponerse en estado afk en el grupo.
 
 ୨ৎ \`.8ball\` + <pregunta>
 > Respuestas aleatorias tipo bola mágica.
