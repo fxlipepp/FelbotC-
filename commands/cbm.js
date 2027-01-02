@@ -52,7 +52,7 @@ function getParticipantLabel(participant, jid, index) {
   // El JID real se conserva por separado en el ID de cada botón para resolver la elección.
   const name = participant?.notify || participant?.name || participant?.verifiedName || participant?.pushName;
   if (name) {
-    const cleanName = String(name).replace(/[@{}]/g, '').replace(/\\s+/g, ' ').trim().slice(0, 25);
+    const cleanName = String(name).replace(/[@{}]/g, '').replace(/\s+/g, ' ').trim().slice(0, 25);
     if (cleanName) return '@' + cleanName;
   }
 
