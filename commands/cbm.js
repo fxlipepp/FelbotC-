@@ -10,7 +10,7 @@ const ACTIONS = {
   matar: { label: 'MATAR', emoji: '🔪', prompt: '¿A quién quieres matar?', image: 'matar.jpg', folder: 'matar' }
 };
 
-const normalizeJid = jid => String(jid || '').replace(/:\\d+(?=@)/, '');
+const normalizeJid = jid => String(jid || '').replace(/:\d+(?=@)/, '');
 
 function getAsset(...parts) {
   return path.join(process.cwd(), 'assets', ...parts);
@@ -159,7 +159,7 @@ async function handleCbmButton(sock, chatId, senderId, buttonId, message) {
   const gifDir = getAsset('cmb', data.folder);
   let gifs = [];
   try {
-    gifs = fs.readdirSync(gifDir).filter(file => /\\.gif$/i.test(file));
+    gifs = fs.readdirSync(gifDir).filter(file => /\.gif$/i.test(file));
   } catch (error) {
     console.error('[CBM] No se pudo leer la carpeta GIF:', gifDir, error.message);
   }
