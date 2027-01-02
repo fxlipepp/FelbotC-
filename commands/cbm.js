@@ -47,16 +47,28 @@ function participantAliases(participant) {
     .filter(Boolean).map(normalizeJid);
 }
 
-function getParticipantLabel(participant, jid, index) {
-  // En el texto de los botones mostramos el nombre visible, no el número del JID.
-  // El JID real se conserva por separado en el ID de cada botón para resolver la elección.
+async function getParticipantLabel(sock, participant, jid, index) {
+  // Consultar primero la libreta de contactos de FELBOT: groupMetadata no siempre trae notify/name.
+  const candidates = [jid, participant?.phoneNumber, participant?.jid, participant?.id, participant?.lid]
+    .filter(Boolean).map(normalizeJid);
+  for (const candidate of [...new Set(candidates)]) {
+    try {
+      const contactName = await sock.getName?.(candidate);
+      if (contactName) {
+        const cleanName = String(contactName).replace(/[@{}]/g, '').replace(/\s+/g, ' ').trim().slice(0, 25);
+        if (cleanName && !/^\+?[\d\s().-]+$/.test(cleanName)) return '@' + cleanName;
+      }
+    } catch (error) {
+      console.error('[CBM] No se pudo obtener el nombre del contacto:', error.message);
+    }
+  }
+
   const name = participant?.notify || participant?.name || participant?.verifiedName || participant?.pushName;
   if (name) {
     const cleanName = String(name).replace(/[@{}]/g, '').replace(/\s+/g, ' ').trim().slice(0, 25);
-    if (cleanName) return '@' + cleanName;
+    if (cleanName && !/^\+?[\d\s().-]+$/.test(cleanName)) return '@' + cleanName;
   }
 
-  // Si WhatsApp no entrega un nombre en los metadatos, usamos el número como respaldo.
   const normalized = normalizeJid(jid);
   const number = normalized.endsWith('@s.whatsapp.net') || normalized.endsWith('@c.us')
     ? normalized.split('@')[0].replace(/[^0-9]/g, '')
@@ -131,7 +143,10 @@ async function cbmCommand(sock, chatId, senderId, message) {
     expiresAt: new Date(Date.now() + 5 * 60 * 1000)
   });
 
-  const names = selected.map((jid, i) => (i + 1) + '. ' + getParticipantLabel(participantByJid.get(jid), jid, i)).join('\n');
+  const selectedLabels = await Promise.all(selected.map((jid, i) =>
+    getParticipantLabel(sock, participantByJid.get(jid), jid, i)
+  ));
+  const names = selectedLabels.map((label, i) => (i + 1) + '. ' + label).join('\n');
   const caption =
     '୨ৎ 𝘽𝙀𝙎𝘼𝙍, 𝘾𝙊𝙂𝙀𝙍 𝙊 𝙈𝘼𝙏𝘼𝙍 🔥\n\n' +
     '@' + resolvedPlayerId.split('@')[0] + ', te han tocado estos 3 usuarios. Ahora elige... 👀\n\n' +
@@ -159,7 +174,7 @@ async function cbmCommand(sock, chatId, senderId, message) {
         buttons: selected.map((target, index) => ({
           name: 'quick_reply',
           buttonParamsJson: JSON.stringify({
-            display_text: (index + 1) + '. ' + getParticipantLabel(participantByJid.get(target), target, index),
+            display_text: (index + 1) + '. ' + selectedLabels[index],
             id: 'cbm::' + game._id.toString() + '::' + action + '::' + encodeURIComponent(target)
           })
         })),
