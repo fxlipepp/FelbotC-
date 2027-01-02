@@ -82,6 +82,7 @@ function buildIntroHeader(uptimeSeconds, version = '2.0.0', pushName = 'Usuario'
 ¿${toSmallCaps('Cómo estás')}?`
 }
 
+// Construcción del menú sin invocar propiedades del usuario como funciones.
 function buildMenuText(uptimeSeconds, version = '2.0.0', pushName = 'Usuario') {
 
     const user = String(pushName || 'Usuario').trim()
