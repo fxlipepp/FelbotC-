@@ -182,6 +182,7 @@ async function pruebacbmCommand(sock, chatId, senderId, message) {
 
     const carousel = new Carousel(sock)
       .setBody(intro)
+      .setContextInfo({ mentionedJid: mentionIds })
       .addCard(cards);
     await carousel.send(chatId, { quoted: message, mentions: mentionIds });
   } catch (error) {
