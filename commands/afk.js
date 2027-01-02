@@ -26,16 +26,10 @@ function durationText(startedAt, endedAt = Date.now()) {
 async function handleAfkCommand(sock, chatId, senderId, rawText, message) {
   if (!String(rawText || '').trim().toLowerCase().startsWith('.afk')) return false;
   if (!chatId?.endsWith('@g.us')) {
-    const caption = '୨ৎ 𝙐𝙎𝙐𝘼𝙍𝙄𝙊 𝘼𝙁𝙆\\n\\n💤 ' + mentionText(userId) + ' se encuentra ausente.\\n\\n✧ 𝙈𝙊𝙏𝙄𝙑𝙊 𝘿𝙀 𝘼𝙐𝙎𝙀𝙉𝘾𝙄𝘼\\n\\n> `' + afk.reason + '`\\n\\n*Hasta pronto, vuelve cuando puedas.* 🌙\\n\\n> Fxlbot 夜';
-  const imagePath = path.join(process.cwd(), 'assets', 'imagenes', 'afk.jpg');
-  if (fs.existsSync(imagePath)) {
-    await sock.sendMessage(chatId, { image: fs.readFileSync(imagePath), caption, mentions: [userId] }, { quoted: message });
-  } else {
-    console.warn('[AFK] No se encontró assets/imagenes/afk.jpg; se enviará solo el texto.');
-    await sock.sendMessage(chatId, { text: caption, mentions: [userId] }, { quoted: message });
+    await sock.sendMessage(chatId, { text: '💤 El comando .afk solo funciona dentro de grupos.' }, { quoted: message });
+    return true;
   }
-  return true;
-  }
+
   const userId = normalizeJid(senderId);
   if (!userId) return true;
   const reason = String(rawText).trim().replace(/^\.afk\b/i, '').trim() || 'Sin motivo especificado';
@@ -44,10 +38,26 @@ async function handleAfkCommand(sock, chatId, senderId, rawText, message) {
     { $set: { reason: reason.slice(0, 500), startedAt: new Date() } },
     { upsert: true, new: true, setDefaultsOnInsert: true }
   );
-  await sock.sendMessage(chatId, {
-    text: '୨ৎ 𝘼𝙁𝙆 𝙈𝙊𝘿𝙀\n💤 ' + mentionText(userId) + ' se encuentra ausente.\n\n✧ 𝙈𝙊𝙏𝙄𝙑𝙊 𝘿𝙀 𝘼𝙐𝙎𝙀𝙉𝘾𝙄𝘼\n' + afk.reason + '\n\nNo está disponible por el momento. ♡\n\nFELBOT 夜',
-    mentions: [userId]
-  }, { quoted: message });
+
+  const caption =
+    '୨ৎ 𝙐𝙎𝙐𝘼𝙍𝙄𝙊 𝘼𝙁𝙆\n\n' +
+    '💤 ' + mentionText(userId) + ' se encuentra ausente.\n\n' +
+    '✧ 𝙈𝙊𝙏𝙄𝙑𝙊 𝘿𝙀 𝘼𝙐𝙎𝙀𝙉𝘾𝙄𝘼\n\n' +
+    '> \`' + afk.reason + '\`\n\n' +
+    '*Hasta pronto, vuelve cuando puedas.* 🌙\n\n' +
+    '> Fxlbot 夜';
+  const imagePath = path.join(process.cwd(), 'assets', 'imagenes', 'afk.jpg');
+
+  if (fs.existsSync(imagePath)) {
+    await sock.sendMessage(chatId, {
+      image: fs.readFileSync(imagePath),
+      caption,
+      mentions: [userId]
+    }, { quoted: message });
+  } else {
+    console.warn('[AFK] No se encontró assets/imagenes/afk.jpg; se enviará solo el texto.');
+    await sock.sendMessage(chatId, { text: caption, mentions: [userId] }, { quoted: message });
+  }
   return true;
 }
 
@@ -56,9 +66,17 @@ async function returnFromAfk(sock, chatId, userId, message) {
   if (!chatId?.endsWith('@g.us') || !normalized) return false;
   const afk = await AFK.findOneAndDelete({ chatId, userId: normalized });
   if (!afk) return false;
+
   const elapsed = durationText(afk.startedAt);
   await sock.sendMessage(chatId, {
-    text: '୨ৎ 𝙐𝙎𝙐𝘼𝙍𝙄𝙊 𝘼𝙁𝙆\\n\\n👻 ' + mentionText(normalized) + ' está activo nuevamente.\\n\\n✧ 𝙈𝙊𝙏𝙄𝙑𝙊 𝘿𝙀 𝘼𝙐𝙎𝙀𝙉𝘾𝙄𝘼\\n\\n> `' + afk.reason + '`\\n\\n⏱️ Tiempo ausente: ' + elapsed + '.\\n\\n*¡Qué bueno tenerte de vuelta!* ♡\\n\\n> Fxlbot 夜',
+    text:
+      '୨ৎ 𝙐𝙎𝙐𝘼𝙍𝙄𝙊 𝘼𝙁𝙆\n\n' +
+      '👻 ' + mentionText(normalized) + ' está activo nuevamente.\n\n' +
+      '✧ 𝙈𝙊𝙏𝙄𝙑𝙊 𝘿𝙀 𝘼𝙐𝙎𝙀𝙉𝘾𝙄𝘼\n\n' +
+      '> \`' + afk.reason + '\`\n\n' +
+      '⏱️ Tiempo ausente: ' + elapsed + '.\n\n' +
+      '*¡Qué bueno tenerte de vuelta!* ♡\n\n' +
+      '> Fxlbot 夜',
     mentions: [normalized]
   }, message ? { quoted: message } : {});
   return true;
@@ -66,7 +84,7 @@ async function returnFromAfk(sock, chatId, userId, message) {
 
 async function handleAfkMessage(sock, chatId, senderId, rawText, message) {
   if (!chatId?.endsWith('@g.us') || message?.key?.fromMe) return false;
-  if (/^\\.afk(?:\\s|$)/i.test(String(rawText || '').trim())) return false;
+  if (/^\.afk(?:\s|$)/i.test(String(rawText || '').trim())) return false;
 
   // Avisar si el mensaje menciona a alguien que continúa en AFK.
   const mentionedJids = [];
@@ -75,15 +93,21 @@ async function handleAfkMessage(sock, chatId, senderId, rawText, message) {
     if (!node || typeof node !== 'object' || visited.has(node)) return;
     visited.add(node);
     if (Array.isArray(node.contextInfo?.mentionedJid)) mentionedJids.push(...node.contextInfo.mentionedJid);
-    for (const value of Object.values(node)) if (value && typeof value === 'object') scan(value);
+    for (const value of Object.values(node)) {
+      if (value && typeof value === 'object') scan(value);
+    }
   };
   scan(message?.message);
+
   const mentionedIds = [...new Set(mentionedJids.map(normalizeJid).filter(Boolean))];
   if (mentionedIds.length) {
     const afkUsers = await AFK.find({ chatId, userId: { $in: mentionedIds } });
     for (const afk of afkUsers) {
       await sock.sendMessage(chatId, {
-        text: '**୨ৎ 𝙐𝙎𝙐𝘼𝙍𝙄𝙊 𝘼𝙁𝙆**\\n\\n💤 ' + mentionText(afk.userId) + ' se encuentra **inactivo actualmente**.\\n*Espera a que regrese para contactarlo.* 🌙',
+        text:
+          '**୨ৎ 𝙐𝙎𝙐𝘼𝙍𝙄𝙊 𝘼𝙁𝙆**\n\n' +
+          '💤 ' + mentionText(afk.userId) + ' se encuentra **inactivo actualmente**.\n' +
+          '*Espera a que regrese para contactarlo.* 🌙',
         mentions: [afk.userId]
       }, { quoted: message });
     }
@@ -95,8 +119,7 @@ async function handleAfkMessage(sock, chatId, senderId, rawText, message) {
 async function handleAfkReaction(sock, event) {
   try {
     const chatId = event?.key?.remoteJid || event?.remoteJid;
-    // Baileys reaction updates expose the reactor as participant on the update.
-    // Do not use event.key.participant: it identifies the author of the reacted-to message.
+    // No usar event.key.participant: identifica al autor del mensaje reaccionado.
     const reactor = event?.participant || event?.reaction?.participant || event?.reaction?.key?.participant || event?.sender;
     if (!chatId?.endsWith('@g.us') || !reactor) return false;
     return returnFromAfk(sock, chatId, reactor);
