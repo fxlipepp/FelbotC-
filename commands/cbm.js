@@ -12,8 +12,25 @@ const ACTIONS = {
 
 const normalizeJid = jid => String(jid || '').replace(/:\d+(?=@)/, '');
 
-function getParticipantJid(participant) {
-  return normalizeJid(participant?.phoneNumber || participant?.jid || participant?.id || participant?.lid || '');
+async function getParticipantJid(sock, participant) {
+  const direct = participant?.phoneNumber || participant?.jid;
+  if (direct && !String(direct).endsWith('@lid')) return normalizeJid(direct);
+
+  const lid = participant?.lid || participant?.id || direct;
+  if (lid && String(lid).endsWith('@lid')) {
+    try {
+      const pn = await sock.signalRepository?.lidMapping?.getPNForLID?.(normalizeJid(lid));
+      if (pn) return normalizeJid(pn);
+    } catch (error) {
+      console.error('[CBM] No se pudo resolver LID:', error.message);
+    }
+  }
+  return normalizeJid(direct || participant?.id || participant?.lid || '');
+}
+
+function participantAliases(participant) {
+  return [participant?.id, participant?.jid, participant?.lid, participant?.phoneNumber]
+    .filter(Boolean).map(normalizeJid);
 }
 
 function getParticipantLabel(participant, jid, index) {
@@ -49,38 +66,42 @@ async function cbmCommand(sock, chatId, senderId, message) {
   const metadata = await sock.groupMetadata(chatId);
   const botId = normalizeJid(sock.user?.id);
   const playerId = normalizeJid(senderId);
-  const senderParticipant = (metadata.participants || []).find(p =>
-    [p.id, p.jid, p.lid, p.phoneNumber].some(id => normalizeJid(id) === playerId)
-  );
-  const resolvedPlayerId = getParticipantJid(senderParticipant) || playerId;
+  const participants = metadata.participants || [];
+  const senderParticipant = participants.find(p => participantAliases(p).includes(playerId));
+  const resolvedPlayerId = senderParticipant
+    ? await getParticipantJid(sock, senderParticipant)
+    : playerId;
+
   const participantByJid = new Map();
-  for (const participant of metadata.participants || []) {
-    const jid = getParticipantJid(participant);
-    if (!jid) continue;
+  for (const participant of participants) {
+    const jid = await getParticipantJid(sock, participant);
+    if (!jid || jid.endsWith('@lid')) continue;
     participantByJid.set(jid, participant);
   }
+
   const excludedIds = new Set([playerId, resolvedPlayerId, botId]);
   const unique = [...participantByJid.keys()].filter(id => !excludedIds.has(id));
 
-  if (unique.length < 2) {
-    await sock.sendMessage(chatId, { text: '❌ Necesito al menos otros 2 participantes para iniciar la partida.' }, { quoted: message });
+  if (unique.length < 3) {
+    await sock.sendMessage(chatId, { text: '❌ Necesito al menos otros 3 participantes para iniciar la partida.' }, { quoted: message });
     return;
   }
 
   const selected = [];
-  while (selected.length < 2) {
+  while (selected.length < 3) {
     const candidate = pickRandom(unique);
     if (!selected.includes(candidate)) selected.push(candidate);
   }
 
   const game = await CBM.create({
     chatId,
-    playerId,
+    playerId: resolvedPlayerId,
+    playerAltId: playerId,
     participants: selected,
     expiresAt: new Date(Date.now() + 5 * 60 * 1000)
   });
 
-  const names = selected.map((jid, i) => (i + 1) + '. @' + jid.split('@')[0]).join('\n');
+  const names = selected.map((jid, i) => (i + 1) + '. ' + getParticipantLabel(participantByJid.get(jid), jid, i)).join('\n');
   const caption =
     '୨ৎ 𝘽𝙀𝙎𝘼𝙍, 𝘾𝙊𝙂𝙀𝙍 𝙊 𝙈𝘼𝙏𝘼𝙍 🔥\n\n' +
     '@' + playerId.split('@')[0] + ', te han tocado estos 2 usuarios. Ahora elige... 👀\n\n' +
@@ -140,9 +161,17 @@ async function handleCbmButton(sock, chatId, senderId, buttonId, message) {
   const playerId = normalizeJid(senderId);
   const game = await CBM.findOne({ _id: gameId, chatId, status: 'active' });
 
-  // Los botones solo los puede usar quien inició la partida.
-  // Ignorar silenciosamente cualquier interacción de otros miembros.
-  if (!game || normalizeJid(game.playerId) !== playerId) return true;
+  // Resolver el LID del usuario que pulsa y comprobar también su ID alternativo.
+  if (!game) return true;
+  const metadata = await sock.groupMetadata(chatId);
+  const clickingParticipant = (metadata.participants || []).find(p => participantAliases(p).includes(playerId));
+  const clickingJid = clickingParticipant
+    ? await getParticipantJid(sock, clickingParticipant)
+    : playerId;
+  if (
+    normalizeJid(game.playerId) !== clickingJid &&
+    normalizeJid(game.playerAltId) !== playerId
+  ) return true;
 
   if (game.expiresAt.getTime() <= Date.now()) {
     await CBM.updateOne({ _id: game._id }, { $set: { status: 'expired' } });
