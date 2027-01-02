@@ -71,7 +71,7 @@ function buildIntroHeader(uptimeSeconds, version = '2.0.0', pushName = 'Usuario'
 ┃ 👑 ᴄʀᴇᴀᴅᴏʀ: Fxlipe 夜
 ┃ 🔑 ᴘʀᴇғɪᴊᴏ: .
 ┃ 🗂️ ᴄᴀᴛᴇɢᴏʀíᴀs: 12
-┃ 📚 ᴄᴏᴍᴀɴᴅᴏs: 122
+┃ 📚 ᴄᴏᴍᴀɴᴅᴏs: 123
 ┃ ⏳ ᴜᴘᴛɪᴍᴇ: ${uptime}
 ┃ ⚙️ ᴠᴇʀsɪóɴ: v${safeVersion}
 ┃ 📢 ᴄᴀɴᴀʟ ᴏғɪᴄɪᴀʟ:
@@ -382,6 +382,9 @@ function buildMenuText(uptimeSeconds, version = '2.0.0', pushName = 'Usuario') {
 > ✦ Juegos y entretenimiento interactivo.
 
 ୨ৎ \`.ppt\` + <@usuario>
+୨ৎ `.cbm`
+> Besar, coger o matar: elige entre tres usuarios.
+
 > Piedra, papel o tijera.
 
 ୨ৎ \`.dados\`
