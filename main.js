@@ -167,6 +167,7 @@ const { incrementMessageCount, topMembers } = require('./commands/topmembers');
 const { versusCommand, handleVersusReaction, handleVersusButton, upVersusCommand} = require('./commands/versus');
 const { testBotonesCommand } = require('./commands/testbotones');
 const carruselCommand = require('./commands/carrusel');
+const { cbmCommand, handleCbmButton } = require('./commands/cbm');
 const quoteCommand = require('./commands/quote');
 
 const {propuestaCommand,aceptarPropuesta,rechazarPropuesta,handleProposalButton,divorcioCommand,divortioCommand} = require('./commands/propuesta')
@@ -865,6 +866,9 @@ async function handleMessages(sock, messageUpdate, printLog) {
                 await sock.sendMessage(chatId, {
                     text: replies[section] || 'ℹ️ Categoría no disponible.'
                 }, { quoted: message });
+                return;
+            } else if (buttonId.startsWith('cbm::')) {
+                await handleCbmButton(sock, chatId, senderId, buttonId, message);
                 return;
             } else if (buttonId.startsWith('felcoin::')) {
                 const handled = await handleEconomyButton(sock, chatId, senderId, buttonId, message);
@@ -1758,6 +1762,10 @@ break;
                 break;
             case userMessage === '.testbotones':
                 await testBotonesCommand(sock, chatId, message);
+                commandExecuted = true;
+                break;
+            case userMessage === '.cbm':
+                await cbmCommand(sock, chatId, senderId, message);
                 commandExecuted = true;
                 break;
             case userMessage === '.carrusel':
