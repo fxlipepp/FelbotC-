@@ -26,7 +26,7 @@ async function cbmCommand(sock, chatId, senderId, message) {
     return;
   }
 
-  const headerPath = getAsset('imagenes', 'cmb.jpg');
+  const headerPath = getAsset('imagenes', 'cbm.jpg');
   const cardsPath = getAsset('cmb carrusel');
   const missing = [headerPath, ...Object.values(ACTIONS).map(a => path.join(cardsPath, a.image))].filter(file => !fs.existsSync(file));
   if (missing.length) {
