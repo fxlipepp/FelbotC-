@@ -136,14 +136,14 @@ async function handleCbmButton(sock, chatId, senderId, buttonId, message) {
 
   const playerId = normalizeJid(senderId);
   const game = await CBM.findOne({ _id: gameId, chatId, status: 'active' });
-  if (!game || game.expiresAt.getTime() <= Date.now()) {
-    if (game) await CBM.updateOne({ _id: game._id }, { $set: { status: 'expired' } });
-    await sock.sendMessage(chatId, { text: '⌛ Esta partida ya terminó o ha expirado. Inicia otra con .cbm.' }, { quoted: message });
-    return true;
-  }
 
-  if (normalizeJid(game.playerId) !== playerId) {
-    await sock.sendMessage(chatId, { text: '🚫 Solo quien inició esta partida puede elegir.' }, { quoted: message });
+  // Los botones solo los puede usar quien inició la partida.
+  // Ignorar silenciosamente cualquier interacción de otros miembros.
+  if (!game || normalizeJid(game.playerId) !== playerId) return true;
+
+  if (game.expiresAt.getTime() <= Date.now()) {
+    await CBM.updateOne({ _id: game._id }, { $set: { status: 'expired' } });
+    await sock.sendMessage(chatId, { text: '⌛ Esta partida ya terminó o ha expirado. Inicia otra con .cbm.' }, { quoted: message });
     return true;
   }
 
@@ -165,7 +165,10 @@ async function handleCbmButton(sock, chatId, senderId, buttonId, message) {
       : latest?.choices?.[action]
         ? '⚠️ Ya hiciste tu elección de ' + ACTIONS[action].label + '.'
         : '⌛ Esta partida ya no está disponible.';
-    await sock.sendMessage(chatId, { text }, { quoted: message });
+    // Una elección por tarjeta: los toques posteriores no generan otra respuesta.
+    if (!latest?.choices?.[action]) {
+      await sock.sendMessage(chatId, { text }, { quoted: message });
+    }
     return true;
   }
 
