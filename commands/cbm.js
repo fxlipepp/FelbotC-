@@ -55,8 +55,8 @@ function hydrateParticipantNamesFromHistory(chatId) {
   if (!Array.isArray(history)) return;
 
   for (const msg of history) {
-    const publicName = String(msg?.pushName || '').replace(/[@{}]/g, '').replace(/\\s+/g, ' ').trim().slice(0, 25);
-    if (!publicName || /^\\+?[\\d\\s().-]+$/.test(publicName)) continue;
+    const publicName = String(msg?.pushName || '').replace(/[@{}]/g, '').replace(/\s+/g, ' ').trim().slice(0, 25);
+    if (!publicName || /^\+?[\d\s().-]+$/.test(publicName)) continue;
 
     const ids = [msg?.key?.participant, msg?.key?.participantAlt].filter(Boolean);
     for (const id of ids) store.participantNames[id] = publicName;
