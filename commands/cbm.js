@@ -62,13 +62,13 @@ async function cbmCommand(sock, chatId, senderId, message) {
   const excludedIds = new Set([playerId, resolvedPlayerId, botId]);
   const unique = [...participantByJid.keys()].filter(id => !excludedIds.has(id));
 
-  if (unique.length < 3) {
-    await sock.sendMessage(chatId, { text: '❌ Necesito al menos otros 3 participantes para iniciar la partida.' }, { quoted: message });
+  if (unique.length < 2) {
+    await sock.sendMessage(chatId, { text: '❌ Necesito al menos otros 2 participantes para iniciar la partida.' }, { quoted: message });
     return;
   }
 
   const selected = [];
-  while (selected.length < 3) {
+  while (selected.length < 2) {
     const candidate = pickRandom(unique);
     if (!selected.includes(candidate)) selected.push(candidate);
   }
