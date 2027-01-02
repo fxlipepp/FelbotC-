@@ -156,9 +156,13 @@ async function cbmCommand(sock, chatId, senderId, message) {
     expiresAt: new Date(Date.now() + 5 * 60 * 1000)
   });
 
-  const selectedLabels = await Promise.all(selected.map((jid, i) =>
-    getParticipantLabel(participantByJid.get(jid), jid, i)
-  ));
+  // Igual que .todos: mostrar el identificador real de WhatsApp, no nombres inventados.
+  // Los JID siguen siendo los mismos para las menciones y la lógica del juego.
+  const selectedLabels = selected.map((jid) => {
+    const normalized = normalizeJid(jid);
+    const identifier = normalized.split('@')[0].replace(/[^0-9]/g, '');
+    return identifier ? '@' + identifier : '@usuario';
+  });
   const names = selectedLabels.map((label, i) => (i + 1) + '. ' + label).join('\n');
   const caption =
     '୨ৎ 𝘽𝙀𝙎𝘼𝙍, 𝘾𝙊𝙂𝙀𝙍 𝙊 𝙈𝘼𝙏𝘼𝙍 🔥\n\n' +
