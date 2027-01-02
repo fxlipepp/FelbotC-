@@ -5,25 +5,25 @@ async function carruselCommand(sock, chatId, message) {
     const cardsData = [
         {
             title: '🎮 JUEGOS',
-            body: 'Ruleta • Slots • Crash\nPrueba de carrusel con Felbot 夜.',
-            footer: 'Felbot 夜 • Tarjeta 1',
-            image: 'https://placehold.co/800x1000/png?text=FELBOT+JUEGOS',
+            body: 'Ruleta • Slots • Crash\nDisfruta los juegos de FELBOT.',
+            footer: 'FELBOT 夜 • 01 / 03',
+            image: 'https://images.unsplash.com/photo-1511512578047-dfb367046420?w=900&h=1100&fit=crop',
             button: '🎮 VER JUEGOS',
             id: 'carrusel::juegos'
         },
         {
             title: '💰 FELCOINS',
-            body: 'Saldo • Tienda • Inventario\nTodo el sistema de economía.',
-            footer: 'Felbot 夜 • Tarjeta 2',
-            image: 'https://placehold.co/800x1000/png?text=FELCOINS',
+            body: 'Saldo • Tienda • Inventario\nExplora la economía de FELBOT.',
+            footer: 'FELBOT 夜 • 02 / 03',
+            image: 'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?w=900&h=1100&fit=crop',
             button: '💰 VER FELCOINS',
             id: 'carrusel::felcoins'
         },
         {
             title: '⚔️ VERSUS',
-            body: '2v2 • 4v4 • 6v6 • 8v8\nRegistra tu equipo desde el bot.',
-            footer: 'Felbot 夜 • Tarjeta 3',
-            image: 'https://placehold.co/800x1000/png?text=VERSUS',
+            body: '2v2 • 4v4 • 6v6 • 8v8\nDemuestra quién domina la arena.',
+            footer: 'FELBOT 夜 • 03 / 03',
+            image: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=900&h=1100&fit=crop',
             button: '⚔️ VER VERSUS',
             id: 'carrusel::versus'
         }
@@ -43,30 +43,24 @@ async function carruselCommand(sock, chatId, message) {
                 hasMediaAttachment: true,
                 ...media
             },
-            body: {
-                text: card.body
-            },
-            footer: {
-                text: card.footer
-            },
+            body: { text: card.body },
+            footer: { text: card.footer },
             nativeFlowMessage: {
-                buttons: [
-                    {
-                        name: 'quick_reply',
-                        buttonParamsJson: JSON.stringify({
-                            display_text: card.button,
-                            id: card.id
-                        })
-                    }
-                ],
+                buttons: [{
+                    name: 'quick_reply',
+                    buttonParamsJson: JSON.stringify({
+                        display_text: card.button,
+                        id: card.id
+                    })
+                }],
                 messageParamsJson: ''
             }
         });
     }
 
     const carousel = new Carousel(sock)
-        .setBody('╭━━〔 𝕱𝖊𝖑𝖇𝖔𝖙 夜 〕━━⬣\n┃ Desliza para ver las categorías\n╰━━━━━━━━━━━━━━━━⬣')
-        .setFooter('Felbot 夜 • Carrusel de prueba')
+        .setBody('୨ৎ 𝙁𝙀𝙇𝘽𝙊𝙏 夜\nDesliza y descubre lo que puedes hacer.')
+        .setFooter('FELBOT 夜 • Carrusel de prueba')
         .addCard(cards);
 
     await carousel.send(chatId, { quoted: message });
