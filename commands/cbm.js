@@ -6,8 +6,8 @@ const { Carousel } = require('../lib/airich');
 
 const ACTIONS = {
   besar: { label: 'BESAR', emoji: '💋', prompt: '¿A quién quieres besar?', image: 'besar.jpg', folder: 'besar' },
-  coger: { label: 'COGER', emoji: '🔥', prompt: '¿Con quién quieres coger?', image: 'coger.jpg', folder: 'coger' },
-  matar: { label: 'MATAR', emoji: '🔪', prompt: '¿A quién quieres matar?', image: 'matar.jpg', folder: 'matar' }
+  coger: { label: 'COGER', emoji: '🔥', prompt: '¿Con quién quieres coger?', image: 'coger.png', folder: 'coger' },
+  matar: { label: 'MATAR', emoji: '🔪', prompt: '¿A quién quieres matar?', image: 'matar.png', folder: 'matar' }
 };
 
 const normalizeJid = jid => String(jid || '').replace(/:\d+(?=@)/, '');
@@ -159,7 +159,7 @@ async function handleCbmButton(sock, chatId, senderId, buttonId, message) {
   const gifDir = getAsset('cmb', data.folder);
   let gifs = [];
   try {
-    gifs = fs.readdirSync(gifDir).filter(file => /\.gif$/i.test(file));
+    gifs = fs.readdirSync(gifDir).filter(file => /\.(gif|mp4)$/i.test(file));
   } catch (error) {
     console.error('[CBM] No se pudo leer la carpeta GIF:', gifDir, error.message);
   }
