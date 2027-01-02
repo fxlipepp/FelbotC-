@@ -1,0 +1,197 @@
+const fs = require('fs');
+const path = require('path');
+const { prepareWAMessageMedia } = require('@whiskeysockets/baileys');
+const CBM = require('../models/CBM');
+const { Carousel } = require('../lib/airich');
+
+const ACTIONS = {
+  besar: { label: 'BESAR', emoji: '💋', prompt: '¿A quién quieres besar?', image: 'besar.jpg', folder: 'besar' },
+  coger: { label: 'COGER', emoji: '🔥', prompt: '¿Con quién quieres coger?', image: 'coger.jpg', folder: 'coger' },
+  matar: { label: 'MATAR', emoji: '🔪', prompt: '¿A quién quieres matar?', image: 'matar.jpg', folder: 'matar' }
+};
+
+const normalizeJid = jid => String(jid || '').replace(/:\\d+(?=@)/, '');
+
+function getAsset(...parts) {
+  return path.join(process.cwd(), 'assets', ...parts);
+}
+
+function pickRandom(items) {
+  return items[Math.floor(Math.random() * items.length)];
+}
+
+async function cbmCommand(sock, chatId, senderId, message) {
+  if (!chatId.endsWith('@g.us')) {
+    await sock.sendMessage(chatId, { text: '୨ৎ Este juego solo se puede iniciar dentro de un grupo.' }, { quoted: message });
+    return;
+  }
+
+  const headerPath = getAsset('imagenes', 'cmb.jpg');
+  const cardsPath = getAsset('cmb carrusel');
+  const missing = [headerPath, ...Object.values(ACTIONS).map(a => path.join(cardsPath, a.image))].filter(file => !fs.existsSync(file));
+  if (missing.length) {
+    await sock.sendMessage(chatId, { text: '❌ No encuentro todos los recursos del juego en assets. Revisa las rutas de las imágenes de CBM.' }, { quoted: message });
+    console.error('[CBM] Recursos faltantes:', missing);
+    return;
+  }
+
+  const metadata = await sock.groupMetadata(chatId);
+  const botId = normalizeJid(sock.user?.id);
+  const playerId = normalizeJid(senderId);
+  const eligible = (metadata.participants || [])
+    .map(p => normalizeJid(p.id || p.jid || p.lid))
+    .filter(id => id && id !== playerId && id !== botId);
+  const unique = [...new Set(eligible)];
+
+  if (unique.length < 3) {
+    await sock.sendMessage(chatId, { text: '❌ Necesito al menos otros 3 participantes para iniciar la partida.' }, { quoted: message });
+    return;
+  }
+
+  const selected = [];
+  while (selected.length < 3) {
+    const candidate = pickRandom(unique);
+    if (!selected.includes(candidate)) selected.push(candidate);
+  }
+
+  const game = await CBM.create({
+    chatId,
+    playerId,
+    participants: selected,
+    expiresAt: new Date(Date.now() + 5 * 60 * 1000)
+  });
+
+  const names = selected.map((jid, i) => (i + 1) + '. @' + jid.split('@')[0]).join('\n');
+  const caption =
+    '୨ৎ 𝘽𝙀𝙎𝘼𝙍, 𝘾𝙊𝙂𝙀𝙍 𝙊 𝙈𝘼𝙏𝘼𝙍 🔥\n\n' +
+    '@' + playerId.split('@')[0] + ', te han tocado estos 3 usuarios. Ahora elige... 👀\n\n' +
+    names + '\n\n✧ Desliza el carrusel y decide su destino.';
+
+  await sock.sendMessage(chatId, {
+    image: fs.readFileSync(headerPath),
+    caption,
+    mentions: [playerId, ...selected]
+  }, { quoted: message });
+
+  const cards = [];
+  for (const [action, data] of Object.entries(ACTIONS)) {
+    const imageBuffer = fs.readFileSync(path.join(cardsPath, data.image));
+    const media = await prepareWAMessageMedia(
+      { image: imageBuffer },
+      { upload: sock.waUploadToServer }
+    );
+
+    cards.push({
+      header: { title: data.emoji + ' ' + data.label, hasMediaAttachment: true, ...media },
+      body: { text: data.prompt },
+      footer: { text: 'FELBOT 夜 • Elige una sola opción' },
+      nativeFlowMessage: {
+        buttons: selected.map((target, index) => ({
+          name: 'quick_reply',
+          buttonParamsJson: JSON.stringify({
+            display_text: (index + 1) + '. @' + target.split('@')[0],
+            id: 'cbm::' + game._id.toString() + '::' + action + '::' + encodeURIComponent(target)
+          })
+        })),
+        messageParamsJson: ''
+      }
+    });
+  }
+
+  const carousel = new Carousel(sock)
+    .setBody('୨ৎ 𝙀𝙇𝙄𝙂𝙀 𝙏𝙐 𝘿𝙀𝙎𝙏𝙄𝙉𝙊\nUna elección por tarjeta. Tienes 5 minutos.')
+    .setFooter('FELBOT 夜 • BESAR / COGER / MATAR')
+    .addCard(cards);
+
+  await carousel.send(chatId, { quoted: message });
+}
+
+async function handleCbmButton(sock, chatId, senderId, buttonId, message) {
+  const parts = String(buttonId).split('::');
+  if (parts.length !== 4) return true;
+
+  const [, gameId, action, encodedTarget] = parts;
+  if (!Object.prototype.hasOwnProperty.call(ACTIONS, action)) return true;
+
+  let targetId;
+  try { targetId = decodeURIComponent(encodedTarget); } catch { return true; }
+
+  const playerId = normalizeJid(senderId);
+  const game = await CBM.findOne({ _id: gameId, chatId, status: 'active' });
+  if (!game || game.expiresAt.getTime() <= Date.now()) {
+    if (game) await CBM.updateOne({ _id: game._id }, { $set: { status: 'expired' } });
+    await sock.sendMessage(chatId, { text: '⌛ Esta partida ya terminó o ha expirado. Inicia otra con .cbm.' }, { quoted: message });
+    return true;
+  }
+
+  if (normalizeJid(game.playerId) !== playerId) {
+    await sock.sendMessage(chatId, { text: '🚫 Solo quien inició esta partida puede elegir.' }, { quoted: message });
+    return true;
+  }
+
+  if (!game.participants.includes(targetId)) {
+    await sock.sendMessage(chatId, { text: '❌ Esa opción no pertenece a esta partida.' }, { quoted: message });
+    return true;
+  }
+
+  const update = await CBM.findOneAndUpdate(
+    { _id: game._id, status: 'active', expiresAt: { $gt: new Date() }, ['choices.' + action]: null },
+    { $set: { ['choices.' + action]: targetId } },
+    { new: true }
+  );
+
+  if (!update) {
+    const latest = await CBM.findById(game._id);
+    const text = latest?.status === 'completed'
+      ? '🏁 Esta partida ya está completa.'
+      : latest?.choices?.[action]
+        ? '⚠️ Ya hiciste tu elección de ' + ACTIONS[action].label + '.'
+        : '⌛ Esta partida ya no está disponible.';
+    await sock.sendMessage(chatId, { text }, { quoted: message });
+    return true;
+  }
+
+  const data = ACTIONS[action];
+  const resultText =
+    '୨ৎ 𝙍𝙀𝙎𝙐𝙇𝙏𝘼𝘿𝙊\n\n' +
+    '@' + playerId.split('@')[0] + ' ha elegido ' + data.emoji + ' *' + data.label + '* a @' + targetId.split('@')[0] + '.';
+
+  const gifDir = getAsset('cmb', data.folder);
+  let gifs = [];
+  try {
+    gifs = fs.readdirSync(gifDir).filter(file => /\\.gif$/i.test(file));
+  } catch (error) {
+    console.error('[CBM] No se pudo leer la carpeta GIF:', gifDir, error.message);
+  }
+
+  const mentions = [playerId, targetId];
+  if (gifs.length) {
+    const gifPath = path.join(gifDir, pickRandom(gifs));
+    await sock.sendMessage(chatId, {
+      video: fs.readFileSync(gifPath),
+      gifPlayback: true,
+      caption: resultText,
+      mentions
+    }, { quoted: message });
+  } else {
+    await sock.sendMessage(chatId, { text: resultText, mentions }, { quoted: message });
+  }
+
+  const completed = ['besar', 'coger', 'matar'].every(key => update.choices?.[key]);
+  if (completed) {
+    await CBM.updateOne({ _id: update._id, status: 'active' }, { $set: { status: 'completed' } });
+    await sock.sendMessage(chatId, {
+      text: '🏁 ¡Partida terminada! @' + playerId.split('@')[0] + ' completó sus tres elecciones. ♡',
+      mentions: [playerId]
+    });
+  } else {
+    const remaining = ['besar', 'coger', 'matar'].filter(key => !update.choices?.[key]).map(key => ACTIONS[key].label.toLowerCase());
+    await sock.sendMessage(chatId, {
+      text: '୨ৎ Te falta elegir: ' + remaining.join(', ') + '.'
+    });
+  }
+
+  return true;
+}
+
+module.exports = { cbmCommand, handleCbmButton };
