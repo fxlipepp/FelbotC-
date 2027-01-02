@@ -10,12 +10,16 @@ const ACTIONS = {
   matar: { label: 'MATAR', emoji: '🔪', prompt: '¿A quién quieres matar?', image: 'matar.png', folder: 'matar' }
 };
 
-const normalizeJid = jid => String(jid || '').replace(/:\d+(?=@)/, '');
+const normalizeJid = jid => {
+  let value = String(jid || '').trim().replace(/[{}<>\\s]/g, '').replace(/:\\d+(?=@)/, '');
+  if (/^\\d+$/.test(value)) value += '@s.whatsapp.net';
+  return value;
+};
 
 async function getParticipantJid(sock, participant) {
-  const candidates = [participant?.phoneNumber, participant?.jid, participant?.id, participant?.lid]
-    .filter(Boolean)
-    .map(normalizeJid);
+  const rawCandidates = [participant?.phoneNumber, participant?.jid, participant?.id, participant?.lid]
+    .filter(Boolean);
+  const candidates = rawCandidates.map(normalizeJid);
 
   const phoneJid = candidates.find(jid => jid.endsWith('@s.whatsapp.net') || jid.endsWith('@c.us'));
   if (phoneJid) return phoneJid;
@@ -34,7 +38,7 @@ async function getParticipantJid(sock, participant) {
     }
   }
 
-  return candidates[0] || '';
+  return candidates.find(jid => jid.endsWith('@lid')) || candidates[0] || '';
 }
 
 function participantAliases(participant) {
@@ -44,11 +48,10 @@ function participantAliases(participant) {
 
 function getParticipantLabel(participant, jid, index) {
   const normalized = normalizeJid(jid);
-  const rawNumber = normalized.split('@')[0].replace(/[^0-9]/g, '');
-  if (rawNumber && !normalized.endsWith('@lid')) return '@' + rawNumber;
-
-  const phone = String(participant?.phoneNumber || '').replace(/[^0-9]/g, '');
-  if (phone) return '@' + phone;
+  const number = normalized.endsWith('@s.whatsapp.net') || normalized.endsWith('@c.us')
+    ? normalized.split('@')[0].replace(/[^0-9]/g, '')
+    : '';
+  if (number) return '@' + number;
 
   const name = participant?.notify || participant?.name || participant?.verifiedName;
   return name ? String(name).replace(/[{}]/g, '').slice(0, 25) : 'Usuario ' + (index + 1);
