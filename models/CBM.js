@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const cbmSchema = new mongoose.Schema({
   chatId: { type: String, required: true, index: true },
   playerId: { type: String, required: true },
+  playerAltId: { type: String, default: null },
   participants: { type: [String], required: true },
   choices: {
     besar: { type: String, default: null },
