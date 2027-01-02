@@ -39,6 +39,7 @@ async function getParticipantJid(sock, participant) {
   }
 
   // Si no existe el mapeo PN, conservar el LID original: descartarlo elimina participantes del juego.
+  return candidates.find(jid => jid.endsWith('@lid')) || candidates[0] || '';
 }
 
 function participantAliases(participant) {
@@ -93,6 +94,7 @@ async function cbmCommand(sock, chatId, senderId, message) {
   for (const participant of participants) {
     const jid = await getParticipantJid(sock, participant);
     if (!jid) continue;
+    participantByJid.set(jid, participant);
   }
 
   const excludedIds = new Set([playerId, resolvedPlayerId, botId]);
