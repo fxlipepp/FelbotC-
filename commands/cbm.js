@@ -142,7 +142,6 @@ async function cbmCommand(sock, chatId, senderId, message) {
     // WhatsApp requiere un body en el mensaje interactivo; un espacio evita
     // mostrar el mensaje extra que se había quitado.
     .setBody(' ')
-    .setFooter('FELBOT 夜 • BESAR / COGER / MATAR')
     .addCard(cards);
 
   await carousel.send(chatId, { quoted: message });
