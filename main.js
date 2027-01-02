@@ -5,6 +5,7 @@ const User = require('./models/User')
 const Group = require('./models/Group')
 const StickerCommand = require('./models/StickerCommand')
 const path = require('path');
+const { handleAfkCommand, handleAfkMessage, handleAfkReaction } = require('./commands/afk');
 
 // Redirect temp storage away from system /tmp
 const customTemp = path.join(process.cwd(), 'temp');
@@ -910,6 +911,13 @@ async function handleMessages(sock, messageUpdate, printLog) {
             message.message?.imageMessage?.caption?.trim() ||
             message.message?.videoMessage?.caption?.trim() ||
             '';
+
+        // AFK: el estado es individual por usuario y grupo, y se conserva en MongoDB.
+        if (/^\\.afk(?:\\s|$)/i.test(rawText)) {
+            await handleAfkCommand(sock, chatId, senderId, rawText, message);
+            return;
+        }
+        await handleAfkMessage(sock, chatId, senderId, rawText, message);
 
         // Only log command usage
         if (userMessage.startsWith('.')) {
@@ -3092,6 +3100,7 @@ async function handleReaction(sock, status) {
         const events = Array.isArray(status) ? status : [status]
         for (const event of events) {
             await handleVersusReaction(sock, event)
+            await handleAfkReaction(sock, event)
         }
     } catch (error) {
         console.error('Error in handleReaction:', error)
