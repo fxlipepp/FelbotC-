@@ -43,7 +43,7 @@ async function handleAfkCommand(sock, chatId, senderId, rawText, message) {
     '୨ৎ 𝙐𝙎𝙐𝘼𝙍𝙄𝙊 𝘼𝙁𝙆\n\n' +
     '💤 ' + mentionText(userId) + ' se encuentra ausente.\n\n' +
     '✧ 𝙈𝙊𝙏𝙄𝙑𝙊 𝘿𝙀 𝘼𝙐𝙎𝙀𝙉𝘾𝙄𝘼\n\n' +
-    '> \`' + afk.reason + '\`\n\n' +
+    '> `' + afk.reason + '`\n\n' +
     '*Hasta pronto, vuelve cuando puedas.* 🌙\n\n' +
     '> Fxlbot 夜';
   const imagePath = path.join(process.cwd(), 'assets', 'imagenes', 'afk.jpg');
@@ -73,7 +73,7 @@ async function returnFromAfk(sock, chatId, userId, message) {
       '୨ৎ 𝙐𝙎𝙐𝘼𝙍𝙄𝙊 𝘼𝙁𝙆\n\n' +
       '👻 ' + mentionText(normalized) + ' está activo nuevamente.\n\n' +
       '✧ 𝙈𝙊𝙏𝙄𝙑𝙊 𝘿𝙀 𝘼𝙐𝙎𝙀𝙉𝘾𝙄𝘼\n\n' +
-      '> \`' + afk.reason + '\`\n\n' +
+      '> `' + afk.reason + '`\n\n' +
       '⏱️ Tiempo ausente: ' + elapsed + '.\n\n' +
       '*¡Qué bueno tenerte de vuelta!* ♡\n\n' +
       '> Fxlbot 夜',
