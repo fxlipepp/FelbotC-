@@ -44,16 +44,14 @@ function participantAliases(participant) {
 
 function getParticipantLabel(participant, jid, index) {
   const normalized = normalizeJid(jid);
-  const number = normalized.endsWith('@s.whatsapp.net') || normalized.endsWith('@c.us')
-    ? normalized.split('@')[0]
-    : '';
-  if (number) return '@' + number;
+  const rawNumber = normalized.split('@')[0].replace(/[^0-9]/g, '');
+  if (rawNumber && !normalized.endsWith('@lid')) return '@' + rawNumber;
 
-  const phone = participant?.phoneNumber;
-  if (phone) return '@' + String(phone).replace(/\\D/g, '');
+  const phone = String(participant?.phoneNumber || '').replace(/[^0-9]/g, '');
+  if (phone) return '@' + phone;
 
   const name = participant?.notify || participant?.name || participant?.verifiedName;
-  return name ? String(name).slice(0, 25) : 'Usuario ' + (index + 1);
+  return name ? String(name).replace(/[{}]/g, '').slice(0, 25) : 'Usuario ' + (index + 1);
 }
 
 function getAsset(...parts) {
@@ -155,9 +153,7 @@ async function cbmCommand(sock, chatId, senderId, message) {
   }
 
   const carousel = new Carousel(sock)
-    // WhatsApp requiere un body en el mensaje interactivo; un espacio evita
-    // mostrar el mensaje extra que se había quitado.
-    .setBody('୨ৎ FELBOT • BESAR / COGER / MATAR')
+    .setBody('')
     .addCard(cards);
 
   await carousel.send(chatId, { quoted: message });
