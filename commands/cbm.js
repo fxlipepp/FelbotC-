@@ -12,6 +12,17 @@ const ACTIONS = {
 
 const normalizeJid = jid => String(jid || '').replace(/:\d+(?=@)/, '');
 
+function getParticipantJid(participant) {
+  return normalizeJid(participant?.phoneNumber || participant?.jid || participant?.id || participant?.lid || '');
+}
+
+function getParticipantLabel(participant, jid, index) {
+  const number = String(jid || '').split('@')[0];
+  if (number && !String(jid).endsWith('@lid')) return '@' + number;
+  const name = participant?.notify || participant?.name || participant?.verifiedName;
+  return name ? String(name).slice(0, 25) : 'Usuario ' + (index + 1);
+}
+
 function getAsset(...parts) {
   return path.join(process.cwd(), 'assets', ...parts);
 }
@@ -107,7 +118,6 @@ async function cbmCommand(sock, chatId, senderId, message) {
   }
 
   const carousel = new Carousel(sock)
-    .setBody('୨ৎ 𝙀𝙇𝙄𝙂𝙀 𝙏𝙐 𝘿𝙀𝙎𝙏𝙄𝙉𝙊\nUna elección por tarjeta. Tienes 5 minutos.')
     .setFooter('FELBOT 夜 • BESAR / COGER / MATAR')
     .addCard(cards);
 
