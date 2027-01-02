@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { prepareWAMessageMedia } = require('@whiskeysockets/baileys');
 const CBM = require('../models/CBM');
+const store = require('../lib/lightweight_store');
 const { Carousel } = require('../lib/airich');
 
 const ACTIONS = {
