@@ -111,8 +111,8 @@ async function handleAfkMessage(sock, chatId, senderId, rawText, message) {
     for (const afk of afkUsers) {
       await sock.sendMessage(chatId, {
         text:
-          '*୨ৎ 𝙐𝙎𝙐𝘼𝙍𝙄𝙊 𝘼𝙁𝙆*\\n\\n' +
-          '💤 ' + mentionText(afk.userId) + ' se encuentra *inactivo actualmente*.\\n' +
+          '*୨ৎ 𝙐𝙎𝙐𝘼𝙍𝙄𝙊 𝘼𝙁𝙆*\n\n' +
+          '💤 ' + mentionText(afk.userId) + ' se encuentra *inactivo actualmente*.\n' +
           '*Espera a que regrese para contactarlo.* 🌙',
         mentions: [afk.userId]
       }, { quoted: message });
