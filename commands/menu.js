@@ -383,10 +383,10 @@ function buildMenuText(uptimeSeconds, version = '2.0.0', pushName = 'Usuario') {
 > ✦ Juegos y entretenimiento interactivo.
 
 ୨ৎ \`.ppt\` + <@usuario>
-୨ৎ `.cbm`
-> Besar, coger o matar: elige entre tres usuarios.
-
 > Piedra, papel o tijera.
+
+୨ৎ \`.cbm\`
+> Besar, coger o matar: elige entre tres usuarios.
 
 ୨ৎ \`.dados\`
 > Lanzar dos dados.
