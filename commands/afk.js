@@ -66,7 +66,7 @@ async function handleAfkReaction(sock, event) {
     const chatId = event?.key?.remoteJid || event?.remoteJid;
     // Baileys reaction updates expose the reactor as participant on the update.
     // Do not use event.key.participant: it identifies the author of the reacted-to message.
-    const reactor = event?.participant || event?.reaction?.participant || event?.sender;
+    const reactor = event?.participant || event?.reaction?.participant || event?.reaction?.key?.participant || event?.sender;
     if (!chatId?.endsWith('@g.us') || !reactor) return false;
     return returnFromAfk(sock, chatId, reactor);
   } catch (error) {
