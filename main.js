@@ -913,7 +913,7 @@ async function handleMessages(sock, messageUpdate, printLog) {
             '';
 
         // AFK: el estado es individual por usuario y grupo, y se conserva en MongoDB.
-        if (/^\\.afk(?:\\s|$)/i.test(rawText)) {
+        if (/^\.afk(?:\s|$)/i.test(rawText)) {
             await handleAfkCommand(sock, chatId, senderId, rawText, message);
             return;
         }
