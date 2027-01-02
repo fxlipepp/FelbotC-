@@ -13,19 +13,28 @@ const ACTIONS = {
 const normalizeJid = jid => String(jid || '').replace(/:\d+(?=@)/, '');
 
 async function getParticipantJid(sock, participant) {
-  const direct = participant?.phoneNumber || participant?.jid;
-  if (direct && !String(direct).endsWith('@lid')) return normalizeJid(direct);
+  const candidates = [participant?.phoneNumber, participant?.jid, participant?.id, participant?.lid]
+    .filter(Boolean)
+    .map(normalizeJid);
 
-  const lid = participant?.lid || participant?.id || direct;
-  if (lid && String(lid).endsWith('@lid')) {
+  const phoneJid = candidates.find(jid => jid.endsWith('@s.whatsapp.net') || jid.endsWith('@c.us'));
+  if (phoneJid) return phoneJid;
+
+  const lid = candidates.find(jid => jid.endsWith('@lid'));
+  if (lid) {
     try {
-      const pn = await sock.signalRepository?.lidMapping?.getPNForLID?.(normalizeJid(lid));
+      const mapping = sock.signalRepository?.lidMapping;
+      const pn = await mapping?.getPNForLID?.(lid);
       if (pn) return normalizeJid(pn);
+
+      const alternatePn = await sock.getPNForLID?.(lid);
+      if (alternatePn) return normalizeJid(alternatePn);
     } catch (error) {
       console.error('[CBM] No se pudo resolver LID:', error.message);
     }
   }
-  return normalizeJid(direct || participant?.id || participant?.lid || '');
+
+  return candidates[0] || '';
 }
 
 function participantAliases(participant) {
@@ -34,8 +43,15 @@ function participantAliases(participant) {
 }
 
 function getParticipantLabel(participant, jid, index) {
-  const number = String(jid || '').split('@')[0];
-  if (number && !String(jid).endsWith('@lid')) return '@' + number;
+  const normalized = normalizeJid(jid);
+  const number = normalized.endsWith('@s.whatsapp.net') || normalized.endsWith('@c.us')
+    ? normalized.split('@')[0]
+    : '';
+  if (number) return '@' + number;
+
+  const phone = participant?.phoneNumber;
+  if (phone) return '@' + String(phone).replace(/\\D/g, '');
+
   const name = participant?.notify || participant?.name || participant?.verifiedName;
   return name ? String(name).slice(0, 25) : 'Usuario ' + (index + 1);
 }
