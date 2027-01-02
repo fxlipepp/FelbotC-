@@ -48,14 +48,20 @@ function participantAliases(participant) {
 }
 
 function getParticipantLabel(participant, jid, index) {
+  // En el texto de los botones mostramos el nombre visible, no el número del JID.
+  // El JID real se conserva por separado en el ID de cada botón para resolver la elección.
+  const name = participant?.notify || participant?.name || participant?.verifiedName || participant?.pushName;
+  if (name) {
+    const cleanName = String(name).replace(/[@{}]/g, '').replace(/\\s+/g, ' ').trim().slice(0, 25);
+    if (cleanName) return '@' + cleanName;
+  }
+
+  // Si WhatsApp no entrega un nombre en los metadatos, usamos el número como respaldo.
   const normalized = normalizeJid(jid);
   const number = normalized.endsWith('@s.whatsapp.net') || normalized.endsWith('@c.us')
     ? normalized.split('@')[0].replace(/[^0-9]/g, '')
     : '';
-  if (number) return '@' + number;
-
-  const name = participant?.notify || participant?.name || participant?.verifiedName;
-  return name ? String(name).replace(/[{}]/g, '').slice(0, 25) : 'Usuario ' + (index + 1);
+  return number ? '@' + number : 'Usuario ' + (index + 1);
 }
 
 function getAsset(...parts) {
