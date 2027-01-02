@@ -104,7 +104,7 @@ async function cbmCommand(sock, chatId, senderId, message) {
   const names = selected.map((jid, i) => (i + 1) + '. ' + getParticipantLabel(participantByJid.get(jid), jid, i)).join('\n');
   const caption =
     '୨ৎ 𝘽𝙀𝙎𝘼𝙍, 𝘾𝙊𝙂𝙀𝙍 𝙊 𝙈𝘼𝙏𝘼𝙍 🔥\n\n' +
-    '@' + playerId.split('@')[0] + ', te han tocado estos 2 usuarios. Ahora elige... 👀\n\n' +
+    '@' + resolvedPlayerId.split('@')[0] + ', te han tocado estos 3 usuarios. Ahora elige... 👀\n\n' +
     names + '\n\n✧ Desliza el carrusel y decide su destino.';
 
   await sock.sendMessage(chatId, {
