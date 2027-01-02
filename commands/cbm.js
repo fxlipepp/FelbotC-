@@ -38,10 +38,18 @@ async function cbmCommand(sock, chatId, senderId, message) {
   const metadata = await sock.groupMetadata(chatId);
   const botId = normalizeJid(sock.user?.id);
   const playerId = normalizeJid(senderId);
-  const eligible = (metadata.participants || [])
-    .map(p => normalizeJid(p.id || p.jid || p.lid))
-    .filter(id => id && id !== playerId && id !== botId);
-  const unique = [...new Set(eligible)];
+  const senderParticipant = (metadata.participants || []).find(p =>
+    [p.id, p.jid, p.lid, p.phoneNumber].some(id => normalizeJid(id) === playerId)
+  );
+  const resolvedPlayerId = getParticipantJid(senderParticipant) || playerId;
+  const participantByJid = new Map();
+  for (const participant of metadata.participants || []) {
+    const jid = getParticipantJid(participant);
+    if (!jid) continue;
+    participantByJid.set(jid, participant);
+  }
+  const excludedIds = new Set([playerId, resolvedPlayerId, botId]);
+  const unique = [...participantByJid.keys()].filter(id => !excludedIds.has(id));
 
   if (unique.length < 3) {
     await sock.sendMessage(chatId, { text: '❌ Necesito al menos otros 3 participantes para iniciar la partida.' }, { quoted: message });
@@ -70,7 +78,7 @@ async function cbmCommand(sock, chatId, senderId, message) {
   await sock.sendMessage(chatId, {
     image: fs.readFileSync(headerPath),
     caption,
-    mentions: [playerId, ...selected]
+    mentions: [resolvedPlayerId, ...selected]
   }, { quoted: message });
 
   const cards = [];
@@ -89,7 +97,7 @@ async function cbmCommand(sock, chatId, senderId, message) {
         buttons: selected.map((target, index) => ({
           name: 'quick_reply',
           buttonParamsJson: JSON.stringify({
-            display_text: (index + 1) + '. @' + target.split('@')[0],
+            display_text: (index + 1) + '. ' + getParticipantLabel(participantByJid.get(target), target, index),
             id: 'cbm::' + game._id.toString() + '::' + action + '::' + encodeURIComponent(target)
           })
         })),
@@ -137,7 +145,7 @@ async function handleCbmButton(sock, chatId, senderId, buttonId, message) {
   const update = await CBM.findOneAndUpdate(
     { _id: game._id, status: 'active', expiresAt: { $gt: new Date() }, ['choices.' + action]: null },
     { $set: { ['choices.' + action]: targetId } },
-    { new: true }
+    { returnDocument: 'after' }
   );
 
   if (!update) {
@@ -156,7 +164,7 @@ async function handleCbmButton(sock, chatId, senderId, buttonId, message) {
     '୨ৎ 𝙍𝙀𝙎𝙐𝙇𝙏𝘼𝘿𝙊\n\n' +
     '@' + playerId.split('@')[0] + ' ha elegido ' + data.emoji + ' *' + data.label + '* a @' + targetId.split('@')[0] + '.';
 
-  const gifDir = getAsset('cmb', data.folder);
+  const gifDir = getAsset('cbm', data.folder);
   let gifs = [];
   try {
     gifs = fs.readdirSync(gifDir).filter(file => /\.(gif|mp4)$/i.test(file));
