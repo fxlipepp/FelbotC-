@@ -86,18 +86,24 @@ async function handleAfkMessage(sock, chatId, senderId, rawText, message) {
   if (!chatId?.endsWith('@g.us') || message?.key?.fromMe) return false;
   if (/^\.afk(?:\s|$)/i.test(String(rawText || '').trim())) return false;
 
-  // Avisar si el mensaje menciona a alguien que continúa en AFK.
+  // Solo revisar menciones del mensaje NUEVO. Nunca inspeccionar quotedMessage:
+  // al responder a un mensaje, sus menciones antiguas no deben disparar avisos AFK.
   const mentionedJids = [];
   const visited = new Set();
-  const scan = (node) => {
+  const scanCurrentMessage = (node) => {
     if (!node || typeof node !== 'object' || visited.has(node)) return;
     visited.add(node);
-    if (Array.isArray(node.contextInfo?.mentionedJid)) mentionedJids.push(...node.contextInfo.mentionedJid);
-    for (const value of Object.values(node)) {
-      if (value && typeof value === 'object') scan(value);
+
+    if (Array.isArray(node.contextInfo?.mentionedJid)) {
+      mentionedJids.push(...node.contextInfo.mentionedJid);
+    }
+
+    for (const [key, value] of Object.entries(node)) {
+      if (key === 'quotedMessage' || key === 'messageContextInfo') continue;
+      if (value && typeof value === 'object') scanCurrentMessage(value);
     }
   };
-  scan(message?.message);
+  scanCurrentMessage(message?.message);
 
   const mentionedIds = [...new Set(mentionedJids.map(normalizeJid).filter(Boolean))];
   if (mentionedIds.length) {
@@ -105,8 +111,8 @@ async function handleAfkMessage(sock, chatId, senderId, rawText, message) {
     for (const afk of afkUsers) {
       await sock.sendMessage(chatId, {
         text:
-          '**୨ৎ 𝙐𝙎𝙐𝘼𝙍𝙄𝙊 𝘼𝙁𝙆**\n\n' +
-          '💤 ' + mentionText(afk.userId) + ' se encuentra **inactivo actualmente**.\n' +
+          '*୨ৎ 𝙐𝙎𝙐𝘼𝙍𝙄𝙊 𝘼𝙁𝙆*\\n\\n' +
+          '💤 ' + mentionText(afk.userId) + ' se encuentra *inactivo actualmente*.\\n' +
           '*Espera a que regrese para contactarlo.* 🌙',
         mentions: [afk.userId]
       }, { quoted: message });
