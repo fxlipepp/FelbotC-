@@ -48,6 +48,21 @@ function participantAliases(participant) {
     .filter(Boolean).map(normalizeJid);
 }
 
+function hydrateParticipantNamesFromHistory(chatId) {
+  // Recuperar pushName públicos de mensajes recientes ya guardados en este grupo.
+  // No consulta contacts ni la agenda del teléfono.
+  const history = store.messages?.[chatId];
+  if (!Array.isArray(history)) return;
+
+  for (const msg of history) {
+    const publicName = String(msg?.pushName || '').replace(/[@{}]/g, '').replace(/\\s+/g, ' ').trim().slice(0, 25);
+    if (!publicName || /^\\+?[\\d\\s().-]+$/.test(publicName)) continue;
+
+    const ids = [msg?.key?.participant, msg?.key?.participantAlt].filter(Boolean);
+    for (const id of ids) store.participantNames[id] = publicName;
+  }
+}
+
 async function getParticipantLabel(participant, jid, index) {
   // Usar solo el nombre público recibido desde WhatsApp en el grupo; nunca consultar la agenda.
   const aliases = [...new Set([
@@ -100,6 +115,7 @@ async function cbmCommand(sock, chatId, senderId, message) {
   const botId = normalizeJid(sock.user?.id);
   const playerId = normalizeJid(senderId);
   const participants = metadata.participants || [];
+  hydrateParticipantNamesFromHistory(chatId);
   const senderParticipant = participants.find(p => participantAliases(p).includes(playerId));
   const resolvedPlayerId = senderParticipant
     ? await getParticipantJid(sock, senderParticipant)
