@@ -48,39 +48,44 @@ async function notifyOwner(sock, text) {
 
 async function handleSubbotCommand(sock, chatId, message, rawText, senderId) {
     if (!isOwner(message, senderId)) return;
-    const args = String(rawText || '').trim().split(/\s+/).slice(1);
-    const action = (args[0] || '').toLowerCase();
 
-    if (chatId?.endsWith('@g.us')) {
-        await notifyOwner(sock, '✧ Los comandos .subbot se configuran por privado con FELBOT.');
+    if (!String(chatId || '').endsWith('@g.us')) {
+        await sock.sendMessage(chatId, {
+            text: '✧ Este comando solo se puede usar dentro de un grupo. Entra al grupo donde quieras vincular FELBOT PROMOTER y ejecuta *.subbot número*.'
+        }, { quoted: message });
         return;
     }
 
+    const sendGroup = async text => sock.sendMessage(chatId, { text }, { quoted: message });
+    const args = String(rawText || '').trim().split(/\\s+/).slice(1);
+    const action = (args[0] || '').toLowerCase();
+
     if (action === 'status') {
         const status = promoterConnection.getStatus();
-        await notifyOwner(sock,
-            '୨ৎ *FELBOT PROMOTER*\n\n' +
+        await sendGroup(
+            '୨ৎ *FELBOT PROMOTER*\\n\\n' +
             'Estado: ' + (status.connected ? '🟢 Conectado' : status.status === 'waiting_pairing' ? '🟡 Esperando vinculación' : '🔴 Desconectado') +
-            (status.number ? '\nNúmero: +' + status.number : '') +
-            (status.lastError ? '\nDetalle: ' + status.lastError : '')
+            (status.number ? '\\nNúmero: +' + status.number : '') +
+            (status.lastError ? '\\nDetalle: ' + status.lastError : '')
         );
         return;
     }
 
     if (action === 'logout') {
         await promoterConnection.logout();
-        await notifyOwner(sock, '୨ৎ *FELBOT PROMOTER*\n\n🔴 Sesión cerrada y credenciales secundarias eliminadas de MongoDB.');
+        await sendGroup('୨ৎ *FELBOT PROMOTER*\\n\\n🔴 Sesión cerrada y credenciales secundarias eliminadas de MongoDB.');
         return;
     }
 
-    const phoneNumber = String(args[0] || '').replace(/\D/g, '');
+    const phoneNumber = String(args[0] || '').replace(/\\D/g, '');
     const phoneValidator = require('awesome-phonenumber');
     if (!phoneNumber || !phoneValidator('+' + phoneNumber).isValid()) {
-        await notifyOwner(sock,
-            '୨ৎ *FELBOT PROMOTER*\n\n' +
-            'Para vincular tu segundo número, usa:\n' +
-            '*.subbot 573XXXXXXXXX*\n\n' +
-            'También puedes consultar con *.subbot status* o cerrar con *.subbot logout*.'
+        await sendGroup(
+            '୨ৎ *FELBOT PROMOTER*\\n\\n' +
+            'Para vincular el segundo número, usa:\\n' +
+            '*.subbot 573XXXXXXXXX*\\n\\n' +
+            '*.subbot status* — consultar estado\\n' +
+            '*.subbot logout* — cerrar sesión'
         );
         return;
     }
@@ -88,22 +93,22 @@ async function handleSubbotCommand(sock, chatId, message, rawText, senderId) {
     try {
         const result = await promoterConnection.requestPairing(phoneNumber);
         if (!result.code) {
-            await notifyOwner(sock, '୨ৎ *FELBOT PROMOTER*\n\nEstado: ' + (result.status?.connected ? '🟢 Ya está conectado.' : '🟡 El subbot está iniciando. Usa *.subbot status* en unos segundos.'));
+            await sendGroup('୨ৎ *FELBOT PROMOTER*\\n\\nEstado: ' + (result.status?.connected ? '🟢 Ya está conectado.' : '🟡 El subbot está iniciando. Ejecuta *.subbot status* en unos segundos.'));
             return;
         }
         const formattedCode = result.code.match(/.{1,4}/g)?.join('-') || result.code;
-        await notifyOwner(sock,
-            '୨ৎ *VINCULACIÓN DE FELBOT PROMOTER*\n\n' +
-            'Código: *' + formattedCode + '*\n\n' +
-            '1. Abre WhatsApp en el segundo número.\n' +
-            '2. Entra a Dispositivos vinculados.\n' +
-            '3. Pulsa «Vincular un dispositivo».\n' +
-            '4. Ingresa el código.\n\n' +
+        await sendGroup(
+            '୨ৎ *VINCULACIÓN DE FELBOT PROMOTER*\\n\\n' +
+            'Código: *' + formattedCode + '*\\n\\n' +
+            '1. Abre WhatsApp en el segundo número.\\n' +
+            '2. Entra a Dispositivos vinculados.\\n' +
+            '3. Pulsa «Vincular un dispositivo».\\n' +
+            '4. Ingresa el código.\\n\\n' +
             'Cuando termine, el subbot quedará guardado en MongoDB y se reconectará al reiniciar OrbitX.'
         );
     } catch (error) {
         console.error('[FELBOT PROMOTER] Error solicitando vinculación:', error);
-        await notifyOwner(sock, '❌ No pude generar el código de vinculación: ' + String(error?.message || error).slice(0, 300));
+        await sendGroup('❌ No pude generar el código de vinculación: ' + String(error?.message || error).slice(0, 300));
     }
 }
 
