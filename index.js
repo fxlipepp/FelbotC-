@@ -59,6 +59,7 @@ const store = require('./lib/lightweight_store')
 
 const mongoose = require('mongoose')
 const guardian = require('./lib/guardian')
+const { autoStart: autoStartPromoter } = require('./lib/promoter/connection')
 const { ensureBgutil } = require('./lib/bgutil')
 
 // Initialize store and Guardian
@@ -228,6 +229,7 @@ async function startXeonBotInc() {
         printUltraBrandBanner()
 
         await mongoReady
+        autoStartPromoter().catch(error => console.error('[FELBOT PROMOTER] Auto-start:', error))
         ensureFfmpeg()
         printStartupBanner()
         let { version, isLatest } = await fetchLatestBaileysVersion()
