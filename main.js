@@ -1080,7 +1080,7 @@ if (/^\d+$/.test(userMessage)) {
         }
 
         // List of admin commands
-        const adminCommands = ['.mute', '.proteger', '.desproteger', '.unmute', '.ban', '.unban', '.promote', '.demote', '.kick', '.tagall', '.tagnotadmin', '.hidetag', '.antilink', '.antitag', '.setgdesc', '.setgname', '.setgpp', '.abrir', '.cerrar', '.open', '.close', '.modoadmin', '.permitir'];
+        const adminCommands = ['.link', '.mute', '.proteger', '.desproteger', '.unmute', '.ban', '.unban', '.promote', '.demote', '.kick', '.tagall', '.tagnotadmin', '.hidetag', '.antilink', '.antitag', '.setgdesc', '.setgname', '.setgpp', '.abrir', '.cerrar', '.open', '.close', '.modoadmin', '.permitir'];
         const isAdminCommand = adminCommands.some(cmd => userMessage.startsWith(cmd));
 
         // List of owner commands
@@ -1107,7 +1107,8 @@ if (/^\d+$/.test(userMessage)) {
                 userMessage.startsWith('.ban') ||
                 userMessage.startsWith('.unban') ||
                 userMessage.startsWith('.promote') ||
-                userMessage.startsWith('.demote')
+                userMessage.startsWith('.demote') ||
+                userMessage === '.link'
             ) {
                 if (!isSenderAdmin && !message.key.fromMe) {
                     await sock.sendMessage(chatId, {
@@ -2032,6 +2033,38 @@ break
                 const replyMessage = message.message?.extendedTextMessage?.contextInfo?.quotedMessage || null;
                 await tagCommand(sock, chatId, senderId, messageText, replyMessage, message);
                 break;
+            case userMessage === '.link':
+                if (!isGroup) {
+                    await sock.sendMessage(chatId, {
+                        text: '୨ৎ Este comando solo funciona dentro de un grupo.'
+                    }, { quoted: message });
+                    break;
+                }
+
+                try {
+                    const metadata = await sock.groupMetadata(chatId);
+                    const inviteCode = await sock.groupInviteCode(chatId);
+                    const inviteLink = 'https://chat.whatsapp.com/' + inviteCode;
+                    const groupName = metadata?.subject || 'este grupo';
+
+                    await sock.sendMessage(chatId, {
+                        text:
+                            '୨ৎ *ENLACE DEL GRUPO*\n' +
+                            '━━━━━━━━━━━━━━━━━━\n\n' +
+                            '✧ *' + groupName + '*\n\n' +
+                            '♡ ¡Invita a tus amigos y haz crecer la comunidad!\n\n' +
+                            '🔗 ' + inviteLink + '\n\n' +
+                            '━━━━━━━━━━━━━━━━━━\n' +
+                            '_Comparte este enlace con responsabilidad._ ♡',
+                    }, { quoted: message });
+                } catch (error) {
+                    console.error('[LINK COMMAND] No se pudo obtener el enlace:', error?.message || error);
+                    await sock.sendMessage(chatId, {
+                        text: '❌ No pude generar el enlace. Verifica que FELBOT sea administrador del grupo.'
+                    }, { quoted: message });
+                }
+                break;
+
             case userMessage.startsWith('.antilink'):
                 if (!isGroup) {
                     await sock.sendMessage(chatId, {
