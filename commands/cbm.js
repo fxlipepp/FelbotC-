@@ -157,7 +157,7 @@ async function cbmCommand(sock, chatId, senderId, message) {
   const carousel = new Carousel(sock)
     // WhatsApp requiere un body en el mensaje interactivo; un espacio evita
     // mostrar el mensaje extra que se había quitado.
-    .setBody(' ')
+    .setBody('୨ৎ FELBOT • BESAR / COGER / MATAR')
     .addCard(cards);
 
   await carousel.send(chatId, { quoted: message });
