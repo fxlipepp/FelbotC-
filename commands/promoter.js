@@ -107,30 +107,6 @@ async function handleSubbotCommand(sock, chatId, message, rawText, senderId) {
     }
 }
 
-async function ownerIsGroupAdmin(sock, chatId, message) {
-    const metadata = await sock.groupMetadata(chatId);
-    const ownerNumber = String(settings.ownerNumber || settings.OWNER_NUMBER || '').replace(/\D/g, '');
-    const ownerLid = idNumber(settings.ownerLid);
-    const ownerIds = new Set([ownerNumber, ownerLid].filter(Boolean));
-    const participants = metadata?.participants || [];
-    return {
-        metadata,
-        isAdmin: participants.some(participant => {
-            const ids = [
-                participant.id,
-                participant.phoneNumber,
-                participant.lid,
-                participant.jid
-            ].filter(Boolean);
-            return ids.some(id => {
-                const normalized = normalizeId(id);
-                return ownerIds.has(idNumber(normalized)) ||
-                    ownerIds.has(normalized);
-            }) && participants.some(p => p === participant && ['admin', 'superadmin'].includes(p.admin));
-        })
-    };
-}
-
 async function handleSpamCommand(sock, chatId, message, rawText, senderId) {
     if (!isOwner(message, senderId)) return;
 
@@ -165,13 +141,15 @@ async function handleSpamCommand(sock, chatId, message, rawText, senderId) {
                 }
 
                 const result = await campaigns.activate(chatId, metadata?.subject || 'Grupo', senderId);
+                const promoterStatus = promoterConnection.getStatus();
                 await notifyOwner(sock,
-                    '୨ৎ *FELBOT PROMOTER*\n\n' +
+                    '୨ৎ *FELBOT PROMOTER*\\n\\n' +
                     (result.alreadyActive ? '🟡 La campaña ya estaba activa.' : '🟢 Campaña activada.') +
-                    '\nGrupo: *' + (metadata?.subject || 'Grupo') + '*' +
-                    '\nID: ' + chatId +
-                    '\nIntervalo: cada 10 minutos.' +
-                    '\n\nLa publicidad se enviará desde el número del subbot.'
+                    '\\nGrupo: *' + (metadata?.subject || 'Grupo') + '*' +
+                    '\\nID: ' + chatId +
+                    '\\nNúmero Promoter: ' + (promoterStatus.number ? '+' + promoterStatus.number : 'pendiente de vinculación') +
+                    '\\nIntervalo: cada 10 minutos.' +
+                    (promoterStatus.connected ? '\\nEstado: 🟢 Subbot conectado.' : '\\nEstado: 🟡 Campaña guardada; se enviará al conectar el subbot.')
                 );
             } catch (error) {
                 console.error('[FELBOT PROMOTER] No se pudo activar:', error);
